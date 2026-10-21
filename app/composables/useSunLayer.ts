@@ -1,17 +1,4 @@
-<script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    hour?: number;
-    opacity?: number;
-    size?: number;
-    glow?: number;
-    rays?: number;
-    halo?: number;
-    flare?: number;
-  }>(),
-  { hour: 12, opacity: 1.0, size: 0.6, glow: 0.85, rays: 0.03, halo: 0.26, flare: 0.0 },
-);
-
+import type { SkyRenderer } from '~/composables/useSkyRenderer'
 const VERT = `
   attribute vec2 a_pos;
   void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
@@ -198,48 +185,60 @@ const FRAG = `
   }
 `;
 
-// Mirrors sunVis in the shader so the loop can stop entirely after sunset
-const visible = computed(() => {
-  const h = ((props.hour % 24) + 24) % 24;
-  const sunVis = smoothstep(5.5, 8.0, h) * (1 - smoothstep(16.0, 19.0, h));
-  return sunVis * props.opacity > 0.001;
-});
+export interface SunLayerSettings {
+  hour: number;
+  opacity: number;
+  size: number;
+  glow: number;
+  rays: number;
+  halo: number;
+  flare: number;
+}
 
-// Soft glow and slow-rotating rays: half resolution and 10fps hold up
-useSkyLayer({
-  order: 3,
-  vertex: VERT,
-  fragment: FRAG,
-  resolution: 0.5,
-  fps: 10,
-  visible,
-  setup: ({ gl, uniform, drawQuad }) => {
-    const uTime = uniform("u_time");
-    const uHour = uniform("u_hour");
-    const uOpacity = uniform("u_opacity");
-    const uSize = uniform("u_size");
-    const uGlow = uniform("u_glow");
-    const uRays = uniform("u_rays");
-    const uHalo = uniform("u_halo");
-    const uFlare = uniform("u_flare");
+// Registers this layer with the sky renderer. Renders no DOM, so it's a
+// composable rather than a component: an empty component template is a
+// comment in dev but nothing in production SSR, which broke hydration (#2).
+export function useSunLayer(renderer: SkyRenderer, source: () => SunLayerSettings) {
+  const settings = computed(source);
 
-    return {
-      draw: (time) => {
-        gl.uniform1f(uTime, time);
-        gl.uniform1f(uHour, props.hour);
-        gl.uniform1f(uOpacity, props.opacity);
-        gl.uniform1f(uSize, props.size);
-        gl.uniform1f(uGlow, props.glow);
-        gl.uniform1f(uRays, props.rays);
-        gl.uniform1f(uHalo, props.halo);
-        gl.uniform1f(uFlare, props.flare);
-        drawQuad();
-      },
-    };
-  },
-});
-</script>
+  // Mirrors sunVis in the shader so the loop can stop entirely after sunset
+  const visible = computed(() => {
+    const h = ((settings.value.hour % 24) + 24) % 24;
+    const sunVis = smoothstep(5.5, 8.0, h) * (1 - smoothstep(16.0, 19.0, h));
+    return sunVis * settings.value.opacity > 0.001;
+  });
 
-<template>
-  <!-- Drawn into SceneBackground's shared sky canvas -->
-</template>
+  // Soft glow and slow-rotating rays: half resolution and 10fps hold up
+  useSkyLayer(renderer, {
+    order: 3,
+    vertex: VERT,
+    fragment: FRAG,
+    resolution: 0.5,
+    fps: 10,
+    visible,
+    setup: ({ gl, uniform, drawQuad }) => {
+      const uTime = uniform("u_time");
+      const uHour = uniform("u_hour");
+      const uOpacity = uniform("u_opacity");
+      const uSize = uniform("u_size");
+      const uGlow = uniform("u_glow");
+      const uRays = uniform("u_rays");
+      const uHalo = uniform("u_halo");
+      const uFlare = uniform("u_flare");
+
+      return {
+        draw: (time) => {
+          gl.uniform1f(uTime, time);
+          gl.uniform1f(uHour, settings.value.hour);
+          gl.uniform1f(uOpacity, settings.value.opacity);
+          gl.uniform1f(uSize, settings.value.size);
+          gl.uniform1f(uGlow, settings.value.glow);
+          gl.uniform1f(uRays, settings.value.rays);
+          gl.uniform1f(uHalo, settings.value.halo);
+          gl.uniform1f(uFlare, settings.value.flare);
+          drawQuad();
+        },
+      };
+    },
+  });
+}

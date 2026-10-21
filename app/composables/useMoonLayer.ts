@@ -1,13 +1,4 @@
-<script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    hour?: number
-    opacity?: number
-    phase?: number
-  }>(),
-  { hour: 0, opacity: 0.85, phase: 0.5 },
-)
-
+import type { SkyRenderer } from '~/composables/useSkyRenderer'
 const VERT = `
   attribute vec2 a_pos;
   void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
@@ -158,42 +149,50 @@ const FRAG = `
   }
 `
 
-// Mirrors the shader's aboveHorizon/phaseVis so the loop stops entirely
-// while the moon is down or new
-const visible = computed(() => {
-  const h = ((props.hour % 24) + 24) % 24
-  const rise = (6 + props.phase * 24) % 24
-  const moonT = (((h - rise) % 24) + 24) % 24 / 12
-  const aboveHorizon = moonT > 0 && moonT < 1
-  const phaseVis = smoothstep(0, 0.06, props.phase) * smoothstep(1, 0.94, props.phase)
-  return aboveHorizon && phaseVis * props.opacity > 0.001
-})
+export interface MoonLayerSettings {
+  hour: number
+  opacity: number
+  phase: number
+}
 
-// Static apart from position (moves with the hour), so 2fps is plenty
-useSkyLayer({
-  order: 1,
-  vertex: VERT,
-  fragment: FRAG,
-  resolution: 0.75,
-  fps: 2,
-  visible,
-  setup: ({ gl, uniform, drawQuad }) => {
-    const uHour = uniform('u_hour')
-    const uOpacity = uniform('u_opacity')
-    const uPhase = uniform('u_phase')
+// Registers this layer with the sky renderer. Renders no DOM, so it's a
+// composable rather than a component: an empty component template is a
+// comment in dev but nothing in production SSR, which broke hydration (#2).
+export function useMoonLayer(renderer: SkyRenderer, source: () => MoonLayerSettings) {
+  const settings = computed(source)
 
-    return {
-      draw: () => {
-        gl.uniform1f(uHour, props.hour)
-        gl.uniform1f(uOpacity, props.opacity)
-        gl.uniform1f(uPhase, props.phase)
-        drawQuad()
-      },
-    }
-  },
-})
-</script>
+  // Mirrors the shader's aboveHorizon/phaseVis so the loop stops entirely
+  // while the moon is down or new
+  const visible = computed(() => {
+    const h = ((settings.value.hour % 24) + 24) % 24
+    const rise = (6 + settings.value.phase * 24) % 24
+    const moonT = (((h - rise) % 24) + 24) % 24 / 12
+    const aboveHorizon = moonT > 0 && moonT < 1
+    const phaseVis = smoothstep(0, 0.06, settings.value.phase) * smoothstep(1, 0.94, settings.value.phase)
+    return aboveHorizon && phaseVis * settings.value.opacity > 0.001
+  })
 
-<template>
-  <!-- Drawn into SceneBackground's shared sky canvas -->
-</template>
+  // Static apart from position (moves with the hour), so 2fps is plenty
+  useSkyLayer(renderer, {
+    order: 1,
+    vertex: VERT,
+    fragment: FRAG,
+    resolution: 0.75,
+    fps: 2,
+    visible,
+    setup: ({ gl, uniform, drawQuad }) => {
+      const uHour = uniform('u_hour')
+      const uOpacity = uniform('u_opacity')
+      const uPhase = uniform('u_phase')
+
+      return {
+        draw: () => {
+          gl.uniform1f(uHour, settings.value.hour)
+          gl.uniform1f(uOpacity, settings.value.opacity)
+          gl.uniform1f(uPhase, settings.value.phase)
+          drawQuad()
+        },
+      }
+    },
+  })
+}

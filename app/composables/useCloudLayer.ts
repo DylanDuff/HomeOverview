@@ -1,26 +1,7 @@
-<script setup lang="ts">
+import type { SkyRenderer } from '~/composables/useSkyRenderer'
 import { hexToUnitRgb, type GradientColors } from '~/composables/useTimeGradient'
 
-const props = withDefaults(
-  defineProps<{
-    hour?: number
-    opacity?: number
-    coverage?: number
-    speed?: number
-    scale?: number
-    altoOpacity?: number
-    stratusOpacity?: number
-    skyColors: GradientColors
-  }>(),
-  { hour: 12, opacity: 0.7, coverage: 0.5, speed: 1.0, scale: 1.0, altoOpacity: 0.0, stratusOpacity: 0.0 },
-)
 
-// Converted once per gradient change rather than every frame
-const skyRgb = computed(() => ({
-  top: hexToUnitRgb(props.skyColors.top),
-  mid: hexToUnitRgb(props.skyColors.mid),
-  bottom: hexToUnitRgb(props.skyColors.bottom),
-}))
 
 const VERT = `
   attribute vec2 a_pos;
@@ -237,51 +218,71 @@ const FRAG = `
 // displays. Wrapping causes one pattern jump roughly every day at speed 1.
 const DRIFT_WRAP = 86_400
 
-// Soft, slow-moving noise: quarter resolution upscaled by CSS and 10fps
-// look near-identical and cost ~1/16 of the fill per frame
-useSkyLayer({
-  order: 2,
-  vertex: VERT,
-  fragment: FRAG,
-  resolution: 0.25,
-  fps: 10,
-  visible: () => props.opacity > 0.001,
-  setup: ({ gl, uniform, drawQuad }) => {
-    const uTime           = uniform('u_time')
-    const uHour           = uniform('u_hour')
-    const uOpacity        = uniform('u_opacity')
-    const uCoverage       = uniform('u_coverage')
-    const uScale          = uniform('u_scale')
-    const uAltoOpacity    = uniform('u_alto_opacity')
-    const uStratusOpacity = uniform('u_stratus_opacity')
-    const uSkyTop         = uniform('u_sky_top')
-    const uSkyMid         = uniform('u_sky_mid')
-    const uSkyBottom      = uniform('u_sky_bottom')
+export interface CloudLayerSettings {
+  hour: number
+  opacity: number
+  coverage: number
+  speed: number
+  scale: number
+  altoOpacity: number
+  stratusOpacity: number
+  skyColors: GradientColors
+}
 
-    // Integrate speed per frame: multiplying total elapsed time by speed in the
-    // shader made every speed change jump the clouds by (elapsed × Δspeed).
-    let drift = 0
+// Registers this layer with the sky renderer. Renders no DOM, so it's a
+// composable rather than a component: an empty component template is a
+// comment in dev but nothing in production SSR, which broke hydration (#2).
+export function useCloudLayer(renderer: SkyRenderer, source: () => CloudLayerSettings) {
+  const settings = computed(source)
 
-    return {
-      draw: (_time, delta) => {
-        drift = (drift + delta * props.speed) % DRIFT_WRAP
-        gl.uniform1f(uTime,           drift)
-        gl.uniform1f(uHour,           props.hour)
-        gl.uniform1f(uOpacity,        props.opacity)
-        gl.uniform1f(uCoverage,       props.coverage)
-        gl.uniform1f(uScale,          props.scale)
-        gl.uniform1f(uAltoOpacity,    props.altoOpacity)
-        gl.uniform1f(uStratusOpacity, props.stratusOpacity)
-        gl.uniform3f(uSkyTop,         ...skyRgb.value.top)
-        gl.uniform3f(uSkyMid,         ...skyRgb.value.mid)
-        gl.uniform3f(uSkyBottom,      ...skyRgb.value.bottom)
-        drawQuad()
-      },
-    }
-  },
-})
-</script>
+  // Converted once per gradient change rather than every frame
+  const skyRgb = computed(() => ({
+    top: hexToUnitRgb(settings.value.skyColors.top),
+    mid: hexToUnitRgb(settings.value.skyColors.mid),
+    bottom: hexToUnitRgb(settings.value.skyColors.bottom),
+  }))
 
-<template>
-  <!-- Drawn into SceneBackground's shared sky canvas -->
-</template>
+  // Soft, slow-moving noise: quarter resolution upscaled by CSS and 10fps
+  // look near-identical and cost ~1/16 of the fill per frame
+  useSkyLayer(renderer, {
+    order: 2,
+    vertex: VERT,
+    fragment: FRAG,
+    resolution: 0.25,
+    fps: 10,
+    visible: () => settings.value.opacity > 0.001,
+    setup: ({ gl, uniform, drawQuad }) => {
+      const uTime           = uniform('u_time')
+      const uHour           = uniform('u_hour')
+      const uOpacity        = uniform('u_opacity')
+      const uCoverage       = uniform('u_coverage')
+      const uScale          = uniform('u_scale')
+      const uAltoOpacity    = uniform('u_alto_opacity')
+      const uStratusOpacity = uniform('u_stratus_opacity')
+      const uSkyTop         = uniform('u_sky_top')
+      const uSkyMid         = uniform('u_sky_mid')
+      const uSkyBottom      = uniform('u_sky_bottom')
+
+      // Integrate speed per frame: multiplying total elapsed time by speed in the
+      // shader made every speed change jump the clouds by (elapsed × Δspeed).
+      let drift = 0
+
+      return {
+        draw: (_time, delta) => {
+          drift = (drift + delta * settings.value.speed) % DRIFT_WRAP
+          gl.uniform1f(uTime,           drift)
+          gl.uniform1f(uHour,           settings.value.hour)
+          gl.uniform1f(uOpacity,        settings.value.opacity)
+          gl.uniform1f(uCoverage,       settings.value.coverage)
+          gl.uniform1f(uScale,          settings.value.scale)
+          gl.uniform1f(uAltoOpacity,    settings.value.altoOpacity)
+          gl.uniform1f(uStratusOpacity, settings.value.stratusOpacity)
+          gl.uniform3f(uSkyTop,         ...skyRgb.value.top)
+          gl.uniform3f(uSkyMid,         ...skyRgb.value.mid)
+          gl.uniform3f(uSkyBottom,      ...skyRgb.value.bottom)
+          drawQuad()
+        },
+      }
+    },
+  })
+}

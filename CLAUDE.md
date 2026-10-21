@@ -65,10 +65,14 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   (`presetForCondition()`); moon phase from `moonPhaseForDate()`. The moon's
   arc also follows phase (transit at 12h + phase × 24h, scene scale).
 - `?debug` opens a Tweakpane panel that can override hour, preset and moon.
-- `CloudLayer` integrates speed into its time uniform on the JS side; don't
+- `useCloudLayer` integrates speed into its time uniform on the JS side; don't
   multiply elapsed time by speed in GLSL (speed changes would jump the clouds).
 - One canvas, one WebGL context: `SceneBackground` calls `useSkyRenderer()`;
-  each layer component calls `useSkyLayer()` (renders no DOM). Each layer draws
+  it passes the returned renderer to each layer composable (`useStarLayer`,
+  `useMoonLayer`, `useCloudLayer`, `useSunLayer`), which call `useSkyLayer()`.
+  Layers must stay composables, not components: a DOM-less component's
+  template is a comment in dev but nothing in production SSR, which breaks
+  hydration (issue #2). Each layer draws
   into its own texture at its own `resolution` (DPR ignored) and `fps`, then
   textures are composited by `order` (stars 0, moon 1, clouds 2, sun 3). The
   composite only reruns when a layer redrew or visibility changed.

@@ -1,4 +1,4 @@
-import type { InjectionKey, MaybeRefOrGetter, Ref } from 'vue'
+import type { MaybeRefOrGetter, Ref } from 'vue'
 
 export interface ShaderContext {
   gl: WebGLRenderingContext
@@ -48,11 +48,9 @@ interface RegisteredLayer {
   built: BuiltLayer | null
 }
 
-interface SkyRenderer {
+export interface SkyRenderer {
   register: (options: SkyLayerOptions) => () => void
 }
-
-const SKY_RENDERER: InjectionKey<SkyRenderer> = Symbol('sky-renderer')
 
 const QUAD = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1])
 
@@ -101,15 +99,15 @@ function link(gl: WebGLRenderingContext, vertex: string, fragment: string) {
 // Owns the single sky canvas: one WebGL context, every layer rendered into
 // its own texture at its own resolution/fps, then composited back-to-front.
 // One context and one full-screen canvas instead of four, for the low-end
-// wall frame. Call from the component that renders the <canvas>; layers
-// below it register with useSkyLayer().
+// wall frame. Call from the component that renders the <canvas> and pass
+// the returned renderer to each layer composable (useStarLayer etc.).
 export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
   const layers = shallowRef<RegisteredLayer[]>([])
   let gl: WebGLRenderingContext | null = null
   let build: ((layer: RegisteredLayer) => void) | null = null
   let destroy: ((layer: RegisteredLayer) => void) | null = null
 
-  provide(SKY_RENDERER, {
+  const renderer: SkyRenderer = {
     register(options) {
       const layer: RegisteredLayer = { options, built: null }
       layers.value = [...layers.value, layer].sort((a, b) => a.options.order - b.options.order)
@@ -119,7 +117,7 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
         layers.value = layers.value.filter(l => l !== layer)
       }
     },
-  })
+  }
 
   let teardown: (() => void) | null = null
 
@@ -304,14 +302,14 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
   })
 
   onBeforeUnmount(() => teardown?.())
+
+  return renderer
 }
 
-// Registers a layer with the nearest useSkyRenderer(). Client-only: on the
-// server there's no GL, and SSR'd markup for the layer is empty anyway.
-export function useSkyLayer(options: SkyLayerOptions) {
+// Registers a layer with a renderer from useSkyRenderer(), for the life of
+// the calling component. Client-only: there's no GL on the server.
+export function useSkyLayer(renderer: SkyRenderer, options: SkyLayerOptions) {
   if (import.meta.server) return
-  const renderer = inject(SKY_RENDERER)
-  if (!renderer) throw new Error('useSkyLayer() must be used inside a component that calls useSkyRenderer()')
   const unregister = renderer.register(options)
   onBeforeUnmount(unregister)
 }
