@@ -86,7 +86,7 @@ const forecast = computed<DaySummary[]>(() => {
       <div class="weather-layout">
         <div v-if="current" class="weather-current">
           <div class="weather-current__main">
-            <AppIcon :name="conditionIcon(current.weather[0]!, current.sys.pod)" :size="32" class="condition-icon" />
+            <AppIcon :name="conditionIcon(current.weather[0]!, current.sys.pod)" :size="44" class="condition-icon" />
             <span class="weather-current__temp">{{ Math.round(current.main.temp) }}°</span>
           </div>
           <span class="weather-current__desc">{{ current.weather[0]!.description }}</span>
@@ -100,13 +100,14 @@ const forecast = computed<DaySummary[]>(() => {
         <ul class="forecast-list">
           <li v-for="day in forecast" :key="day.key" class="forecast-row" :class="{ 'forecast-row--today': day.isToday }">
             <span class="forecast-row__label">{{ day.label }}</span>
-            <AppIcon :name="conditionIcon(day.condition, day.pod)" :size="14" class="condition-icon" />
+            <AppIcon :name="conditionIcon(day.condition, day.pod)" :size="26" class="condition-icon" />
             <span class="forecast-row__temps">
               <span class="forecast-row__high">{{ day.high }}°</span>
               <span class="forecast-row__low">{{ day.low }}°</span>
             </span>
-            <span v-if="day.pop > 0" class="forecast-row__pop">
-              <AppIcon name="waterdrop" :size="10" />{{ day.pop }}%
+            <!-- Always rendered (hidden at 0%) so every day's rows line up -->
+            <span class="forecast-row__pop" :class="{ 'forecast-row__pop--none': day.pop === 0 }">
+              <AppIcon name="waterdrop" :size="14" />{{ day.pop }}%
             </span>
           </li>
         </ul>
@@ -147,7 +148,7 @@ const forecast = computed<DaySummary[]>(() => {
 }
 
 .weather-current__temp {
-  font-size: var(--text-4xl);
+  font-size: var(--text-5xl);
   font-weight: 300;
   letter-spacing: -1px;
   color: white;
@@ -155,7 +156,7 @@ const forecast = computed<DaySummary[]>(() => {
 }
 
 .weather-current__desc {
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   color: var(--white-trans-60);
   text-transform: capitalize;
 }
@@ -165,7 +166,7 @@ const forecast = computed<DaySummary[]>(() => {
   flex-direction: column;
   gap: 0.15rem;
   margin-top: 0.25rem;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--white-trans-50);
 }
 
@@ -182,10 +183,10 @@ const forecast = computed<DaySummary[]>(() => {
   display: flex;
   flex-direction: column;
   align-items: start;
-  justify-content: space-between;
-  gap: 0.4rem;
-  padding: 0.3rem 0.4rem;
-  border-radius: var(--radius-sm);
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-md);
 }
 
 .forecast-row--today {
@@ -193,15 +194,15 @@ const forecast = computed<DaySummary[]>(() => {
 }
 
 .forecast-row__label {
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   color: var(--white-trans-60);
   white-space: nowrap;
 }
 
 .forecast-row__temps {
   display: flex;
-  gap: 0.3rem;
-  font-size: var(--text-xs);
+  gap: 0.4rem;
+  font-size: var(--text-lg);
 }
 
 .forecast-row__high {
@@ -216,9 +217,13 @@ const forecast = computed<DaySummary[]>(() => {
 .forecast-row__pop {
   display: flex;
   align-items: center;
-  gap: 0.2rem;
-  font-size: var(--text-xs);
-  color: rgba(147, 197, 253, 0.7);
+  gap: 0.25rem;
+  font-size: var(--text-sm);
+  color: rgba(147, 197, 253, 0.8);
+}
+
+.forecast-row__pop--none {
+  visibility: hidden;
 }
 
 .skeleton--current {
