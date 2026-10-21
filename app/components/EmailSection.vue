@@ -11,11 +11,6 @@ function senderName(sender: string): string {
 
 <template>
   <div class="overview-pane_group">
-    <div class="divider-label">
-      <AppIcon name="letter" :size="13" />
-      Inbox
-    </div>
-
     <template v-if="pending">
       <div class="action-list">
         <div v-for="n in 3" :key="n" class="action-item action-item--skeleton" />
