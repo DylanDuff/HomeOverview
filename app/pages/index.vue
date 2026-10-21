@@ -18,7 +18,9 @@ const activePanel = ref<SidePanelKey>("home")
 
 <template>
   <main class="container p-6">
-    <section class="grid grid-cols-[3fr_1fr] gap-6 h-full">
+    <!-- minmax(0,1fr) row: the grid stays screen-height instead of growing to
+         fit the tallest column; columns scroll internally instead -->
+    <section class="grid grid-cols-[3fr_1fr] grid-rows-[minmax(0,1fr)] gap-6 h-full">
       <div class="overview-pane min-w-0 gap-10">
         <SummaryHeader />
         <LatestUpdates />

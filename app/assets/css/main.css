@@ -141,7 +141,11 @@ main {
 .overview-pane {
   display: flex;
   flex-direction: column;
-  overflow: clip;
+  /* Touch-scrolls when content outgrows the screen (scrollbars are hidden
+     globally). Was clip, which cut News off with no way to reach it. */
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   h1 {
     color: var(--white-trans-80);
   }
