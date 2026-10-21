@@ -61,12 +61,14 @@ main {
   color: var(--white-trans-80);
 }
 .action-items-sidebar {
-  background: rgba(255, 255, 255, 0.05);
+  /* No backdrop-filter: blur re-renders the whole sky behind the panel every
+     frame, which the wall frame's GPU can't afford. The sky is a smooth
+     gradient anyway, so a slightly stronger tint reads the same. */
+  background: rgba(255, 255, 255, 0.08);
   border-inline: 0.5px solid rgba(255, 255, 255, 0.1);
   border-block: 1px solid rgba(255, 255, 255, 0.1);
   padding: 1rem;
   color: white;
-  backdrop-filter: blur(18px);
   flex: 1;
   min-height: 0;
   border-radius: var(--radius-3xl);

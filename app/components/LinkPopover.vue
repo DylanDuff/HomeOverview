@@ -101,8 +101,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   align-items: center;
   justify-content: center;
   padding: 4vh 5vw;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
+  /* Darker scrim instead of backdrop-filter — blur is too costly on the frame */
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .link-popover__panel {

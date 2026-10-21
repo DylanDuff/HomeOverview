@@ -38,9 +38,9 @@ const active = defineModel<Key>({ required: true })
   gap: 0.35rem;
   padding: 0.35rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
+  /* Tint instead of backdrop-filter, as on the sidebar (see main.css) */
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--white-trans-10);
-  backdrop-filter: blur(18px);
 }
 
 /* 3rem tall: comfortable touch target on the wall display */
