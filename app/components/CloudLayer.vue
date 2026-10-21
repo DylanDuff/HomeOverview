@@ -153,7 +153,7 @@ const FRAG = `
     vec2 uv  = gl_FragCoord.xy / u_resolution;
     float aspect = u_resolution.x / u_resolution.y;
     vec2 aUv = vec2(uv.x * aspect, uv.y);
-    vec2 sky = skyPlane(uv, aspect);
+    vec2 plane = skyPlane(uv, aspect);
 
     float t    = u_time;
     float h    = mod(u_hour, 24.0);
@@ -167,17 +167,17 @@ const FRAG = `
     // Key light: white sun by day, peach at golden hour, the horizon glow
     // through twilight, dim moonlit blue at night.
     float twilight = twilightFactor(h);
-    vec3 sky      = skyAt(uv.y);
+    vec3 skyCol   = skyAt(uv.y);
     vec3 sunCol   = mix(vec3(1.00, 1.00, 1.00), vec3(1.00, 0.84, 0.70), warm);
     vec3 dayAmb   = mix(vec3(0.82, 0.86, 0.93), vec3(0.80, 0.68, 0.72), warm);
     vec3 glowCol  = mix(u_sky_bottom, vec3(1.0), 0.35);
     vec3 nightKey = mix(vec3(0.24, 0.28, 0.40), glowCol, twilight);
     vec3 lightCol = mix(nightKey, sunCol, sun);
-    vec3 ambient  = mix(sky * 1.08, dayAmb, sun);
+    vec3 ambient  = mix(skyCol * 1.08, dayAmb, sun);
 
     // ── Cirrus (highest altitude, back) ───────────────────────────
     float vertResistCi = smoothstep(0.60, 0.0, uv.y) * 0.26;
-    vec2  pCi   = sky * 4.5 * u_scale + vec2(t * 0.008, t * 0.0013) + vec2(7.3, 3.1);
+    vec2  pCi   = plane * 4.5 * u_scale + vec2(t * 0.008, t * 0.0013) + vec2(7.3, 3.1);
     float dCi   = cirrusDensity(pCi);
     float thrCi = mix(0.70, 0.50, u_coverage) + vertResistCi;
     float alphaCi = (1.0 - exp(-max(0.0, dCi - thrCi) * 7.0));
@@ -186,7 +186,7 @@ const FRAG = `
 
     // ── Altostratus (mid-level, behind cumulus) ────────────────────
     float vertResistAl = smoothstep(0.45, 0.0, uv.y) * 0.18;
-    vec2  pAl   = sky * 3.3 * u_scale + vec2(t * 0.006, t * 0.001) + vec2(3.5, 8.2);
+    vec2  pAl   = plane * 3.3 * u_scale + vec2(t * 0.006, t * 0.001) + vec2(3.5, 8.2);
     float dAl   = altostratusDensity(pAl);
     float thrAl = 0.44 + vertResistAl;
     float alphaAl = (1.0 - exp(-max(0.0, dAl - thrAl) * 9.0)) * u_alto_opacity;
@@ -195,7 +195,7 @@ const FRAG = `
 
     // ── Cumulus (low altitude, distinct puffs) ─────────────────────
     float vertResistFg = smoothstep(0.70, 0.0, uv.y) * 0.34;
-    vec2  pFg   = sky * 2.7 * u_scale + vec2(t * 0.004, t * 0.0008);
+    vec2  pFg   = plane * 2.7 * u_scale + vec2(t * 0.004, t * 0.0008);
     float dFg   = cumulusDensity(pFg);
     float dLit  = cumulusDensity(pFg + vec2(-0.025, 0.055));
     float thrFg = mix(0.67, 0.36, u_coverage) + vertResistFg;
