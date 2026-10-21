@@ -28,8 +28,24 @@ assets/
 ```bash
 pnpm dev      # start dev server (port 3000)
 pnpm build    # production build
+pnpm start    # run the production build with .env loaded (what the frame should use)
 pnpm preview  # preview production build
 ```
+
+Production doesn't auto-load `.env` — use `pnpm start` (node --env-file) or
+export the `NUXT_*` vars.
+
+## Target device
+
+The wall frame is a low-end device with a Chrome 106 WebView.
+
+- `nuxt.config.ts` lowers CSS via Lightning CSS (`css.transformer`) and JS via
+  `build.target` for Chrome 106. Without it, nested CSS (`&:hover` etc.) in SFC
+  styles is silently dropped there. Tailwind runs as the Vite plugin; the
+  PostCSS plugin is incompatible with the Lightning CSS transformer.
+- Remote `@import url()` in CSS breaks Lightning CSS bundling — load external
+  stylesheets via `app.head.link` (Figtree is done this way).
+- No `backdrop-filter`: use tinted backgrounds instead.
 
 ## Scene Background
 
@@ -45,6 +61,12 @@ pnpm preview  # preview production build
 - `?debug` opens a Tweakpane panel that can override hour, preset and moon.
 - `CloudLayer` integrates speed into its time uniform on the JS side; don't
   multiply elapsed time by speed in GLSL (speed changes would jump the clouds).
+- Every WebGL layer goes through `useShaderCanvas`: per-layer `resolution`
+  (buffer scale, DPR ignored), `fps` cap, and a reactive `visible` that stops
+  the loop entirely. `visible` mirrors the shader's own visibility maths in JS
+  (with `smoothstep` from `utils/math.ts`) — keep the two in sync.
+- Current budgets: clouds 0.25×/10fps, sun 0.5×/10fps, moon 0.75×/2fps,
+  stars 1×/10fps. Clouds are disabled via `CLOUDS_ENABLED` in SceneBackground.
 - Shared GLSL (hash/noise, precision header) lives in `app/utils/glslNoise.ts`
   and is interpolated into shader strings. Don't reintroduce the 2D
   `p * vec2(0.1031, 0.1030)` hash — it produces diagonal streaks.
