@@ -40,7 +40,6 @@ onMounted(() => {
       <div class="overview-pane dashboard__main gap-10">
         <SummaryHeader />
         <LatestUpdates />
-        <WeatherSection />
         <News />
       </div>
       <div
@@ -74,9 +73,9 @@ onMounted(() => {
    inset) so content scrolls right off the screen instead of clipping short.
    These variables are also read by full-bleed children (News). */
 main {
+  overflow: clip;
   --page-padding: 1.5rem;
   --panel-gap: 1.5rem;
-  overflow: clip;
   /* Matches the panel's padding, so the handle lives in space already there */
   --panel-peek: 1rem;
   --panel-width: calc((100% - 2 * var(--page-padding) - var(--panel-gap)) / 4);
@@ -91,9 +90,9 @@ main {
    keeps text clear of the peeking panel edge. --bleed-right is how far a
    full-bleed child may extend past the content edge: to the screen edge
    normally, to the panel's edge when it's open beside the content. */
+.dashboard__main {
   --main-padding-right: calc(var(--page-padding) + var(--panel-peek) * 0.5);
   --bleed-right: var(--main-padding-right);
-.dashboard__main {
   height: 100%;
   min-width: 0;
   padding: var(--page-padding) var(--main-padding-right) var(--page-padding) var(--page-padding);
