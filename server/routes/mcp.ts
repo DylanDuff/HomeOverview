@@ -1,23 +1,22 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 
 // MCP endpoint (Streamable HTTP, stateless: a fresh server per request).
-// Requires `Authorization: Bearer <NUXT_MCP_TOKEN>`; disabled when unset.
-
-// Constant-time compare, so response timing doesn't leak the token
-function authorised(header: string | undefined, token: string): boolean {
-  const presented = header?.replace(/^Bearer\s+/i, '') ?? ''
-  let difference = presented.length ^ token.length
-  for (let i = 0; i < token.length; i++) {
-    difference |= (presented.charCodeAt(i) || 0) ^ token.charCodeAt(i)
-  }
-  return difference === 0
-}
+// Auth: a valid Cloudflare Access JWT or the NUXT_MCP_TOKEN bearer token
+// (see server/utils/mcpAuth.ts). Disabled (404) when neither is configured.
 
 export default defineEventHandler(async (event) => {
-  const { mcpToken } = useRuntimeConfig()
-  if (!mcpToken) throw createError({ statusCode: 404 })
-  if (!authorised(getHeader(event, 'authorization'), mcpToken)) {
-    throw createError({ statusCode: 401, message: 'Missing or invalid bearer token' })
+  const { mcpToken, cfAccessTeamDomain, cfAccessAud } = useRuntimeConfig()
+  const accessConfigured = Boolean(cfAccessTeamDomain && cfAccessAud)
+  if (!mcpToken && !accessConfigured) throw createError({ statusCode: 404 })
+
+  const accessJwt = getHeader(event, 'cf-access-jwt-assertion')
+  const viaAccess = accessConfigured && accessJwt
+    ? await verifyAccessJwt(accessJwt, { teamDomain: cfAccessTeamDomain, audience: cfAccessAud })
+    : false
+  const viaBearer = Boolean(mcpToken) && bearerMatches(getHeader(event, 'authorization'), mcpToken)
+
+  if (!viaAccess && !viaBearer) {
+    throw createError({ statusCode: 401, message: 'Missing or invalid credentials' })
   }
 
   const server = await createMcpServer()

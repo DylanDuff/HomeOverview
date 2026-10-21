@@ -128,7 +128,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 ## MCP server
 
 - `/mcp` (`server/routes/mcp.ts`), stateless Streamable HTTP via
-  `@modelcontextprotocol/sdk`, bearer `NUXT_MCP_TOKEN` (unset = 404). Tools in
+  `@modelcontextprotocol/sdk`. Auth (`server/utils/mcpAuth.ts`): a Cloudflare
+  Access JWT (Managed OAuth, verified with `jose` against the team's certs,
+  `iss` + `aud`) or the LAN bearer `NUXT_MCP_TOKEN`. Neither set = 404. Tools in
   `server/utils/mcpServer.ts`. Reads go through the app's own `/api/*` routes
   so the agent sees what the screen shows. Details: `docs/mcp.md`.
 - Context is split: `general_context` (time, weather, calendar, todos) and

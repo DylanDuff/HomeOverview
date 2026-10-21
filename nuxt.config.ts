@@ -29,8 +29,12 @@ export default defineNuxtConfig({
     handoffToken: '',
     haToken: '',
     openWeatherKey: '',
-    // Bearer token for /mcp. Empty disables the endpoint.
+    // /mcp auth (server/utils/mcpAuth.ts): LAN bearer token, and/or
+    // Cloudflare Access (team domain + the Access app's AUD tag). With none
+    // set, /mcp is disabled.
     mcpToken: '',
+    cfAccessTeamDomain: '',
+    cfAccessAud: '',
   },
   nitro: {
     // docs/summary-format.md doubles as the MCP set_summary instructions

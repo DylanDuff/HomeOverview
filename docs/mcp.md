@@ -21,9 +21,18 @@ Nitro server asset). Edit that file to change how the agent writes.
 
 ## Auth
 
-Every request needs `Authorization: Bearer <NUXT_MCP_TOKEN>`. With the
-variable unset the endpoint returns 404. Generate a token with
-`openssl rand -hex 32`.
+`/mcp` accepts either of two credentials (`server/utils/mcpAuth.ts`). With
+neither configured it returns 404.
+
+- **Cloudflare Access (internet, through the tunnel).** Access runs the OAuth
+  flow for MCP clients (Managed OAuth) and forwards a signed JWT in the
+  `Cf-Access-Jwt-Assertion` header. The app verifies it against
+  `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`, checking `iss`
+  and `aud`, so a misconfigured tunnel can't skip Access. Set
+  `NUXT_CF_ACCESS_TEAM_DOMAIN` (e.g. `myteam.cloudflareaccess.com`) and
+  `NUXT_CF_ACCESS_AUD` (the Access app's Application Audience tag).
+- **Bearer token (LAN).** `Authorization: Bearer <NUXT_MCP_TOKEN>` for clients
+  that reach the app directly. Generate with `openssl rand -hex 32`.
 
 ## Connecting a client
 
@@ -47,6 +56,15 @@ For local development use `http://localhost:3000/mcp`.
 
 ## Exposing it outside the network
 
-If `/mcp` is published through a Cloudflare Tunnel, keep the bearer token and
-add Cloudflare Access in front of it. The tools can change your calendar and
-lists.
+Publish only the `/mcp` path through the Cloudflare Tunnel. Every other route
+is unauthenticated. Put a Cloudflare Access self-hosted application on that
+hostname with:
+
+- An Allow policy for the household's identities only.
+- **Advanced settings > Managed OAuth** on, with dynamic client registration
+  allowing localhost and loopback (Claude Code) and the claude.ai connector
+  callback URL.
+- Access token lifetime 15 minutes, grant session 1 to 2 weeks.
+
+Then add a claude.ai connector (or `claude mcp add`) with just the URL. The
+client discovers Access's OAuth endpoints from the 401 and signs you in.
