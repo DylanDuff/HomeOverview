@@ -1,50 +1,22 @@
-interface EmailAction {
-  id: string
-  title: string
-  desc: string
-  sender: string
-  action: 'ARCHIVE' | 'KEEP'
-  labels: string[]
-  reason: string
-}
+import type { EmailFeed } from '#shared/types/email'
 
-interface EmailResponse {
-  actions: EmailAction[]
-  summary: string
-}
-
-// Placeholder data until a direct email integration replaces n8n
-const DUMMY: EmailResponse = {
-  actions: [
+// The agent-published email list (MCP set_emails), or placeholder data until
+// an agent has published one.
+const DUMMY: EmailFeed = {
+  emails: [
     {
-      id: 'dummy-1',
-      title: 'Lease renewal paperwork',
-      desc: 'Please sign and return the renewal agreement by Friday.',
-      sender: 'Property Manager <leasing@example.com>',
-      action: 'KEEP',
-      labels: ['Home'],
-      reason: 'Requires a signature before a deadline',
+      subject: 'Lease renewal paperwork',
+      from: 'Property Manager <leasing@example.com>',
+      summary: 'Sign and return the renewal agreement by Friday.',
     },
     {
-      id: 'dummy-2',
-      title: 'Your electricity bill is ready',
-      desc: 'Your latest bill of $184.20 is due on the 4th.',
-      sender: 'Energy Co <billing@example.com>',
-      action: 'KEEP',
-      labels: ['Bills'],
-      reason: 'Payment due soon',
-    },
-    {
-      id: 'dummy-3',
-      title: 'Weekend sale: 30% off',
-      desc: 'Our biggest sale of the season starts now.',
-      sender: 'Some Store <news@example.com>',
-      action: 'ARCHIVE',
-      labels: ['Promotions'],
-      reason: 'Marketing email',
+      subject: 'Your electricity bill is ready',
+      from: 'Energy Co <billing@example.com>',
+      summary: 'The latest bill of $184.20 is due on the 4th.',
     },
   ],
-  summary: 'Two emails need attention: a lease renewal and an electricity bill.',
 }
 
-export default defineEventHandler((): EmailResponse => DUMMY)
+export default defineEventHandler(async (): Promise<EmailFeed> => {
+  return (await getPublishedEmails()) ?? DUMMY
+})

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-const { data: email, pending, error } = storeToRefs(useEmailStore())
-
-const kept = computed(() => email.value?.actions.filter(a => a.action === 'KEEP') ?? [])
+// Shows exactly the emails an agent published (MCP set_emails)
+const { data: email, emails, pending, error } = storeToRefs(useEmailStore())
 
 function senderName(sender: string): string {
   const match = sender.match(/^([^<]+)</)
-  return match ? match[1].trim() : sender
+  return match?.[1]?.trim() ?? sender
 }
 </script>
 
@@ -22,20 +21,21 @@ function senderName(sender: string): string {
     </template>
 
     <template v-else>
-      <ul v-if="kept.length" class="action-list">
-        <li v-for="item in kept" :key="item.id" class="action-item">
-          <span class="action-item__title">{{ item.title }}</span>
-          <span class="action-item__sender">{{ senderName(item.sender) }}</span>
-          <span class="action-item__desc">{{ item.desc }}</span>
+      <ul v-if="emails.length" class="action-list">
+        <li v-for="(item, i) in emails" :key="`${i}-${item.subject}`" class="action-item">
+          <span class="action-item__title">{{ item.subject }}</span>
+          <span class="action-item__sender">{{ senderName(item.from) }}</span>
+          <span class="action-item__desc">{{ item.summary }}</span>
         </li>
       </ul>
+      <p v-else class="status-msg">Nothing needs your attention.</p>
     </template>
   </div>
 </template>
 
 <style scoped>
 .status-msg {
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   opacity: 0.5;
 }
 

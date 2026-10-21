@@ -43,8 +43,13 @@ const handlers = new Map<number, (message: HaMessage) => void>()
 function emit(update: HomeUpdate) {
   if (update.kind === 'light') lights.set(update.light.entityId, update.light)
   else if (update.kind === 'media') mediaPlayer = update.player
-  else todos.set(update.list.entityId, update.list)
+  else if (update.kind === 'todo') todos.set(update.list.entityId, update.list)
   for (const listener of listeners) listener(update)
+}
+
+// For non-HA updates (e.g. a newly published summary) to reach stream clients
+export function publishHomeUpdate(update: HomeUpdate) {
+  emit(update)
 }
 
 function send(payload: Record<string, unknown>, onMessage?: (message: HaMessage) => void) {

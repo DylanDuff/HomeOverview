@@ -29,6 +29,18 @@ export default defineNuxtConfig({
     handoffToken: '',
     haToken: '',
     openWeatherKey: '',
+    // Bearer token for /mcp. Empty disables the endpoint.
+    mcpToken: '',
+  },
+  nitro: {
+    // docs/summary-format.md doubles as the MCP set_summary instructions
+    serverAssets: [{ baseName: 'docs', dir: '../docs' }],
+    storage: {
+      // Agent-published summary and emails. Mount .data as a persistent
+      // volume in Coolify or it's lost on redeploy. Swap the driver (redis,
+      // db0…) here without touching code.
+      agent: { driver: 'fs', base: './.data/agent' },
+    },
   },
   alias: {
     pinia: piniaEsmEntry,

@@ -125,6 +125,24 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - HA reports device state regardless of who changed it (Apple Home via
   Matter, the TV remote, etc.), so those changes stream through too.
 
+## MCP server
+
+- `/mcp` (`server/routes/mcp.ts`), stateless Streamable HTTP via
+  `@modelcontextprotocol/sdk`, bearer `NUXT_MCP_TOKEN` (unset = 404). Tools in
+  `server/utils/mcpServer.ts`. Reads go through the app's own `/api/*` routes
+  so the agent sees what the screen shows. Details: `docs/mcp.md`.
+- Context is split: `general_context` (time, weather, calendar, todos) and
+  `home_context` (lights, TV). Emails are not context: agents push them.
+- Agent-provided content (summary, emails) goes through
+  `server/utils/agentContent.ts`: Nitro storage mount `agent`, then a live
+  `{ kind: 'summary' | 'emails' }` broadcast. `/api/updates` and `/api/email`
+  prefer it over their dummy data. No email triage labels: the panel shows
+  exactly what the agent published.
+- `set_summary` validates with `server/utils/summaryValidation.ts` using the
+  same parser the page renders with (`shared/utils/summaryParser.ts`).
+- `docs/summary-format.md` is bundled as a server asset and embedded in the
+  `set_summary` description. It is the agent's writing spec.
+
 ## Icons
 
 - Solar set via `@nuxt/icon` + local `@iconify-json/solar` (served by our own

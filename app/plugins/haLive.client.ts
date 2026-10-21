@@ -9,13 +9,17 @@ export default defineNuxtPlugin((nuxtApp) => {
     const lights = useLightsStore()
     const mediaPlayer = useMediaPlayerStore()
     const todos = useTodosStore()
+    const updates = useUpdatesStore()
+    const email = useEmailStore()
 
     const source = new EventSource('/api/ha/stream')
     source.addEventListener('update', (message) => {
       const update = JSON.parse((message as MessageEvent<string>).data) as HomeUpdate
       if (update.kind === 'light') lights.applyLight(update.light)
       else if (update.kind === 'media') mediaPlayer.applyPlayer(update.player)
-      else todos.applyList(update.list)
+      else if (update.kind === 'todo') todos.applyList(update.list)
+      else if (update.kind === 'summary') updates.applySummary(update.summary)
+      else email.applyEmails(update.feed)
     })
   })
 })

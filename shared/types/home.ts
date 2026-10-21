@@ -1,3 +1,6 @@
+import type { EmailFeed } from '#shared/types/email'
+import type { PublishedSummary } from '#shared/types/summary'
+
 // Home Assistant entities as the dashboard sees them. Shared by the REST
 // routes, the live stream (server/utils/haLive.ts) and the client stores.
 
@@ -41,6 +44,8 @@ export type HomeUpdate =
   | { kind: 'light', light: Light }
   | { kind: 'media', player: MediaPlayerState }
   | { kind: 'todo', list: TodoList }
+  | { kind: 'summary', summary: PublishedSummary }
+  | { kind: 'emails', feed: EmailFeed }
 
 export interface CalendarEvent {
   uid: string

@@ -3,7 +3,7 @@ import { summaryTokens } from '~/composables/useSummaryParser'
 
 const { hour, formattedTime, formattedDate } = useDateTime()
 
-const { data: emailData } = storeToRefs(useEmailStore())
+const { emails } = storeToRefs(useEmailStore())
 const { data: updatesData } = storeToRefs(useUpdatesStore())
 
 const greeting = computed(() => {
@@ -14,9 +14,7 @@ const greeting = computed(() => {
   return 'Good night'
 })
 
-const keepCount = computed(() =>
-  emailData.value?.actions.filter(a => a.action === 'KEEP').length ?? 0
-)
+const emailCount = computed(() => emails.value.length)
 
 const calendarCount = computed(() => {
   if (!updatesData.value) return 0
@@ -32,9 +30,9 @@ function plural(n: number, word: string) {
   <div class="flex flex-col gap-1">
     <h1 class="text-lg font-light">{{ formattedTime }} • {{ formattedDate }}</h1>
     <h2 class="text-4xl text-white mb-2">{{ greeting }}, Dylan.</h2>
-    <h3 v-if="calendarCount || keepCount" class="text-4xl text-white">
+    <h3 v-if="calendarCount || emailCount" class="text-4xl text-white">
       You have
-      <template v-if="calendarCount">{{ plural(calendarCount, 'event') }} &amp; </template>{{ plural(keepCount, 'email') }}.
+      <template v-if="calendarCount">{{ plural(calendarCount, 'event') }} &amp; </template>{{ plural(emailCount, 'email') }}.
     </h3>
     <h3 v-else class="text-4xl text-white opacity-40">Loading…</h3>
   </div>

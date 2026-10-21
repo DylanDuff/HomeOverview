@@ -1,4 +1,4 @@
-// Placeholder summaries until an agent produces the real one. Each scenario
+// Placeholder summaries, used until an agent publishes one. Each scenario
 // is written the way we'd want the agent to write, and exercises a different
 // layout/contract edge case. Format reference: docs/summary-format.md.
 //
@@ -90,8 +90,14 @@ function defaultScenario(): SummaryScenario {
   return hour >= 5 && hour < 15 ? 'morning' : 'evening'
 }
 
-export default defineEventHandler((event) => {
+// An agent-published summary (MCP set_summary) wins. Dummy scenarios are
+// the fallback, or shown on request via ?summary=<name> for layout testing.
+export default defineEventHandler(async (event) => {
   const requested = getQuery(event).summary
+  if (!isSummaryScenario(requested)) {
+    const published = await getPublishedSummary()
+    if (published) return published
+  }
   const scenario = isSummaryScenario(requested) ? requested : defaultScenario()
   // scenario is echoed back so the switcher knows what's showing
   return { ...SCENARIOS[scenario](fromToday), scenario }

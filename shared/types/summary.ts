@@ -8,3 +8,6 @@ export type Summary =
   | { layout: 'list', lead?: string, items: string[] }
 
 export type SummaryLayout = Summary['layout']
+
+// A summary published by an agent (MCP set_summary)
+export type PublishedSummary = Summary & { generatedAt: string }
