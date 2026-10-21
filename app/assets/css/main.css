@@ -44,6 +44,16 @@ html {
   touch-action: manipulation;
 }
 
+/* Hide scrollbars everywhere; scrolling still works by touch/drag.
+   ::-webkit-scrollbar covers the frame's Chrome 106, which predates
+   scrollbar-width (Chrome 121). */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
 input,
 textarea,
 [contenteditable] {
@@ -117,7 +127,6 @@ main {
   gap: 1.25rem;
   height: 100%;
   overflow-y: auto;
-  scrollbar-width: none;
 }
 .action-items-sidebar::after {
   content: "";

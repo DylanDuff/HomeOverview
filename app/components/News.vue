@@ -136,22 +136,6 @@ const { data: items, status } = await useAsyncData("news-feeds", async () => {
   letter-spacing: 0.3px;
 }
 
-.news-list::-webkit-scrollbar {
-  height: 6px;
-}
-
-.news-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.news-list::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 999px;
-}
-
-.news-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.35);
-}
 
 .news-list {
   scroll-padding-left: 1rem;
