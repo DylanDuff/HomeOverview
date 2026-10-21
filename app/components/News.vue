@@ -79,15 +79,21 @@ const { data: items, status } = await useAsyncData("news-feeds", async () => {
 </template>
 
 <style scoped>
+/* Full bleed: extends past the content edges (to the screen edge, or the
+   open panel's edge; see pages/index.vue) so cards scroll fully off screen,
+   while the padding keeps the first card in line with the content */
 .news-list {
   display: flex;
   flex-direction: row;
   gap: 0.5rem;
+  margin: 0 calc(-1 * var(--bleed-right, 0px)) 0 calc(-1 * var(--page-padding, 0px));
+  padding: 0 var(--bleed-right, 0px) 0 var(--page-padding, 0px);
+  scroll-padding-left: var(--page-padding, 0px);
+  scroll-behavior: smooth;
 
   overflow-x: auto;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
-  mask-image: linear-gradient(to right, black 0%, black 85%, transparent 100%);
 }
 
 .news-item {
@@ -136,9 +142,4 @@ const { data: items, status } = await useAsyncData("news-feeds", async () => {
   letter-spacing: 0.3px;
 }
 
-
-.news-list {
-  scroll-padding-left: 1rem;
-  scroll-behavior: smooth;
-}
 </style>

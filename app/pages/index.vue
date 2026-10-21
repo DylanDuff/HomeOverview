@@ -32,7 +32,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="container p-6">
+  <main>
     <section
       class="dashboard"
       :class="[`dashboard--${panelMode}`, { 'dashboard--narrow': panelMode === 'resize' && panelOpen, 'dashboard--animated': animated }]"
@@ -69,12 +69,17 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* Hidden panel slides past the viewport edge; no horizontal scroll */
+/* Hidden panel slides past the viewport edge; no horizontal scroll.
+   No padding here: it lives inside the scrolling column (and the panel's
+   inset) so content scrolls right off the screen instead of clipping short.
+   These variables are also read by full-bleed children (News). */
 main {
+  --page-padding: 1.5rem;
+  --panel-gap: 1.5rem;
   overflow: clip;
   /* Matches the panel's padding, so the handle lives in space already there */
   --panel-peek: 1rem;
-  --panel-width: calc((100% - 1.5rem) / 4);
+  --panel-width: calc((100% - 2 * var(--page-padding) - var(--panel-gap)) / 4);
 }
 
 .dashboard {
@@ -82,11 +87,16 @@ main {
   height: 100%;
 }
 
-/* Full width; the gutter keeps text clear of the peeking panel edge */
+/* Full screen width, scrolling to the screen's edges. The right padding
+   keeps text clear of the peeking panel edge. --bleed-right is how far a
+   full-bleed child may extend past the content edge: to the screen edge
+   normally, to the panel's edge when it's open beside the content. */
+  --main-padding-right: calc(var(--page-padding) + var(--panel-peek) * 0.5);
+  --bleed-right: var(--main-padding-right);
 .dashboard__main {
   height: 100%;
   min-width: 0;
-  padding-right: calc(var(--panel-peek) * 0.5);
+  padding: var(--page-padding) var(--main-padding-right) var(--page-padding) var(--page-padding);
 }
 
 /* Same duration and curve as the panel slide, so the two move together */
@@ -96,7 +106,8 @@ main {
 
 /* Resize mode, panel open: leave the panel's column plus the gap */
 .dashboard--narrow .dashboard__main {
-  padding-right: calc(var(--panel-width) + 1.5rem);
+  --main-padding-right: calc(var(--panel-width) + var(--panel-gap) + var(--page-padding));
+  --bleed-right: var(--panel-gap);
 }
 
 /* Overlays the page's right side when open. Only `transform` animates, so
@@ -104,13 +115,13 @@ main {
    plus the page padding, minus the peek, so just the edge strip shows. */
 .dashboard__panel {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  top: var(--page-padding);
+  right: var(--page-padding);
+  bottom: var(--page-padding);
   z-index: 10;
   display: flex;
   width: var(--panel-width);
-  transform: translateX(calc(100% + 1.5rem - var(--panel-peek)));
+  transform: translateX(calc(100% + var(--page-padding) - var(--panel-peek)));
 }
 
 .dashboard--animated .dashboard__panel {
