@@ -41,7 +41,6 @@ const VERT = `
 const FRAG = `
   ${GLSL_HIGHP}
 
-  uniform float u_time;
   uniform float u_hour;
   uniform float u_opacity;
   uniform float u_phase;
@@ -161,90 +160,39 @@ const FRAG = `
   }
 `
 
-let cleanup: (() => void) | null = null
-
-onMounted(() => {
-  const el = canvas.value!
-  const gl = el.getContext('webgl', { alpha: true, premultipliedAlpha: false })
-  if (!gl) return
-
-  function compileShader(type: number, src: string): WebGLShader {
-    const shader = gl.createShader(type)!
-    gl.shaderSource(shader, src.trim())
-    gl.compileShader(shader)
-    return shader
-  }
-
-  const vert = compileShader(gl.VERTEX_SHADER, VERT)
-  const frag = compileShader(gl.FRAGMENT_SHADER, FRAG)
-  const program = gl.createProgram()!
-  gl.attachShader(program, vert)
-  gl.attachShader(program, frag)
-  gl.linkProgram(program)
-  gl.useProgram(program)
-
-  const aPos        = gl.getAttribLocation(program, 'a_pos')
-  const uTime       = gl.getUniformLocation(program, 'u_time')
-  const uHour       = gl.getUniformLocation(program, 'u_hour')
-  const uOpacity    = gl.getUniformLocation(program, 'u_opacity')
-  const uPhase      = gl.getUniformLocation(program, 'u_phase')
-  const uResolution = gl.getUniformLocation(program, 'u_resolution')
-
-  const quadVerts = new Float32Array([
-    -1, -1,   1, -1,  -1,  1,
-    -1,  1,   1, -1,   1,  1,
-  ])
-  const quadBuffer = gl.createBuffer()!
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
-  gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW)
-
-  gl.enable(gl.BLEND)
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-  gl.clearColor(0, 0, 0, 0)
-
-  function resize() {
-    const dpr = window.devicePixelRatio || 1
-    el.width  = window.innerWidth  * dpr
-    el.height = window.innerHeight * dpr
-    el.style.width  = `${window.innerWidth}px`
-    el.style.height = `${window.innerHeight}px`
-    gl.viewport(0, 0, el.width, el.height)
-    gl.uniform2f(uResolution, el.width, el.height)
-  }
-
-  resize()
-  window.addEventListener('resize', resize)
-
-  let rafId: number
-
-  function draw(ts: number) {
-    rafId = requestAnimationFrame(draw)
-    gl.clear(gl.COLOR_BUFFER_BIT)
-    gl.uniform1f(uTime,    ts / 1000)
-    gl.uniform1f(uHour,    props.hour)
-    gl.uniform1f(uOpacity, props.opacity)
-    gl.uniform1f(uPhase,   props.phase)
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
-    gl.enableVertexAttribArray(aPos)
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
-
-    gl.drawArrays(gl.TRIANGLES, 0, 6)
-  }
-
-  rafId = requestAnimationFrame(draw)
-
-  cleanup = () => {
-    cancelAnimationFrame(rafId)
-    window.removeEventListener('resize', resize)
-    gl.deleteBuffer(quadBuffer)
-    gl.deleteProgram(program)
-    gl.deleteShader(vert)
-    gl.deleteShader(frag)
-  }
+// Mirrors the shader's aboveHorizon/phaseVis so the loop stops entirely
+// while the moon is down or new
+const visible = computed(() => {
+  const h = ((props.hour % 24) + 24) % 24
+  const rise = (6 + props.phase * 24) % 24
+  const moonT = (((h - rise) % 24) + 24) % 24 / 12
+  const aboveHorizon = moonT > 0 && moonT < 1
+  const phaseVis = smoothstep(0, 0.06, props.phase) * smoothstep(1, 0.94, props.phase)
+  return aboveHorizon && phaseVis * props.opacity > 0.001
 })
 
-onBeforeUnmount(() => cleanup?.())
+// Static apart from position (moves with the hour), so 2fps is plenty
+useShaderCanvas(canvas, {
+  vertex: VERT,
+  fragment: FRAG,
+  resolution: 0.75,
+  fps: 2,
+  visible,
+  setup: ({ gl, uniform, drawQuad }) => {
+    const uHour = uniform('u_hour')
+    const uOpacity = uniform('u_opacity')
+    const uPhase = uniform('u_phase')
+
+    return {
+      draw: () => {
+        gl.uniform1f(uHour, props.hour)
+        gl.uniform1f(uOpacity, props.opacity)
+        gl.uniform1f(uPhase, props.phase)
+        drawQuad()
+      },
+    }
+  },
+})
 </script>
 
 <template>
@@ -255,6 +203,8 @@ onBeforeUnmount(() => cleanup?.())
 .moon {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: -9;
   pointer-events: none;
 }

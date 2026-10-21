@@ -239,111 +239,48 @@ const FRAG = `
 // displays. Wrapping causes one pattern jump roughly every day at speed 1.
 const DRIFT_WRAP = 86_400
 
-let cleanup: (() => void) | null = null
+// Soft, slow-moving noise: quarter resolution upscaled by CSS and 10fps
+// look near-identical and cost ~1/16 of the fill per frame
+useShaderCanvas(canvas, {
+  vertex: VERT,
+  fragment: FRAG,
+  resolution: 0.25,
+  fps: 10,
+  visible: () => props.opacity > 0.001,
+  setup: ({ gl, uniform, drawQuad }) => {
+    const uTime           = uniform('u_time')
+    const uHour           = uniform('u_hour')
+    const uOpacity        = uniform('u_opacity')
+    const uCoverage       = uniform('u_coverage')
+    const uScale          = uniform('u_scale')
+    const uAltoOpacity    = uniform('u_alto_opacity')
+    const uStratusOpacity = uniform('u_stratus_opacity')
+    const uSkyTop         = uniform('u_sky_top')
+    const uSkyMid         = uniform('u_sky_mid')
+    const uSkyBottom      = uniform('u_sky_bottom')
 
-onMounted(() => {
-  const el = canvas.value!
-  const gl = el.getContext('webgl', { alpha: true, premultipliedAlpha: false })
-  if (!gl) return
-
-  function compileShader(type: number, src: string): WebGLShader {
-    const shader = gl.createShader(type)!
-    gl.shaderSource(shader, src.trim())
-    gl.compileShader(shader)
-    return shader
-  }
-
-  const vert = compileShader(gl.VERTEX_SHADER, VERT)
-  const frag = compileShader(gl.FRAGMENT_SHADER, FRAG)
-  const program = gl.createProgram()!
-  gl.attachShader(program, vert)
-  gl.attachShader(program, frag)
-  gl.linkProgram(program)
-  gl.useProgram(program)
-
-  const aPos           = gl.getAttribLocation(program, 'a_pos')
-  const uTime          = gl.getUniformLocation(program, 'u_time')
-  const uHour          = gl.getUniformLocation(program, 'u_hour')
-  const uOpacity       = gl.getUniformLocation(program, 'u_opacity')
-  const uCoverage      = gl.getUniformLocation(program, 'u_coverage')
-  const uScale         = gl.getUniformLocation(program, 'u_scale')
-  const uAltoOpacity   = gl.getUniformLocation(program, 'u_alto_opacity')
-  const uStratusOpacity = gl.getUniformLocation(program, 'u_stratus_opacity')
-  const uResolution    = gl.getUniformLocation(program, 'u_resolution')
-  const uSkyTop        = gl.getUniformLocation(program, 'u_sky_top')
-  const uSkyMid        = gl.getUniformLocation(program, 'u_sky_mid')
-  const uSkyBottom     = gl.getUniformLocation(program, 'u_sky_bottom')
-
-  const quadVerts = new Float32Array([
-    -1, -1,   1, -1,  -1,  1,
-    -1,  1,   1, -1,   1,  1,
-  ])
-  const quadBuffer = gl.createBuffer()!
-  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
-  gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW)
-
-  gl.enable(gl.BLEND)
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-  gl.clearColor(0, 0, 0, 0)
-
-  function resize() {
-    const dpr = window.devicePixelRatio || 1
-    el.width  = window.innerWidth  * dpr
-    el.height = window.innerHeight * dpr
-    el.style.width  = `${window.innerWidth}px`
-    el.style.height = `${window.innerHeight}px`
-    gl.viewport(0, 0, el.width, el.height)
-    gl.uniform2f(uResolution, el.width, el.height)
-  }
-
-  resize()
-  window.addEventListener('resize', resize)
-
-  let rafId: number
-  let lastTs: number | null = null
-  let drift = 0
-
-  function draw(ts: number) {
-    rafId = requestAnimationFrame(draw)
     // Integrate speed per frame: multiplying total elapsed time by speed in the
     // shader made every speed change jump the clouds by (elapsed × Δspeed).
-    // Cap the step so a backgrounded tab doesn't lurch forward on return.
-    const delta = lastTs === null ? 0 : Math.min((ts - lastTs) / 1000, 0.1)
-    lastTs = ts
-    drift = (drift + delta * props.speed) % DRIFT_WRAP
+    let drift = 0
 
-    gl.clear(gl.COLOR_BUFFER_BIT)
-    gl.uniform1f(uTime,           drift)
-    gl.uniform1f(uHour,           props.hour)
-    gl.uniform1f(uOpacity,        props.opacity)
-    gl.uniform1f(uCoverage,       props.coverage)
-    gl.uniform1f(uScale,          props.scale)
-    gl.uniform1f(uAltoOpacity,    props.altoOpacity)
-    gl.uniform1f(uStratusOpacity, props.stratusOpacity)
-    gl.uniform3f(uSkyTop,         ...skyRgb.value.top)
-    gl.uniform3f(uSkyMid,         ...skyRgb.value.mid)
-    gl.uniform3f(uSkyBottom,      ...skyRgb.value.bottom)
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer)
-    gl.enableVertexAttribArray(aPos)
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
-
-    gl.drawArrays(gl.TRIANGLES, 0, 6)
-  }
-
-  rafId = requestAnimationFrame(draw)
-
-  cleanup = () => {
-    cancelAnimationFrame(rafId)
-    window.removeEventListener('resize', resize)
-    gl.deleteBuffer(quadBuffer)
-    gl.deleteProgram(program)
-    gl.deleteShader(vert)
-    gl.deleteShader(frag)
-  }
+    return {
+      draw: (_time, delta) => {
+        drift = (drift + delta * props.speed) % DRIFT_WRAP
+        gl.uniform1f(uTime,           drift)
+        gl.uniform1f(uHour,           props.hour)
+        gl.uniform1f(uOpacity,        props.opacity)
+        gl.uniform1f(uCoverage,       props.coverage)
+        gl.uniform1f(uScale,          props.scale)
+        gl.uniform1f(uAltoOpacity,    props.altoOpacity)
+        gl.uniform1f(uStratusOpacity, props.stratusOpacity)
+        gl.uniform3f(uSkyTop,         ...skyRgb.value.top)
+        gl.uniform3f(uSkyMid,         ...skyRgb.value.mid)
+        gl.uniform3f(uSkyBottom,      ...skyRgb.value.bottom)
+        drawQuad()
+      },
+    }
+  },
 })
-
-onBeforeUnmount(() => cleanup?.())
 </script>
 
 <template>
@@ -354,6 +291,8 @@ onBeforeUnmount(() => cleanup?.())
 .clouds {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: -8;
   pointer-events: none;
 }
