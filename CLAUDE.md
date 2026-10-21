@@ -145,6 +145,18 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - `docs/summary-format.md` is bundled as a server asset and embedded in the
   `set_summary` description. It is the agent's writing spec.
 
+## Settings and side panel
+
+- Per-device settings live in `stores/settings.ts` (localStorage key
+  `home-overview:settings`), loaded in `pages/index.vue` `onMounted` so SSR
+  and hydration use defaults. Add a setting there plus a row in
+  `SettingsSheet.vue` (opened by long-pressing the header's time line).
+- Side panel: tucked off the right edge with a 1rem handle strip in its own
+  padding. `panelMode` is `overlay` (transform only) or `resize` (animates
+  the main column's padding; heavier on the frame). `panelOpen` persists;
+  transitions are enabled a frame after load so a restored panel doesn't
+  slide in.
+
 ## Icons
 
 - Solar set via `@nuxt/icon` + local `@iconify-json/solar` (served by our own
