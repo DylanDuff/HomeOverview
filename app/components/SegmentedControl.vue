@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="Value extends string | number | null">
+<script setup lang="ts" generic="Value extends string | number | boolean | null">
 // Pill-shaped single-choice control (iOS style), 44px tall for touch.
 defineProps<{
   options: { value: Value, label: string }[]

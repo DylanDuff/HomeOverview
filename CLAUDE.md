@@ -64,7 +64,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - Cloud preset comes from the current forecast entry's condition id
   (`presetForCondition()`); moon phase from `moonPhaseForDate()`. The moon's
   arc also follows phase (transit at 12h + phase × 24h, scene scale).
-- `?debug` opens a Tweakpane panel that can override hour, preset and moon.
+- Settings > Scene debug panel (per device) opens a Tweakpane panel that can
+  override hour, preset and moon. Turning it off returns the sky to real time.
 - `useCloudLayer` integrates speed into its time uniform on the JS side; don't
   multiply elapsed time by speed in GLSL (speed changes would jump the clouds).
 - One canvas, one WebGL context: `SceneBackground` calls `useSkyRenderer()`;
@@ -165,6 +166,19 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   the main column's padding; heavier on the frame). `panelOpen` persists;
   transitions are enabled a frame after load so a restored panel doesn't
   slide in.
+
+## News feeds
+
+- The feed list is household-wide, not per device: Nitro storage mount
+  `config` (`.data/config/feeds`), defaults in `server/utils/feedConfig.ts`.
+  Edited in Settings (`NewsFeedsSettings.vue`) via `GET/PUT /api/feeds`. Saves
+  broadcast `{ kind: 'news' }` so dashboards `refreshNuxtData('news')`.
+- `GET /api/news` merges feeds server-side. Feed fetching (`server/utils/rss.ts`,
+  cached per URL) is server-only. There is deliberately no route that fetches
+  an arbitrary URL; new feed URLs go through `parsePublicUrl` (blocks LAN hosts,
+  since the server can reach Home Assistant) and must parse as RSS/Atom.
+- Relative times ("12m ago") use `useDateTime().now`, not `Date.now()`, so SSR
+  and hydration match. A mismatch there broke hydration of other handlers.
 
 ## Icons
 

@@ -70,17 +70,13 @@ watch(formattedDate, () => {
   moonSettings.phase = moonPhaseForDate(new Date())
 })
 
-const route = useRoute()
+// Scene debug panel (Tweakpane): a per-device setting in the Settings sheet
+const { debugPanel } = storeToRefs(useSettingsStore())
 
-onMounted(async () => {
-  shaderHour.value = solarHour.value
-  timeControl.hour = solarHour.value
-  if (weatherPreset.value) applyPreset(weatherPreset.value, true)
-  moonSettings.phase = moonPhaseForDate(new Date())
-
-  if (!('debug' in route.query)) return
-
+async function openDebugPane() {
+  if (pane) return
   const { Pane } = await import('tweakpane')
+  if (pane || !debugPanel.value) return
   pane = new Pane({ title: 'Debug' }) as typeof pane
 
   function syncShader() {
@@ -144,13 +140,31 @@ onMounted(async () => {
 
   pane!.on('change', syncShader)
   syncShader()
+}
 
-  onBeforeUnmount(() => {
-    pane?.dispose()
-    pane = null
-    disposePresets()
-    disposeMoon()
-  })
+// Closing hands the sky back to real time
+function closeDebugPane() {
+  pane?.dispose()
+  pane = null
+  timeControl.override = false
+  timeControl.hour = solarHour.value
+  shaderHour.value = solarHour.value
+}
+
+onMounted(() => {
+  shaderHour.value = solarHour.value
+  timeControl.hour = solarHour.value
+  if (weatherPreset.value) applyPreset(weatherPreset.value, true)
+  moonSettings.phase = moonPhaseForDate(new Date())
+
+  // Settings load in the page's onMounted, which runs before this one
+  watch(debugPanel, open => (open ? openDebugPane() : closeDebugPane()), { immediate: true })
+})
+
+onBeforeUnmount(() => {
+  closeDebugPane()
+  disposePresets()
+  disposeMoon()
 })
 </script>
 

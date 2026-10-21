@@ -22,6 +22,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       else if (update.kind === 'summary') updates.applySummary(update.summary)
       else if (update.kind === 'emails') email.applyEmails(update.feed)
       else if (update.kind === 'presence') presence.applyPresence(update.presence)
+      else if (update.kind === 'news') refreshNuxtData('news')
       else kiosk.run(update.command)
     }
 

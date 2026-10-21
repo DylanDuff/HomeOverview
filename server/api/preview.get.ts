@@ -6,26 +6,6 @@ import type { LinkPreview } from '#shared/types/linkPreview'
 // Below this, Readability usually grabbed a nav/teaser block, not an article
 const MIN_ARTICLE_CHARS = 400
 
-// This server can reach the home network (Home Assistant etc.), so refuse to
-// fetch anything that isn't a public http(s) host.
-const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|.*\.thinky|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[?::1\]?$|\[?f[cd])/i
-
-function parsePublicUrl(raw: unknown): URL {
-  if (typeof raw !== 'string') {
-    throw createError({ statusCode: 400, message: 'url query param required' })
-  }
-  let url: URL
-  try {
-    url = new URL(raw)
-  } catch {
-    throw createError({ statusCode: 400, message: 'Invalid url' })
-  }
-  if (!['http:', 'https:'].includes(url.protocol) || PRIVATE_HOST.test(url.hostname)) {
-    throw createError({ statusCode: 400, message: 'Only public http(s) urls are allowed' })
-  }
-  return url
-}
-
 // X-Frame-Options DENY/SAMEORIGIN, or a CSP frame-ancestors that isn't a
 // wildcard, both stop the browser rendering the page in our iframe.
 function allowsFraming(headers: Headers): boolean {

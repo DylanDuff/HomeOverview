@@ -1,54 +1,23 @@
 <script setup lang="ts">
+import type { NewsItem } from "#shared/types/news";
 
-interface RssItem {
-  title: string;
-  link: string;
-  pubDate: string;
-}
+// Merged items from the household's configured feeds (Settings > News
+// feeds). Keyed so the live stream can reload it when the feeds change.
+const { data: items, status } = await useFetch<NewsItem[]>("/api/news", { key: "news" });
 
-const FEEDS = [
-  { url: "http://www.abc.net.au/news/feed/51120/rss.xml", label: "ABC News" },
-  { url: "https://hnrss.org/frontpage", label: "Hacker News" },
-  { url: "https://www.westernweekender.com.au/feed/", label: "The Western Weekender" },
-];
-
-interface FeedItem extends RssItem {
-  source: string;
-  timestamp: number;
-}
+// Relative to the shared clock, not Date.now(): the server's value is what
+// the client hydrates with, so the text matches, and it re-renders each minute
+const { now } = useDateTime();
 
 function timeAgo(pubDate: string): string {
   if (!pubDate) return "";
-  const ms = Date.now() - new Date(pubDate).getTime();
+  const ms = now.value - new Date(pubDate).getTime();
   const mins = Math.floor(ms / 60_000);
   if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
   return `${Math.floor(hrs / 24)}d ago`;
 }
-
-const { data: items, status } = await useAsyncData("news-feeds", async () => {
-  const results = await Promise.allSettled(
-    FEEDS.map((feed) =>
-      $fetch<RssItem[]>("/api/rss", { query: { url: feed.url } }).then((items) =>
-        items.map(
-          (item) =>
-            ({
-              ...item,
-              source: feed.label,
-              timestamp: item.pubDate ? new Date(item.pubDate).getTime() : 0,
-            }) satisfies FeedItem,
-        ),
-      ),
-    ),
-  );
-
-  return results
-    .filter((r): r is PromiseFulfilledResult<FeedItem[]> => r.status === "fulfilled")
-    .flatMap((r) => r.value)
-    .sort((a, b) => b.timestamp - a.timestamp)
-    .slice(0, 25);
-});
 </script>
 
 <template>
@@ -94,6 +63,8 @@ const { data: items, status } = await useAsyncData("news-feeds", async () => {
   overflow-x: auto;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
+  /* Fade the last stretch into the right edge (screen or panel) */
+  mask-image: linear-gradient(to right, black 0%, black 85%, transparent 100%);
 }
 
 .news-item {

@@ -44,6 +44,8 @@ export default defineNuxtConfig({
       // volume in Coolify or it's lost on redeploy. Swap the driver (redis,
       // db0…) here without touching code.
       agent: { driver: 'fs', base: './.data/agent' },
+      // Household settings shared by every device (e.g. news feeds)
+      config: { driver: 'fs', base: './.data/config' },
     },
   },
   alias: {

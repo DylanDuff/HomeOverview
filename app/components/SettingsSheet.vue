@@ -4,7 +4,7 @@ import type { PanelMode } from '~/stores/settings'
 // Opened by long-pressing the time in the header. Frame (kiosk) settings
 // only show on the wall frame, since every setting here is per device.
 const settings = useSettingsStore()
-const { panelMode, isOpen, brightness, sleepAt, wakeAt, idleDimMinutes, presenceEntity } = storeToRefs(settings)
+const { panelMode, isOpen, brightness, sleepAt, wakeAt, idleDimMinutes, presenceEntity, debugPanel } = storeToRefs(settings)
 const { refreshAll } = useAppStore()
 const { entries: presenceEntries } = storeToRefs(usePresenceStore())
 const kiosk = useKiosk()
@@ -86,6 +86,8 @@ function screenAction(action: 'dim' | 'sleep') {
             <span class="settings__hint">{{ panelHint }}</span>
           </section>
 
+          <NewsFeedsSettings />
+
           <template v-if="kiosk.available">
             <h3 class="settings__group">Frame</h3>
 
@@ -144,6 +146,16 @@ function screenAction(action: 'dim' | 'sleep') {
             </section>
           </template>
           <p v-else class="settings__hint">Screen settings appear on the wall frame.</p>
+
+          <section class="settings__row">
+            <span class="settings__label">Scene debug panel</span>
+            <SegmentedControl
+              v-model="debugPanel"
+              :options="[{ value: false, label: 'Off' }, { value: true, label: 'On' }]"
+              label="Scene debug panel"
+            />
+            <span class="settings__hint">Tune the sky: time of day, weather, moon.</span>
+          </section>
 
           <section class="settings__row">
             <button class="settings__action" :disabled="refreshState !== 'idle'" @click="refresh">

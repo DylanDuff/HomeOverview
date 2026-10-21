@@ -49,6 +49,8 @@ export type HomeUpdate =
   | { kind: 'emails', feed: EmailFeed }
   | { kind: 'presence', presence: Presence }
   | { kind: 'screen', command: ScreenCommand }
+  // The feed list changed: reload News
+  | { kind: 'news' }
 
 export interface CalendarEvent {
   uid: string

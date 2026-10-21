@@ -19,6 +19,8 @@ export interface Settings {
   idleDimMinutes: number
   // Dim while this person/sensor isn't present, wake when they are; null = off
   presenceEntity: string | null
+  // Tweakpane panel for tuning the sky scene (time, weather, moon)
+  debugPanel: boolean
 }
 
 const DEFAULTS: Settings = {
@@ -29,6 +31,7 @@ const DEFAULTS: Settings = {
   wakeAt: '06:30',
   idleDimMinutes: 0,
   presenceEntity: null,
+  debugPanel: false,
 }
 
 const STORAGE_KEY = 'home-overview:settings'
@@ -43,6 +46,7 @@ const VALID: { [K in keyof Settings]: (value: unknown) => boolean } = {
   wakeAt: value => typeof value === 'string' && TIME_RE.test(value),
   idleDimMinutes: value => typeof value === 'number' && value >= 0,
   presenceEntity: value => value === null || typeof value === 'string',
+  debugPanel: value => typeof value === 'boolean',
 }
 
 export const useSettingsStore = defineStore('settings', () => {

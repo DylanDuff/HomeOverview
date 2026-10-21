@@ -4,6 +4,8 @@ const MONTHS = [
 ]
 
 interface DateTimeSnapshot {
+  // Epoch ms of the snapshot; use for "x minutes ago" so SSR and hydration agree
+  now: number
   hour: number
   formattedTime: string
   formattedDate: string
@@ -23,6 +25,7 @@ function snapshot(now: Date): DateTimeSnapshot {
   const day = now.getDate()
 
   return {
+    now: now.getTime(),
     hour: h + m / 60,
     formattedTime: `${displayH}:${m.toString().padStart(2, '0')}${ampm}`,
     formattedDate: `${MONTHS[now.getMonth()]} ${day}${ordinalSuffix(day)}, ${now.getFullYear()}`,
@@ -50,6 +53,7 @@ export function useDateTime() {
   }
 
   return {
+    now: computed(() => state.value.now),
     hour: computed(() => state.value.hour),
     formattedTime: computed(() => state.value.formattedTime),
     formattedDate: computed(() => state.value.formattedDate),
