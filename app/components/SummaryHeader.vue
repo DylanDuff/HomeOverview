@@ -28,12 +28,12 @@ function plural(n: number, word: string) {
 
 <template>
   <div class="flex flex-col gap-1">
-    <h1 class="text-lg font-light">{{ formattedTime }} • {{ formattedDate }}</h1>
-    <h2 class="text-4xl text-white mb-2">{{ greeting }}, Dylan.</h2>
-    <h3 v-if="calendarCount || emailCount" class="text-4xl text-white">
+    <h1 class="text-2xl font-light mb-3">{{ formattedTime }} • {{ formattedDate }}</h1>
+    <h2 class="text-5xl text-white mb-2">{{ greeting }}, Dylan.</h2>
+    <h3 v-if="calendarCount || emailCount" class="text-5xl text-white">
       You have
       <template v-if="calendarCount">{{ plural(calendarCount, 'event') }} &amp; </template>{{ plural(emailCount, 'email') }}.
     </h3>
-    <h3 v-else class="text-4xl text-white opacity-40">Loading…</h3>
+    <h3 v-else class="text-5xl text-white opacity-40">Loading…</h3>
   </div>
 </template>
