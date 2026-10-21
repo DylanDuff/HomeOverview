@@ -21,7 +21,7 @@ useSkyRenderer(skyCanvas)
 
 // Clouds are parked while their look is reworked; flip to re-enable.
 // Weather presets still drive cloudSettings (incl. sunOpacity) meanwhile.
-const CLOUDS_ENABLED = false
+const CLOUDS_ENABLED = true
 
 // Shared by the CSS sky and the cloud shader, which uses it as ambient light
 const skyColors = computed(() => computeGradient(props.hour, props.anchors))
