@@ -54,6 +54,8 @@ const APP_NAMES: Record<string, string> = {
   'com.netflix.ninja': 'Netflix',
   'com.google.android.youtube.tv': 'YouTube',
   'com.google.android.youtube.tvkids': 'YouTube Kids',
+  // Custom YouTube client on the living room TV
+  'com.utv.runtime': 'YouTube',
   'com.disney.disneyplus': 'Disney+',
   'com.amazon.amazonvideo.livingroom': 'Prime Video',
   'au.com.stan.and': 'Stan',
