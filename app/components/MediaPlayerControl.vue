@@ -14,7 +14,7 @@ const isActive = computed(() => player.value?.state === 'playing' || player.valu
 
     <template v-else-if="!isActive">
       <div class="media-player__idle">
-        <AppIcon name="tv" :size="18" class="media-player__idle-icon" />
+        <AppIcon name="tv" :size="30" class="media-player__idle-icon" />
         <span class="media-player__idle-label">{{ player.name }} · {{ player.state }}</span>
       </div>
     </template>
@@ -76,7 +76,7 @@ const isActive = computed(() => player.value?.state === 'playing' || player.valu
 }
 
 .media-player__idle-label {
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   color: var(--white-trans-30);
   text-transform: capitalize;
 }

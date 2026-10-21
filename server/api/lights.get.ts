@@ -2,8 +2,9 @@ export interface Light {
   entityId: string
   name: string
   state: 'on' | 'off' | 'unavailable'
-  brightness: number | null  // 0-255
+  brightness: number | null  // 0-255, null while off
   colorTemp: number | null   // mireds
+  dimmable: boolean
 }
 
 interface HaState {
@@ -13,6 +14,7 @@ interface HaState {
     friendly_name?: string
     brightness?: number
     color_temp?: number
+    supported_color_modes?: string[]
   }
 }
 
@@ -23,6 +25,8 @@ function toLight(s: HaState): Light {
     state: (s.state as Light['state']),
     brightness: s.attributes.brightness ?? null,
     colorTemp: s.attributes.color_temp ?? null,
+    // Every mode except plain on/off supports brightness
+    dimmable: (s.attributes.supported_color_modes ?? []).some(mode => mode !== 'onoff'),
   }
 }
 
