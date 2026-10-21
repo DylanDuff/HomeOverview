@@ -131,7 +131,7 @@ export async function createMcpServer(): Promise<McpServer> {
 
   server.registerTool('set_summary', {
     title: 'Publish the dashboard summary',
-    description: `Publish the "Latest Updates" summary shown on the household dashboard. It replaces the current one and appears on screen immediately. Structural problems are rejected with errors to fix. Style issues are returned as warnings but still published. Follow this spec exactly:\n\n${summaryGuide}`,
+    description: `Publish the "Latest Updates" summary shown on the household dashboard. It replaces the current one and appears on screen immediately. First call general_context (and home_context if devices are relevant) and write only from what they return. Never invent items. If this returns errors, fix them and call it again. Style issues are returned as warnings but still published. Follow this spec exactly:\n\n${summaryGuide}`,
     inputSchema: SUMMARY_INPUT,
   }, async ({ layout, paragraphs, lead, items }) => {
     const summary: Summary = layout === 'highlights'
