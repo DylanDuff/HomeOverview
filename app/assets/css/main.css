@@ -1,5 +1,6 @@
+/* Figtree is loaded via <link> in nuxt.config (app.head): Lightning CSS
+   tries to bundle remote @imports and fails */
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap");
 
 @theme {
   --font-figtree: "Figtree", sans-serif;
