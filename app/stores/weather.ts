@@ -48,7 +48,8 @@ export interface WeatherData {
 
 export const useWeatherStore = defineStore('weather', () => {
   const app = useAppStore()
-  const { data, status, error } = useFetch<WeatherData>(() => `/api/weather?_v=${app.bust}`)
+  const request = useFetch<WeatherData>(() => `/api/weather?_v=${app.bust}`)
+  const { data, status, error } = request
 
   const { hour } = useDateTime()
 
@@ -63,6 +64,8 @@ export const useWeatherStore = defineStore('weather', () => {
   })
 
   return {
+    // Awaited once in app.vue so SSR renders with data (see there)
+    ready: () => request,
     data,
     current,
     pending: computed(() => status.value === 'pending'),

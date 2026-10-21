@@ -4,7 +4,8 @@ export type { MediaPlayerState }
 
 export const useMediaPlayerStore = defineStore('mediaPlayer', () => {
   const app = useAppStore()
-  const { data: player, status } = useFetch<MediaPlayerState>(() => `/api/media-player?_v=${app.bust}`)
+  const request = useFetch<MediaPlayerState>(() => `/api/media-player?_v=${app.bust}`)
+  const { data: player, status } = request
   const optimisticState = ref<'playing' | 'paused' | null>(null)
 
   const displayState = computed(() => optimisticState.value ?? player.value?.state)
@@ -21,6 +22,8 @@ export const useMediaPlayerStore = defineStore('mediaPlayer', () => {
   }
 
   return {
+    // Awaited once in app.vue so SSR renders with data (see there)
+    ready: () => request,
     player,
     pending: computed(() => status.value === 'pending'),
     displayState,

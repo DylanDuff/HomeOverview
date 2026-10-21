@@ -7,6 +7,20 @@ import { localHourOf, toSolarHour } from '~/composables/useSolarHour'
 const { hour: realHour, formattedDate } = useDateTime()
 const { data: weather, current: currentWeather } = storeToRefs(useWeatherStore())
 
+// Wait for the first round of data before rendering. The stores' useFetch
+// calls aren't awaited where they're created, so SSR otherwise renders
+// loading states while the client hydrates with data from the payload —
+// Vue then keeps the server's DOM (wrong classes/styles). Capped so a slow
+// Home Assistant can't stall the page; past the cap we fall back to that.
+const INITIAL_DATA_TIMEOUT_MS = 3000
+await Promise.race([
+  Promise.all([
+    useWeatherStore(), useUpdatesStore(), useEmailStore(),
+    useTodosStore(), useLightsStore(), useMediaPlayerStore(),
+  ].map(store => store.ready())),
+  new Promise(resolve => setTimeout(resolve, INITIAL_DATA_TIMEOUT_MS)),
+])
+
 // Clock hour remapped so the scene's 6:00/18:00 anchors land on real sunrise/sunset
 const solarHour = computed(() => {
   if (!weather.value) return realHour.value

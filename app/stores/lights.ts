@@ -4,7 +4,8 @@ export type { Light }
 
 export const useLightsStore = defineStore('lights', () => {
   const app = useAppStore()
-  const { data: lights, status } = useFetch<Light[]>(() => `/api/lights?_v=${app.bust}`)
+  const request = useFetch<Light[]>(() => `/api/lights?_v=${app.bust}`)
+  const { data: lights, status } = request
   const optimistic = ref(new Map<string, 'on' | 'off'>())
 
   function effectiveState(light: Light): boolean {
@@ -25,6 +26,8 @@ export const useLightsStore = defineStore('lights', () => {
   }
 
   return {
+    // Awaited once in app.vue so SSR renders with data (see there)
+    ready: () => request,
     lights,
     pending: computed(() => status.value === 'pending'),
     effectiveState,

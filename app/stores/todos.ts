@@ -4,7 +4,8 @@ export type { TodoList, TodoItem }
 
 export const useTodosStore = defineStore('todos', () => {
   const app = useAppStore()
-  const { data: lists, status } = useFetch<TodoList[]>(() => `/api/todos?_v=${app.bust}`)
+  const request = useFetch<TodoList[]>(() => `/api/todos?_v=${app.bust}`)
+  const { data: lists, status } = request
 
   function updateLists(entityId: string, transform: (list: TodoList) => TodoList) {
     if (!lists.value) return
@@ -39,6 +40,8 @@ export const useTodosStore = defineStore('todos', () => {
   }
 
   return {
+    // Awaited once in app.vue so SSR renders with data (see there)
+    ready: () => request,
     lists,
     pending: computed(() => status.value === 'pending'),
     addItem,

@@ -15,9 +15,12 @@ export interface EmailData {
 
 export const useEmailStore = defineStore('email', () => {
   const app = useAppStore()
-  const { data, status, error } = useFetch<EmailData>(() => `/api/email?_v=${app.bust}`)
+  const request = useFetch<EmailData>(() => `/api/email?_v=${app.bust}`)
+  const { data, status, error } = request
 
   return {
+    // Awaited once in app.vue so SSR renders with data (see there)
+    ready: () => request,
     data,
     pending: computed(() => status.value === 'pending'),
     error,
