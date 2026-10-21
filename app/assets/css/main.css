@@ -121,13 +121,6 @@ main {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-.sidebar-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  height: 100%;
-  overflow-y: auto;
-}
 .action-items-sidebar::after {
   content: "";
   position: absolute;
