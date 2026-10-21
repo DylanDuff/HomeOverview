@@ -17,6 +17,8 @@ export interface HaState {
     // media_player
     media_title?: string
     media_artist?: string
+    app_id?: string
+    app_name?: string
     volume_level?: number
     is_volume_muted?: boolean
   }
@@ -46,11 +48,40 @@ export function toLight(state: HaState): Light {
   }
 }
 
+// Android TV package ids → display names. app_name from the Android TV
+// Remote integration is the package id unless renamed in HA's options.
+const APP_NAMES: Record<string, string> = {
+  'com.netflix.ninja': 'Netflix',
+  'com.google.android.youtube.tv': 'YouTube',
+  'com.google.android.youtube.tvkids': 'YouTube Kids',
+  'com.disney.disneyplus': 'Disney+',
+  'com.amazon.amazonvideo.livingroom': 'Prime Video',
+  'au.com.stan.and': 'Stan',
+  'au.net.abc.iview': 'ABC iview',
+  'com.sbs.ondemand.tv': 'SBS On Demand',
+  'au.com.streamotion.ares.tv': 'Kayo',
+  'au.com.streamotion.binge.tv': 'Binge',
+  'com.plexapp.android': 'Plex',
+  'com.spotify.tv.android': 'Spotify',
+  'com.apple.atve.androidtv.appletv': 'Apple TV',
+  'com.google.android.tvlauncher': 'Home',
+}
+
+// A friendly name, or null when only an unrecognised package id is known
+function appName(state: HaState): string | null {
+  const { app_id: id, app_name: name } = state.attributes
+  if (id && APP_NAMES[id]) return APP_NAMES[id]
+  // HA lets you rename apps; anything that isn't a package id is a real name
+  if (name && !/^[a-z0-9_]+(\.[a-z0-9_]+)+$/i.test(name)) return name
+  return null
+}
+
 export function toMediaPlayer(state: HaState): MediaPlayerState {
   return {
     entityId: state.entity_id,
     name: friendlyName(state),
     state: state.state as MediaPlayerState['state'],
+    app: appName(state),
     title: state.attributes.media_title ?? null,
     artist: state.attributes.media_artist ?? null,
     volume: state.attributes.volume_level ?? null,

@@ -13,7 +13,9 @@ export interface Light {
 export interface MediaPlayerState {
   entityId: string
   name: string
-  state: 'playing' | 'paused' | 'idle' | 'off' | 'standby' | 'unavailable'
+  state: 'on' | 'playing' | 'paused' | 'idle' | 'off' | 'standby' | 'unavailable'
+  // Friendly name of the foreground app ("Netflix"), null if unknown
+  app: string | null
   title: string | null
   artist: string | null
   volume: number | null // 0–1

@@ -1,26 +1,25 @@
 type MediaAction =
-  | { action: 'play_pause' }
-  | { action: 'next' }
-  | { action: 'previous' }
-  | { action: 'volume_up' }
-  | { action: 'volume_down' }
+  | { action: 'turn_on' | 'turn_off' | 'volume_up' | 'volume_down' }
+  | { action: 'mute', muted: boolean }
 
 const SERVICE: Record<MediaAction['action'], string> = {
-  play_pause: 'media_play_pause',
-  next: 'media_next_track',
-  previous: 'media_previous_track',
+  turn_on: 'turn_on',
+  turn_off: 'turn_off',
   volume_up: 'volume_up',
   volume_down: 'volume_down',
+  mute: 'volume_mute',
 }
 
-const ENTITY_ID = 'media_player.tv'
-
 export default defineEventHandler(async (event) => {
-  const { action } = await readBody<MediaAction>(event)
+  const body = await readBody<MediaAction>(event)
+  if (!(body.action in SERVICE)) throw createError({ statusCode: 400, message: 'Unknown action' })
 
-  await haFetch(`/api/services/media_player/${SERVICE[action]}`, {
+  await haFetch(`/api/services/media_player/${SERVICE[body.action]}`, {
     method: 'POST',
-    body: { entity_id: ENTITY_ID },
+    body: {
+      entity_id: MEDIA_PLAYER_ENTITY,
+      ...(body.action === 'mute' ? { is_volume_muted: body.muted } : {}),
+    },
   })
 
   return { ok: true }

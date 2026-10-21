@@ -6,19 +6,39 @@ export const useMediaPlayerStore = defineStore('mediaPlayer', () => {
   const app = useAppStore()
   const request = useFetch<MediaPlayerState>(() => `/api/media-player?_v=${app.bust}`)
   const { data: player, status } = request
-  const optimisticState = ref<'playing' | 'paused' | null>(null)
+  // Power / mute pressed but not yet confirmed by HA (live stream or refetch)
+  const optimisticOn = ref<boolean | null>(null)
+  const optimisticMuted = ref<boolean | null>(null)
 
-  const displayState = computed(() => optimisticState.value ?? player.value?.state)
+  const UNPOWERED = ['off', 'standby', 'unavailable']
+  const isOn = computed(() => optimisticOn.value ?? (player.value ? !UNPOWERED.includes(player.value.state) : false))
+  const isMuted = computed(() => optimisticMuted.value ?? player.value?.muted ?? false)
+  const isAvailable = computed(() => player.value !== null && player.value?.state !== 'unavailable')
 
-  async function send(action: string) {
-    await $fetch('/api/media-player', { method: 'POST', body: { action } })
+  async function send(body: Record<string, unknown>) {
+    await $fetch('/api/media-player', { method: 'POST', body })
   }
 
-  async function playPause() {
-    if (!player.value) return
-    optimisticState.value = displayState.value === 'playing' ? 'paused' : 'playing'
-    await send('play_pause')
-    optimisticState.value = null
+  async function togglePower() {
+    const next = !isOn.value
+    optimisticOn.value = next
+    try {
+      await send({ action: next ? 'turn_on' : 'turn_off' })
+    }
+    finally {
+      optimisticOn.value = null
+    }
+  }
+
+  async function toggleMute() {
+    const next = !isMuted.value
+    optimisticMuted.value = next
+    try {
+      await send({ action: 'mute', muted: next })
+    }
+    finally {
+      optimisticMuted.value = null
+    }
   }
 
   function applyPlayer(state: MediaPlayerState) {
@@ -32,11 +52,12 @@ export const useMediaPlayerStore = defineStore('mediaPlayer', () => {
     applyPlayer,
     player,
     pending: computed(() => status.value === 'pending'),
-    displayState,
-    playPause,
-    next: () => send('next'),
-    previous: () => send('previous'),
-    volumeUp: () => send('volume_up'),
-    volumeDown: () => send('volume_down'),
+    isOn,
+    isMuted,
+    isAvailable,
+    togglePower,
+    toggleMute,
+    volumeUp: () => send({ action: 'volume_up' }),
+    volumeDown: () => send({ action: 'volume_down' }),
   }
 })
