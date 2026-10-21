@@ -168,10 +168,14 @@ main {
 /* Summary chips */
 .summary-text {
   font-size: var(--text-base);
-  line-height: 2;
+  /* Prose first; still clears the occasional important chip */
+  line-height: 1.8;
 }
 .summary-chip {
   display: inline-flex;
+  /* Own line-height: inheriting .summary-text's tall one makes each chip as
+     tall as the line, so chips on wrapped lines touch */
+  line-height: 1.4;
   align-items: center;
   gap: 0.25rem;
   padding: 0.15rem 0.45rem;
@@ -181,7 +185,9 @@ main {
   vertical-align: middle;
   white-space: nowrap;
   margin: 0 0.15rem;
-  border: 1px solid;
+  border: 1px solid var(--tone-edge);
+  color: var(--tone);
+  background: var(--tone-tint);
 }
 .chip-date {
   opacity: 0.7;
@@ -190,30 +196,33 @@ main {
   margin-left: 0.1rem;
   padding-left: 0.3rem;
 }
-.chip-deadline {
-  color: rgb(255, 120, 100);
-  background: rgba(255, 80, 60, 0.15);
-  border-color: rgba(255, 80, 60, 0.35);
+/* Per-type palette shared by every summary style (pill, highlight, list).
+   Apply .tone-<type>, then read --tone (text), --tone-tint (fill) and
+   --tone-edge (borders/underlines). */
+.tone-deadline {
+  --tone: rgb(255, 120, 100);
+  --tone-tint: rgba(255, 80, 60, 0.15);
+  --tone-edge: rgba(255, 80, 60, 0.35);
 }
-.chip-action {
-  color: rgb(100, 180, 255);
-  background: rgba(60, 140, 255, 0.15);
-  border-color: rgba(60, 140, 255, 0.35);
+.tone-action {
+  --tone: rgb(100, 180, 255);
+  --tone-tint: rgba(60, 140, 255, 0.15);
+  --tone-edge: rgba(60, 140, 255, 0.35);
 }
-.chip-weather-alert {
-  color: rgb(255, 210, 80);
-  background: rgba(255, 180, 40, 0.15);
-  border-color: rgba(255, 180, 40, 0.35);
+.tone-weather-alert {
+  --tone: rgb(255, 210, 80);
+  --tone-tint: rgba(255, 180, 40, 0.15);
+  --tone-edge: rgba(255, 180, 40, 0.35);
 }
-.chip-calendar {
-  color: rgb(180, 140, 255);
-  background: rgba(140, 100, 255, 0.15);
-  border-color: rgba(140, 100, 255, 0.35);
+.tone-calendar {
+  --tone: rgb(180, 140, 255);
+  --tone-tint: rgba(140, 100, 255, 0.15);
+  --tone-edge: rgba(140, 100, 255, 0.35);
 }
-.chip-fyi {
-  color: var(--white-trans-60);
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+.tone-fyi {
+  --tone: var(--white-trans-60);
+  --tone-tint: rgba(255, 255, 255, 0.08);
+  --tone-edge: rgba(255, 255, 255, 0.2);
 }
 
 /*Smart Home Controls*/

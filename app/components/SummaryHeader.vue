@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { parseSummary } from '~/composables/useSummaryParser'
+import { summaryTokens } from '~/composables/useSummaryParser'
 
 const { hour, formattedTime, formattedDate } = useDateTime()
 
@@ -19,8 +19,8 @@ const keepCount = computed(() =>
 )
 
 const calendarCount = computed(() => {
-  if (!updatesData.value?.output) return 0
-  return parseSummary(updatesData.value.output).filter(s => s.type === 'calendar').length
+  if (!updatesData.value) return 0
+  return summaryTokens(updatesData.value).filter(token => token.type === 'calendar').length
 })
 
 function plural(n: number, word: string) {
