@@ -19,7 +19,11 @@ const weatherPreset = computed<WeatherPresetKey | null>(() => {
   return condition ? presetForCondition(condition.id) : null
 })
 
-const shaderHour = ref(solarHour.value)
+// useState so the client hydrates with the server's value. They can differ:
+// the weather store hasn't loaded during SSR, so the server renders the
+// unmapped clock hour. Re-synced in onMounted, once Vue will patch the DOM —
+// a mismatch during hydration would leave the SSR'd sky gradient stale.
+const shaderHour = useState('shader-hour', () => solarHour.value)
 const anchors = ref<GradientAnchor[]>(defaultAnchors.map(a => ({ ...a })))
 const starSettings = reactive({ opacityMult: 1.0, twinkleSpeed: 2.0, sizeScale: 1.0 })
 const cloudSettings = reactive({ opacity: 0.60, coverage: 0.18, speed: 0.8, scale: 1.0, altoOpacity: 0.00, stratusOpacity: 0.00, sunOpacity: 0.92 })
@@ -55,6 +59,8 @@ watch(formattedDate, () => {
 const route = useRoute()
 
 onMounted(async () => {
+  shaderHour.value = solarHour.value
+  timeControl.hour = solarHour.value
   if (weatherPreset.value) applyPreset(weatherPreset.value, true)
   moonSettings.phase = moonPhaseForDate(new Date())
 
