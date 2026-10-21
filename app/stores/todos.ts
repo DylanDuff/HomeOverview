@@ -1,4 +1,4 @@
-import type { TodoList, TodoItem } from '~~/server/api/todos.get'
+import type { TodoList, TodoItem } from '#shared/types/home'
 
 export type { TodoList, TodoItem }
 

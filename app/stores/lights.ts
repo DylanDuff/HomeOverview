@@ -1,4 +1,4 @@
-import type { Light } from '~~/server/api/lights.get'
+import type { Light } from '#shared/types/home'
 
 export type { Light }
 

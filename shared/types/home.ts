@@ -1,0 +1,41 @@
+// Home Assistant entities as the dashboard sees them. Shared by the REST
+// routes, the live stream (server/utils/haLive.ts) and the client stores.
+
+export interface Light {
+  entityId: string
+  name: string
+  state: 'on' | 'off' | 'unavailable'
+  brightness: number | null // 0-255, null while off
+  colorTemp: number | null // mireds
+  dimmable: boolean
+}
+
+export interface MediaPlayerState {
+  entityId: string
+  name: string
+  state: 'playing' | 'paused' | 'idle' | 'off' | 'standby' | 'unavailable'
+  title: string | null
+  artist: string | null
+  volume: number | null // 0–1
+  muted: boolean
+}
+
+export interface TodoItem {
+  uid: string
+  summary: string
+  status: 'needs_action' | 'completed'
+  description: string | null
+  due: string | null
+}
+
+export interface TodoList {
+  entityId: string
+  name: string
+  items: TodoItem[]
+}
+
+// One message on GET /api/ha/stream (SSE event name: "update")
+export type HomeUpdate =
+  | { kind: 'light', light: Light }
+  | { kind: 'media', player: MediaPlayerState }
+  | { kind: 'todo', list: TodoList }

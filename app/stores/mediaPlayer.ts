@@ -1,4 +1,4 @@
-import type { MediaPlayerState } from '~~/server/api/media-player.get'
+import type { MediaPlayerState } from '#shared/types/home'
 
 export type { MediaPlayerState }
 

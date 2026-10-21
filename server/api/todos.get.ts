@@ -1,39 +1,12 @@
-export interface TodoItem {
-  uid: string
-  summary: string
-  status: 'needs_action' | 'completed'
-  description: string | null
-  due: string | null
-}
-
-export interface TodoList {
-  entityId: string
-  name: string
-  items: TodoItem[]
-}
-
-interface HaTodoState {
-  entity_id: string
-  state: string
-  attributes: { friendly_name?: string }
-}
+import type { TodoList } from '#shared/types/home'
 
 interface HaItemsResponse {
-  service_response: {
-    [entityId: string]: {
-      items: Array<{
-        uid: string
-        summary: string
-        status: string
-        description?: string
-        due?: string
-      }>
-    }
-  }
+  service_response: { [entityId: string]: { items: HaTodoItem[] } }
 }
 
+// Initial load / manual refresh. Live changes arrive via /api/ha/stream.
 export default defineEventHandler(async (): Promise<TodoList[]> => {
-  const states = await haFetch<HaTodoState[]>('/api/states')
+  const states = await haFetch<HaState[]>('/api/states')
   const todoStates = states.filter(s => s.entity_id.startsWith('todo.'))
 
   if (todoStates.length === 0) return []
@@ -48,13 +21,7 @@ export default defineEventHandler(async (): Promise<TodoList[]> => {
 
   return todoStates.map(s => ({
     entityId: s.entity_id,
-    name: s.attributes.friendly_name ?? s.entity_id,
-    items: (service_response[s.entity_id]?.items ?? []).map(item => ({
-      uid: item.uid,
-      summary: item.summary,
-      status: item.status as TodoItem['status'],
-      description: item.description ?? null,
-      due: item.due ?? null,
-    })),
+    name: friendlyName(s),
+    items: (service_response[s.entity_id]?.items ?? []).map(toTodoItem),
   }))
 })
