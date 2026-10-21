@@ -28,17 +28,6 @@ const activePanel = ref<SidePanelKey>("home")
       <div class="flex flex-col gap-3 min-h-0">
         <SidePanelTabs v-model="activePanel" :tabs="tabs" />
         <div class="action-items-sidebar">
-          <div class="sidebar-header">
-            <button
-              class="refresh-btn"
-              :class="{ spinning: refreshing }"
-              :disabled="refreshing"
-              title="Refresh all data"
-              @click="refreshAll"
-            >
-              <AppIcon name="refresh" :size="14" />
-            </button>
-          </div>
           <Transition name="side-panel" mode="out-in">
             <div :key="activePanel" class="sidebar-content">
               <TodoLists v-if="activePanel === 'lists'" />
@@ -49,6 +38,15 @@ const activePanel = ref<SidePanelKey>("home")
         </div>
       </div>
     </section>
+    <button
+      class="refresh-btn"
+      :class="{ spinning: refreshing }"
+      :disabled="refreshing"
+      title="Refresh all data"
+      @click="refreshAll"
+    >
+      <AppIcon name="refresh" :size="16" />
+    </button>
   </main>
 </template>
 
