@@ -41,3 +41,15 @@ export type HomeUpdate =
   | { kind: 'light', light: Light }
   | { kind: 'media', player: MediaPlayerState }
   | { kind: 'todo', list: TodoList }
+
+export interface CalendarEvent {
+  uid: string
+  calendarId: string
+  calendarName: string
+  title: string
+  // ISO 8601. All-day events use YYYY-MM-DD, with `end` exclusive (HA/iCal)
+  start: string
+  end: string
+  allDay: boolean
+  location: string | null
+}

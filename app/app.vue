@@ -16,7 +16,7 @@ const INITIAL_DATA_TIMEOUT_MS = 3000
 await Promise.race([
   Promise.all([
     useWeatherStore(), useUpdatesStore(), useEmailStore(),
-    useTodosStore(), useLightsStore(), useMediaPlayerStore(),
+    useTodosStore(), useLightsStore(), useMediaPlayerStore(), useCalendarStore(),
   ].map(store => store.ready())),
   new Promise(resolve => setTimeout(resolve, INITIAL_DATA_TIMEOUT_MS)),
 ])

@@ -5,12 +5,13 @@ const appStore = useAppStore()
 const { refreshing } = storeToRefs(appStore)
 const { refreshAll } = appStore
 
-type SidePanelKey = "lists" | "email" | "home"
+type SidePanelKey = "home" | "calendar" | "lists" | "email"
 
 const pages: SidePage<SidePanelKey>[] = [
   { key: "home", label: "Home", icon: "home-2" },
   { key: "lists", label: "Lists", icon: "checklist-minimalistic" },
   { key: "email", label: "Email", icon: "letter" },
+  { key: "calendar", label: "Calendar", icon: "calendar" },
 ]
 
 const activePanel = ref<SidePanelKey>("home")
@@ -32,6 +33,7 @@ const activePanel = ref<SidePanelKey>("home")
           <template #home><ControlGroup /></template>
           <template #lists><TodoLists /></template>
           <template #email><EmailSection /></template>
+          <template #calendar><CalendarAgenda /></template>
         </SidePager>
       </div>
     </section>
