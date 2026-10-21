@@ -46,7 +46,7 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
     <template v-else-if="lists">
       <div v-for="list in lists" :key="list.entityId" class="todo-list">
         <button class="todo-list__header" @click="toggle(list.entityId)">
-          <AppIcon :name="expanded.has(list.entityId) ? 'alt-arrow-down' : 'alt-arrow-right'" :size="11" class="todo-list__caret" />
+          <AppIcon :name="expanded.has(list.entityId) ? 'alt-arrow-down' : 'alt-arrow-right'" :size="16" class="todo-list__caret" />
           <span class="todo-list__name">{{ list.name }}</span>
           <span class="todo-list__count">{{ activeItems(list).length }}</span>
         </button>
@@ -55,11 +55,11 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
           <ul class="todo-items">
             <li v-for="item in activeItems(list)" :key="item.uid" class="todo-item">
               <button class="todo-item__check" @click="completeItem(list.entityId, item.uid)">
-                <AppIcon name="record" :size="13" />
+                <AppIcon name="record" :size="22" />
               </button>
               <span class="todo-item__summary">{{ item.summary }}</span>
               <button class="todo-item__remove" @click="removeItem(list.entityId, item.uid)">
-                <AppIcon name="close" :size="11" />
+                <AppIcon name="close" :size="18" />
               </button>
             </li>
           </ul>
@@ -73,12 +73,12 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
               @keydown="onAddKeydown($event, list.entityId)"
             />
             <button class="todo-add__submit" @click="handleAdd(list.entityId)">
-              <AppIcon name="add" :size="12" />
+              <AppIcon name="add" :size="20" />
             </button>
           </div>
 
           <button v-else class="todo-add-trigger" @click="addingTo = list.entityId">
-            <AppIcon name="add" :size="11" />
+            <AppIcon name="add" :size="18" />
             Add item
           </button>
         </div>
@@ -115,10 +115,10 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 .todo-list__header {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
   background: none;
   border: none;
-  padding: 0;
+  padding: 0.4rem 0;
   cursor: pointer;
   width: 100%;
   text-align: left;
@@ -130,7 +130,7 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 }
 
 .todo-list__name {
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   color: var(--white-trans-70);
   font-weight: 500;
   letter-spacing: 0.3px;
@@ -138,14 +138,15 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 }
 
 .todo-list__count {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--white-trans-30);
 }
 
 .todo-list__body {
   display: flex;
   flex-direction: column;
-  padding-left: 0.85rem;
+  margin-left: 0.45rem;
+  padding-left: 1rem;
   border-left: 1px solid var(--white-trans-10);
 }
 
@@ -160,8 +161,8 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 .todo-item {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0;
+  gap: 0.6rem;
+  padding: 0.55rem 0;
   border-bottom: 1px solid var(--white-trans-10);
 
   &:last-child {
@@ -186,7 +187,7 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 
 .todo-item__summary {
   flex: 1;
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   color: var(--white-trans-70);
   line-height: 1.3;
 }
@@ -197,13 +198,11 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   padding: 0;
   display: flex;
   cursor: pointer;
-  color: transparent;
+  /* Always faintly visible: the frame is touch-only, so a hover reveal
+     would hide it entirely */
+  color: var(--white-trans-20);
   flex-shrink: 0;
   transition: color 0.15s;
-
-  .todo-item:hover & {
-    color: var(--white-trans-30);
-  }
 
   &:hover {
     color: var(--white-trans-70) !important;
@@ -216,9 +215,9 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   gap: 0.3rem;
   background: none;
   border: none;
-  padding: 0.3rem 0;
+  padding: 0.55rem 0;
   cursor: pointer;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--white-trans-30);
   transition: color 0.15s;
 
@@ -230,8 +229,8 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 .todo-add {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
 }
 
 .todo-add__input {
@@ -239,8 +238,8 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   background: none;
   border: none;
   border-bottom: 1px solid var(--white-trans-20);
-  padding: 0.1rem 0;
-  font-size: var(--text-xs);
+  padding: 0.2rem 0;
+  font-size: var(--text-base);
   color: white;
   outline: none;
   font-family: inherit;
