@@ -1,4 +1,4 @@
-import type { TodoList, TodoItem } from '~/server/api/todos.get'
+import type { TodoList, TodoItem } from '~~/server/api/todos.get'
 
 export type { TodoList, TodoItem }
 
