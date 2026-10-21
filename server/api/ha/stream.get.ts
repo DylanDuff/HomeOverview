@@ -1,0 +1,27 @@
+import type { HomeUpdate } from '#shared/types/home'
+
+// Server-Sent Events feed of Home Assistant changes for the dashboard.
+// Sends everything currently known on connect, then each change as an
+// "update" event (see HomeUpdate). EventSource reconnects on its own.
+
+const KEEPALIVE_MS = 25_000
+
+export default defineEventHandler(async (event) => {
+  // Reverse proxies (e.g. Coolify's) must not buffer the stream
+  setResponseHeader(event, 'X-Accel-Buffering', 'no')
+
+  const stream = createEventStream(event)
+  const push = (update: HomeUpdate) => stream.push({ event: 'update', data: JSON.stringify(update) })
+
+  for (const update of haSnapshot()) push(update)
+  const unsubscribe = onHomeUpdate(push)
+  const keepalive = setInterval(() => stream.push({ event: 'ping', data: '' }), KEEPALIVE_MS)
+
+  stream.onClosed(async () => {
+    unsubscribe()
+    clearInterval(keepalive)
+    await stream.close()
+  })
+
+  return stream.send()
+})

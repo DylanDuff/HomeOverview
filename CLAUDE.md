@@ -108,6 +108,23 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   — that sandbox is the XSS boundary for third-party HTML; don't move it to v-html.
   Live iframes omit `allow-top-navigation` so sites can't frame-bust the kiosk.
 
+## Live Home Assistant state
+
+- `server/utils/haLive.ts` holds one WebSocket to HA (started on the first
+  stream client): `get_states`, `subscribe_events` (state_changed) and
+  `todo/item/subscribe` per list. Reconnects with 1s→30s backoff. The HA
+  token stays server-side.
+- `GET /api/ha/stream` is SSE: a snapshot of everything known on connect,
+  then `update` events (`HomeUpdate` in `shared/types/home.ts`), keepalive
+  ping every 25s, `X-Accel-Buffering: no` for proxies.
+- `plugins/haLive.client.ts` opens it after mount and calls the stores'
+  `applyLight` / `applyPlayer` / `applyList`. REST routes remain for SSR and
+  the manual refresh.
+- Raw HA → dashboard mapping lives once in `server/utils/haEntities.ts`; use
+  it from both REST and live code.
+- HA reports device state regardless of who changed it (Apple Home via
+  Matter, the TV remote, etc.), so those changes stream through too.
+
 ## Icons
 
 - Solar set via `@nuxt/icon` + local `@iconify-json/solar` (served by our own

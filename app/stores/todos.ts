@@ -39,9 +39,15 @@ export const useTodosStore = defineStore('todos', () => {
     await $fetch('/api/todos', { method: 'POST', body: { action: 'remove', entityId, summary: item.summary } })
   }
 
+  function applyList(list: TodoList) {
+    lists.value = upsertBy(lists.value, list, 'entityId')
+  }
+
   return {
     // Awaited once in app.vue so SSR renders with data (see there)
     ready: () => request,
+    // Live updates from /api/ha/stream (plugins/haLive.client.ts)
+    applyList,
     lists,
     pending: computed(() => status.value === 'pending'),
     addItem,

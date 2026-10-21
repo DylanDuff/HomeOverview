@@ -56,9 +56,15 @@ export const useLightsStore = defineStore('lights', () => {
     }
   }
 
+  function applyLight(light: Light) {
+    lights.value = upsertBy(lights.value, light, 'entityId')
+  }
+
   return {
     // Awaited once in app.vue so SSR renders with data (see there)
     ready: () => request,
+    // Live updates from /api/ha/stream (plugins/haLive.client.ts)
+    applyLight,
     lights,
     pending: computed(() => status.value === 'pending'),
     effectiveState,

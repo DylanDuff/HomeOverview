@@ -21,9 +21,15 @@ export const useMediaPlayerStore = defineStore('mediaPlayer', () => {
     optimisticState.value = null
   }
 
+  function applyPlayer(state: MediaPlayerState) {
+    player.value = state
+  }
+
   return {
     // Awaited once in app.vue so SSR renders with data (see there)
     ready: () => request,
+    // Live updates from /api/ha/stream (plugins/haLive.client.ts)
+    applyPlayer,
     player,
     pending: computed(() => status.value === 'pending'),
     displayState,
