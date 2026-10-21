@@ -171,7 +171,7 @@ main {
 
 /* Summary chips */
 .summary-text {
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   /* Prose first; still clears the occasional important chip */
   line-height: 1.8;
 }
@@ -184,7 +184,7 @@ main {
   gap: 0.25rem;
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 500;
   vertical-align: middle;
   white-space: nowrap;
@@ -195,7 +195,7 @@ main {
 }
 .chip-date {
   opacity: 0.7;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   border-left: 1px solid currentColor;
   margin-left: 0.1rem;
   padding-left: 0.3rem;

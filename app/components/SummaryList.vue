@@ -18,7 +18,7 @@ const rows = computed(() => props.items.map(parseListItem).filter(item => item !
         class="summary-list__item"
         :class="[`tone-${row.type}`, { 'summary-list__item--important': row.important }]"
       >
-        <AppIcon :name="SUMMARY_ICONS[row.type]" :size="16" class="summary-list__icon" />
+        <AppIcon :name="SUMMARY_ICONS[row.type]" :size="22" class="summary-list__icon" />
         <span class="summary-list__text">
           {{ row.content }}
           <span v-if="row.note" class="summary-list__note">{{ row.note }}</span>
@@ -37,7 +37,7 @@ const rows = computed(() => props.items.map(parseListItem).filter(item => item !
 }
 
 .summary-list__lead {
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   line-height: 1.6;
 }
 
@@ -51,10 +51,10 @@ const rows = computed(() => props.items.map(parseListItem).filter(item => item !
 
 .summary-list__item {
   display: grid;
-  grid-template-columns: 1.5rem 1fr auto;
+  grid-template-columns: 1.75rem 1fr auto;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
   border-top: 1px solid var(--white-trans-10);
 
   &:first-child {
@@ -69,7 +69,7 @@ const rows = computed(() => props.items.map(parseListItem).filter(item => item !
 }
 
 .summary-list__text {
-  font-size: var(--text-sm);
+  font-size: var(--text-lg);
   color: var(--white-trans-90);
 }
 
@@ -79,7 +79,7 @@ const rows = computed(() => props.items.map(parseListItem).filter(item => item !
 }
 
 .summary-list__date {
-  font-size: var(--text-xs);
+  font-size: var(--text-base);
   color: var(--white-trans-50);
   white-space: nowrap;
 }
