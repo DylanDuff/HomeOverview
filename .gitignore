@@ -1,0 +1,26 @@
+# Nuxt
+.nuxt
+.output
+.data
+.env
+.cache
+
+# Build
+dist
+
+# Deps
+node_modules
+
+# Logs
+logs
+*.log
+
+# Editor
+.DS_Store
+.vscode
+.idea
+
+# Claude / AI tools
+.claude
+.conductor
+.codex

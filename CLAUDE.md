@@ -1,0 +1,88 @@
+# HomeOverview
+
+Nuxt 4 + Vue 3 + Tailwind CSS v4 project.
+
+## Stack
+
+- **Nuxt 4** — SSR/SPA framework
+- **Vue 3** — component model
+- **Tailwind CSS v4** — via `@tailwindcss/vite` Vite plugin; global import in `assets/css/main.css`
+- **pnpm** — package manager
+
+## Directory Layout
+
+Follows Nuxt 4 `app/` directory convention:
+
+```
+app/
+  pages/       # file-based routing
+  components/  # auto-imported components
+  composables/ # auto-imported composables
+  layouts/     # layout components
+assets/
+  css/main.css # Tailwind entry (@import "tailwindcss")
+```
+
+## Dev
+
+```bash
+pnpm dev      # start dev server (port 3000)
+pnpm build    # production build
+pnpm preview  # preview production build
+```
+
+## Scene Background
+
+- `app.vue` owns the shader inputs (`SceneBackground` → WebGL layers). All
+  shaders and `defaultAnchors` assume sunrise at 6:00 and sunset at 18:00;
+  `toSolarHour()` remaps the real clock onto that scale using OWM sunrise/sunset,
+  with twilight pinned to a real 1.5h (scene 18→22 after sunset, 4→6 before
+  sunrise) and the remaining night stretched linearly.
+  Keep new time-of-day logic on that 6/18 scale rather than real hours.
+- Cloud preset comes from the current forecast entry's condition id
+  (`presetForCondition()`); moon phase from `moonPhaseForDate()`. The moon's
+  arc also follows phase (transit at 12h + phase × 24h, scene scale).
+- `?debug` opens a Tweakpane panel that can override hour, preset and moon.
+- `CloudLayer` integrates speed into its time uniform on the JS side; don't
+  multiply elapsed time by speed in GLSL (speed changes would jump the clouds).
+- Shared GLSL (hash/noise, precision header) lives in `app/utils/glslNoise.ts`
+  and is interpolated into shader strings. Don't reintroduce the 2D
+  `p * vec2(0.1031, 0.1030)` hash — it produces diagonal streaks.
+- Cloud colour = `mix(ambient, lightCol, shade)` per layer; tune time-of-day
+  look via those two colours, not per-layer constants.
+- `useDateTime` is `useState`-backed and only starts ticking `onNuxtReady`.
+  Anything time-based that's SSR-rendered must go through it, or the server
+  value sticks after hydration (Vue doesn't patch attribute mismatches).
+
+## Kiosk / Touch
+
+- Runs on a wall-mounted touchscreen: global `user-select: none`,
+  `touch-action: manipulation` etc. in `main.css`.
+- `plugins/linkPopover.client.ts` intercepts every external `<a>` click
+  (capture phase) and opens `LinkPopover` instead of navigating. Opt out per
+  link with `data-no-popover`.
+- `/api/preview?url=` decides the mode: `reader` (Readability via linkedom),
+  `iframe` (no article but no X-Frame-Options / restrictive frame-ancestors),
+  else `fallback` (QR code via uqr). It refuses private/LAN hosts because the
+  server can reach Home Assistant.
+- Reader content renders in a `sandbox=""` srcdoc iframe (`utils/readerDocument.ts`)
+  — that sandbox is the XSS boundary for third-party HTML; don't move it to v-html.
+  Live iframes omit `allow-top-navigation` so sites can't frame-bust the kiosk.
+
+## Icons
+
+- Solar set via `@nuxt/icon` + local `@iconify-json/solar` (served by our own
+  server, no internet needed). Always use `<AppIcon name="…" />`, never `<Icon>`
+  directly: it appends `-linear`, or `-bold` when `bold` is set.
+- Linear is the default; `bold` is reserved for on/active states (active tab,
+  light on).
+- New icons must be added to the `SolarIconName` union in `utils/solarIcons.ts`
+  (both `-linear` and `-bold` variants must exist). Browse names at
+  https://icon-sets.iconify.design/solar/.
+
+## Conventions
+
+- Components are auto-imported — no manual imports needed.
+- Composables in `app/composables/` are auto-imported.
+- Env vars prefixed `NUXT_PUBLIC_` are exposed to the client; others are server-only.
+- Tailwind configuration lives in CSS via `@theme` directives (no `tailwind.config.*` file needed for v4).

@@ -1,0 +1,55 @@
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
+interface DateTimeSnapshot {
+  hour: number
+  formattedTime: string
+  formattedDate: string
+}
+
+function ordinalSuffix(day: number): string {
+  const v = day % 100
+  if (v >= 11 && v <= 13) return 'th'
+  return ['th', 'st', 'nd', 'rd'][day % 10] ?? 'th'
+}
+
+function snapshot(now: Date): DateTimeSnapshot {
+  const h = now.getHours()
+  const m = now.getMinutes()
+  const displayH = h % 12 || 12
+  const ampm = h >= 12 ? 'pm' : 'am'
+  const day = now.getDate()
+
+  return {
+    hour: h + m / 60,
+    formattedTime: `${displayH}:${m.toString().padStart(2, '0')}${ampm}`,
+    formattedDate: `${MONTHS[now.getMonth()]} ${day}${ordinalSuffix(day)}, ${now.getFullYear()}`,
+  }
+}
+
+let started = false
+
+// Server renders with its own clock; the value travels to the client via
+// useState so hydration matches, then the client takes over once hydrated.
+// Ticking before hydration would leave SSR'd styles (e.g. the sky gradient)
+// stale, since Vue doesn't patch attribute mismatches during hydration.
+export function useDateTime() {
+  const state = useState('date-time', () => snapshot(new Date()))
+
+  if (import.meta.client && !started) {
+    started = true
+    onNuxtReady(() => {
+      const tick = () => { state.value = snapshot(new Date()) }
+      tick()
+      setInterval(tick, 60_000)
+    })
+  }
+
+  return {
+    hour: computed(() => state.value.hour),
+    formattedTime: computed(() => state.value.formattedTime),
+    formattedDate: computed(() => state.value.formattedDate),
+  }
+}

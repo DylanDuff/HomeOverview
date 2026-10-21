@@ -1,0 +1,37 @@
+{
+  "name": "home-overview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.1",
+    "@tailwindcss/vite": "^4.1.0",
+    "nuxt": "^4.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.7.0",
+    "vue": "latest",
+    "vue-router": "latest"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "esbuild",
+      "better-sqlite3"
+    ]
+  },
+  "dependencies": {
+    "@iconify-json/solar": "1.2.13",
+    "@mozilla/readability": "0.6.0",
+    "@nuxt/icon": "2.5.1",
+    "@pinia/nuxt": "^0.11.3",
+    "linkedom": "0.18.13",
+    "tweakpane": "^4.0.5",
+    "uqr": "0.1.3"
+  }
+}
