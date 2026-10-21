@@ -8,8 +8,6 @@ const props = withDefaults(
   { hour: 0, opacity: 0.85, phase: 0.5 },
 )
 
-const canvas = ref<HTMLCanvasElement | null>(null)
-
 const VERT = `
   attribute vec2 a_pos;
   void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
@@ -172,7 +170,8 @@ const visible = computed(() => {
 })
 
 // Static apart from position (moves with the hour), so 2fps is plenty
-useShaderCanvas(canvas, {
+useSkyLayer({
+  order: 1,
   vertex: VERT,
   fragment: FRAG,
   resolution: 0.75,
@@ -196,16 +195,5 @@ useShaderCanvas(canvas, {
 </script>
 
 <template>
-  <canvas ref="canvas" class="moon" />
+  <!-- Drawn into SceneBackground's shared sky canvas -->
 </template>
-
-<style scoped>
-.moon {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -9;
-  pointer-events: none;
-}
-</style>

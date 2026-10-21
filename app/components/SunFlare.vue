@@ -12,8 +12,6 @@ const props = withDefaults(
   { hour: 12, opacity: 1.0, size: 0.6, glow: 0.85, rays: 0.03, halo: 0.26, flare: 0.0 },
 );
 
-const canvas = ref<HTMLCanvasElement | null>(null);
-
 const VERT = `
   attribute vec2 a_pos;
   void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
@@ -208,7 +206,8 @@ const visible = computed(() => {
 });
 
 // Soft glow and slow-rotating rays: half resolution and 10fps hold up
-useShaderCanvas(canvas, {
+useSkyLayer({
+  order: 3,
   vertex: VERT,
   fragment: FRAG,
   resolution: 0.5,
@@ -242,16 +241,5 @@ useShaderCanvas(canvas, {
 </script>
 
 <template>
-  <canvas ref="canvas" class="sun-flare" />
+  <!-- Drawn into SceneBackground's shared sky canvas -->
 </template>
-
-<style scoped>
-.sun-flare {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -7;
-  pointer-events: none;
-}
-</style>

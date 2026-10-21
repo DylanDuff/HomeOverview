@@ -15,8 +15,6 @@ const props = withDefaults(
   { hour: 12, opacity: 0.7, coverage: 0.5, speed: 1.0, scale: 1.0, altoOpacity: 0.0, stratusOpacity: 0.0 },
 )
 
-const canvas = ref<HTMLCanvasElement | null>(null)
-
 // Converted once per gradient change rather than every frame
 const skyRgb = computed(() => ({
   top: hexToUnitRgb(props.skyColors.top),
@@ -241,7 +239,8 @@ const DRIFT_WRAP = 86_400
 
 // Soft, slow-moving noise: quarter resolution upscaled by CSS and 10fps
 // look near-identical and cost ~1/16 of the fill per frame
-useShaderCanvas(canvas, {
+useSkyLayer({
+  order: 2,
   vertex: VERT,
   fragment: FRAG,
   resolution: 0.25,
@@ -284,16 +283,5 @@ useShaderCanvas(canvas, {
 </script>
 
 <template>
-  <canvas ref="canvas" class="clouds" />
+  <!-- Drawn into SceneBackground's shared sky canvas -->
 </template>
-
-<style scoped>
-.clouds {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -8;
-  pointer-events: none;
-}
-</style>

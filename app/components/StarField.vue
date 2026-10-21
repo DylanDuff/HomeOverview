@@ -9,8 +9,6 @@ const props = withDefaults(
   { opacityMult: 1, twinkleSpeed: 2, sizeScale: 1 },
 )
 
-const canvas = ref<HTMLCanvasElement | null>(null)
-
 const STAR_COUNT = 450
 
 const VERT = `
@@ -59,7 +57,8 @@ const opacity = computed(() => starOpacity(props.hour) * props.opacityMult)
 
 // Full CSS resolution so points stay crisp (450 points is cheap); 10fps is
 // plenty for a slow twinkle. Fully stopped in daylight.
-useShaderCanvas(canvas, {
+useSkyLayer({
+  order: 0,
   vertex: VERT,
   fragment: FRAG,
   resolution: 1,
@@ -124,16 +123,5 @@ useShaderCanvas(canvas, {
 </script>
 
 <template>
-  <canvas ref="canvas" class="stars" />
+  <!-- Drawn into SceneBackground's shared sky canvas -->
 </template>
-
-<style scoped>
-.stars {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -9;
-  pointer-events: none;
-}
-</style>

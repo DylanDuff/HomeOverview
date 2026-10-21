@@ -61,10 +61,17 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - `?debug` opens a Tweakpane panel that can override hour, preset and moon.
 - `CloudLayer` integrates speed into its time uniform on the JS side; don't
   multiply elapsed time by speed in GLSL (speed changes would jump the clouds).
-- Every WebGL layer goes through `useShaderCanvas`: per-layer `resolution`
-  (buffer scale, DPR ignored), `fps` cap, and a reactive `visible` that stops
-  the loop entirely. `visible` mirrors the shader's own visibility maths in JS
-  (with `smoothstep` from `utils/math.ts`) — keep the two in sync.
+- One canvas, one WebGL context: `SceneBackground` calls `useSkyRenderer()`;
+  each layer component calls `useSkyLayer()` (renders no DOM). Each layer draws
+  into its own texture at its own `resolution` (DPR ignored) and `fps`, then
+  textures are composited by `order` (stars 0, moon 1, clouds 2, sun 3). The
+  composite only reruns when a layer redrew or visibility changed.
+- Layer `visible` mirrors the shader's own visibility maths in JS (with
+  `smoothstep` from `utils/math.ts`) — keep the two in sync. When nothing is
+  visible the loop stops entirely.
+- The composite blit deliberately reproduces the old separate-canvas look
+  (layer texture = rgb·a, a²; emitted premultiplied). Don't "fix" it to a
+  straight over without retuning — every glow would brighten.
 - Current budgets: clouds 0.25×/10fps, sun 0.5×/10fps, moon 0.75×/2fps,
   stars 1×/10fps. Clouds are disabled via `CLOUDS_ENABLED` in SceneBackground.
 - Shared GLSL (hash/noise, precision header) lives in `app/utils/glslNoise.ts`

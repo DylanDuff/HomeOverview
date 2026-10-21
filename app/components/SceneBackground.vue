@@ -15,6 +15,10 @@ const props = defineProps<{
   moonSettings: MoonSettings
 }>()
 
+// One canvas/context for every WebGL layer below; they register themselves
+const skyCanvas = ref<HTMLCanvasElement | null>(null)
+useSkyRenderer(skyCanvas)
+
 // Clouds are parked while their look is reworked; flip to re-enable.
 // Weather presets still drive cloudSettings (incl. sunOpacity) meanwhile.
 const CLOUDS_ENABLED = false
@@ -25,6 +29,7 @@ const skyColors = computed(() => computeGradient(props.hour, props.anchors))
 
 <template>
   <WeatherBackground :colors="skyColors" />
+  <canvas ref="skyCanvas" class="sky-canvas" />
   <StarField
     :hour="props.hour"
     :opacity-mult="props.starSettings.opacityMult"
@@ -53,3 +58,15 @@ const skyColors = computed(() => computeGradient(props.hour, props.anchors))
     :flare="props.sunSettings.flare"
   />
 </template>
+
+<style scoped>
+/* Above the CSS gradient (z -10), below all content */
+.sky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -9;
+  pointer-events: none;
+}
+</style>
