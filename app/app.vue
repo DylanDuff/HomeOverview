@@ -165,4 +165,5 @@ onMounted(async () => {
   />
   <NuxtPage />
   <LinkPopover />
+  <SettingsSheet />
 </template>

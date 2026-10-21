@@ -3,6 +3,10 @@ import { summaryTokens } from '~/composables/useSummaryParser'
 
 const { hour, formattedTime, formattedDate } = useDateTime()
 
+// Long-press the time to open settings
+const settings = useSettingsStore()
+const timePress = useLongPress({ onTap: () => {}, onLongPress: () => settings.open() })
+
 const { emails } = storeToRefs(useEmailStore())
 const { data: updatesData } = storeToRefs(useUpdatesStore())
 
@@ -28,7 +32,7 @@ function plural(n: number, word: string) {
 
 <template>
   <div class="flex flex-col gap-1">
-    <h1 class="text-2xl font-light mb-3">{{ formattedTime }} • {{ formattedDate }}</h1>
+    <h1 class="text-2xl font-light mb-3 self-start" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
     <h2 class="text-5xl text-white mb-2">{{ greeting }}, Dylan.</h2>
     <h3 v-if="calendarCount || emailCount" class="text-5xl text-white">
       You have
