@@ -9,7 +9,8 @@ stateless). Code: `server/routes/mcp.ts` and `server/utils/mcpServer.ts`.
 | Tool | Does |
 |---|---|
 | `general_context` | Read-only. Local time, compact weather, calendar events, open todo items, and when the summary and email list were last published. |
-| `home_context` | Read-only. Every light (state, brightness) and the TV (power, open app, volume, mute). |
+| `home_context` | Read-only. Every light (state, brightness), the TV (power, open app, volume, mute), the wall frame's screen state, and presence (people, motion sensors). |
+| `control_screen` | Wake, dim or sleep the wall frame, optionally until a wake time, or set its brightness. Sent over the live stream; only the kiosk acts on it. See `docs/kiosk.md`. |
 | `set_summary` | Publishes the "Latest Updates" summary. Validated against `docs/summary-format.md`. Structural errors reject it. Style issues come back as warnings. Pushed to open dashboards live. |
 | `set_emails` | Replaces the Email page's list and the header's email count. The agent decides which emails matter. An empty list clears it. |
 | `add_calendar_event` | Creates an event via HA `calendar.create_event`. Timed (ISO 8601) or all-day. |

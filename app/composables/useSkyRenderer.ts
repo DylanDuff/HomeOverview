@@ -273,7 +273,9 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
 
     // Run the loop only while something is visible; a final composite on the
     // way out clears whatever was last shown
-    const anyVisible = computed(() => layers.value.some(l => toValue(l.options.visible)))
+    // Nothing to see while the kiosk screen is dimmed or off, so don't render
+    const { screen } = useKiosk()
+    const anyVisible = computed(() => screen.value === 'awake' && layers.value.some(l => toValue(l.options.visible)))
     const stopWatch = watch([anyVisible, layers], ([visible]) => {
       needsComposite = true
       if (visible && rafId === null) {

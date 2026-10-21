@@ -1,4 +1,5 @@
 import type { EmailFeed } from '#shared/types/email'
+import type { Presence, ScreenCommand } from '#shared/types/kiosk'
 import type { PublishedSummary } from '#shared/types/summary'
 
 // Home Assistant entities as the dashboard sees them. Shared by the REST
@@ -46,6 +47,8 @@ export type HomeUpdate =
   | { kind: 'todo', list: TodoList }
   | { kind: 'summary', summary: PublishedSummary }
   | { kind: 'emails', feed: EmailFeed }
+  | { kind: 'presence', presence: Presence }
+  | { kind: 'screen', command: ScreenCommand }
 
 export interface CalendarEvent {
   uid: string

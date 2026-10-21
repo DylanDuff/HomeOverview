@@ -1,16 +1,51 @@
 <script setup lang="ts">
 import type { PanelMode } from '~/stores/settings'
 
-// Opened by long-pressing the time in the header.
+// Opened by long-pressing the time in the header. Frame (kiosk) settings
+// only show on the wall frame, since every setting here is per device.
 const settings = useSettingsStore()
-const { panelMode, isOpen } = storeToRefs(settings)
+const { panelMode, isOpen, brightness, sleepAt, wakeAt, idleDimMinutes, presenceEntity } = storeToRefs(settings)
 const { refreshAll } = useAppStore()
+const { entries: presenceEntries } = storeToRefs(usePresenceStore())
+const kiosk = useKiosk()
 
 const PANEL_OPTIONS: { value: PanelMode, label: string, hint: string }[] = [
   { value: 'overlay', label: 'Overlay', hint: 'Slides over the page. Smoothest on the frame.' },
   { value: 'resize', label: 'Resize', hint: 'The page narrows to make room.' },
 ]
+const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === panelMode.value)?.hint)
 
+// ── Frame ───────────────────────────────────────────────────────────
+const DEFAULT_BRIGHTNESS = 0.6
+const DEFAULT_SLEEP_AT = '23:00'
+
+const brightnessMode = computed({
+  get: () => (brightness.value === null ? 'system' : 'custom'),
+  set: (mode) => { brightness.value = mode === 'system' ? null : (brightness.value ?? DEFAULT_BRIGHTNESS) },
+})
+const brightnessPercent = computed({
+  get: () => Math.round((brightness.value ?? DEFAULT_BRIGHTNESS) * 100),
+  set: (percent) => { brightness.value = percent / 100 },
+})
+
+const scheduleEnabled = computed({
+  get: () => (sleepAt.value ? 'on' : 'off'),
+  set: (state) => { sleepAt.value = state === 'on' ? (sleepAt.value ?? DEFAULT_SLEEP_AT) : null },
+})
+
+const IDLE_OPTIONS = [
+  { value: 0, label: 'Never' },
+  { value: 5, label: '5 min' },
+  { value: 15, label: '15 min' },
+  { value: 30, label: '30 min' },
+]
+
+const presenceOptions = computed(() => [
+  { value: null, label: 'Off' },
+  ...presenceEntries.value.map(entry => ({ value: entry.entityId, label: entry.name })),
+])
+
+// ── Actions ─────────────────────────────────────────────────────────
 const REFRESH_FEEDBACK_MS = 1200
 const refreshState = ref<'idle' | 'refreshing' | 'done'>('idle')
 
@@ -25,7 +60,12 @@ function refresh() {
 }
 
 const refreshLabel = computed(() => ({ idle: 'Refresh data', refreshing: 'Refreshing…', done: 'Refreshed' })[refreshState.value])
-const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === panelMode.value)?.hint)
+
+function screenAction(action: 'dim' | 'sleep') {
+  settings.close()
+  if (action === 'dim') kiosk.bridge?.dim()
+  else kiosk.bridge?.sleep(nextOccurrence(wakeAt.value))
+}
 </script>
 
 <template>
@@ -42,21 +82,68 @@ const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === p
 
           <section class="settings__row">
             <span class="settings__label">Side panel reveal</span>
-            <div class="settings__segmented" role="radiogroup" aria-label="Side panel reveal">
-              <button
-                v-for="option in PANEL_OPTIONS"
-                :key="option.value"
-                class="settings__segment"
-                :class="{ 'settings__segment--active': panelMode === option.value }"
-                role="radio"
-                :aria-checked="panelMode === option.value"
-                @click="panelMode = option.value"
-              >
-                {{ option.label }}
-              </button>
-            </div>
+            <SegmentedControl v-model="panelMode" :options="PANEL_OPTIONS" label="Side panel reveal" />
             <span class="settings__hint">{{ panelHint }}</span>
           </section>
+
+          <template v-if="kiosk.available">
+            <h3 class="settings__group">Frame</h3>
+
+            <section class="settings__row">
+              <span class="settings__label">Brightness</span>
+              <SegmentedControl
+                v-model="brightnessMode"
+                :options="[{ value: 'system', label: 'System' }, { value: 'custom', label: 'Custom' }]"
+                label="Brightness"
+              />
+              <label v-if="brightness !== null" class="settings__slider">
+                <input v-model.number="brightnessPercent" type="range" min="5" max="100" step="5" aria-label="Brightness level">
+                <span>{{ brightnessPercent }}%</span>
+              </label>
+            </section>
+
+            <section class="settings__row">
+              <span class="settings__label">Sleep overnight</span>
+              <SegmentedControl
+                v-model="scheduleEnabled"
+                :options="[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]"
+                label="Sleep overnight"
+              />
+              <div v-if="sleepAt" class="settings__times">
+                <label>Off at <input v-model="sleepAt" type="time"></label>
+                <label>On at <input v-model="wakeAt" type="time"></label>
+              </div>
+              <span class="settings__hint">The screen turns off completely and comes back on by itself.</span>
+            </section>
+
+            <section class="settings__row">
+              <span class="settings__label">Dim when untouched for</span>
+              <SegmentedControl v-model="idleDimMinutes" :options="IDLE_OPTIONS" label="Dim when untouched" />
+              <span class="settings__hint">A tap brings it back.</span>
+            </section>
+
+            <section class="settings__row">
+              <span class="settings__label">Dim while away</span>
+              <SegmentedControl v-model="presenceEntity" :options="presenceOptions" label="Dim while away" />
+              <span class="settings__hint">Dims when they leave and wakes when they're back.</span>
+            </section>
+
+            <section class="settings__actions">
+              <button class="settings__action" @click="screenAction('dim')">
+                <AppIcon name="moon" :size="20" />
+                Dim now
+              </button>
+              <button class="settings__action" @click="screenAction('sleep')">
+                <AppIcon name="power" :size="20" />
+                Off until {{ formatClockTime(wakeAt) }}
+              </button>
+              <button class="settings__action" @click="kiosk.bridge?.reload()">
+                <AppIcon name="refresh" :size="20" />
+                Reload page
+              </button>
+            </section>
+          </template>
+          <p v-else class="settings__hint">Screen settings appear on the wall frame.</p>
 
           <section class="settings__row">
             <button class="settings__action" :disabled="refreshState !== 'idle'" @click="refresh">
@@ -86,7 +173,9 @@ const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === p
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  width: min(28rem, 100%);
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
   padding: 1.5rem;
   border: 1px solid var(--white-trans-10);
   border-radius: var(--radius-3xl);
@@ -137,31 +226,64 @@ const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === p
   color: var(--white-trans-50);
 }
 
-.settings__segmented {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 0.3rem;
-  padding: 0.3rem;
-  border-radius: 999px;
-  background: var(--white-trans-10);
+
+.settings__group {
+  margin-top: 0.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--white-trans-10);
+  font-size: var(--text-lg);
+  font-weight: 500;
 }
 
-.settings__segment {
-  height: 2.75rem;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  font: inherit;
+.settings__slider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   font-size: var(--text-base);
-  color: var(--white-trans-60);
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  font-variant-numeric: tabular-nums;
+
+  input {
+    flex: 1;
+    height: 2.75rem;
+    accent-color: rgb(255, 220, 120);
+  }
 }
 
-.settings__segment--active {
-  background: var(--white-trans-20);
-  color: white;
+.settings__times {
+  display: flex;
+  gap: 1rem;
+
+  label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: var(--text-sm);
+    color: var(--white-trans-60);
+  }
+
+  input {
+    height: 2.75rem;
+    padding: 0 0.75rem;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: var(--white-trans-10);
+    font: inherit;
+    font-size: var(--text-base);
+    color: white;
+    color-scheme: dark;
+    user-select: text;
+  }
+}
+
+.settings__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+
+  .settings__action:last-child {
+    grid-column: span 2;
+  }
 }
 
 .settings__action {

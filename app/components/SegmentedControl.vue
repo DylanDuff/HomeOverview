@@ -1,0 +1,58 @@
+<script setup lang="ts" generic="Value extends string | number | null">
+// Pill-shaped single-choice control (iOS style), 44px tall for touch.
+defineProps<{
+  options: { value: Value, label: string }[]
+  label: string
+}>()
+const selected = defineModel<Value>({ required: true })
+</script>
+
+<template>
+  <div class="segmented" role="radiogroup" :aria-label="label">
+    <button
+      v-for="option in options"
+      :key="String(option.value)"
+      class="segmented__option"
+      :class="{ 'segmented__option--active': selected === option.value }"
+      role="radio"
+      :aria-checked="selected === option.value"
+      @click="selected = option.value"
+    >
+      {{ option.label }}
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--white-trans-10);
+}
+
+.segmented__option {
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: var(--text-base);
+  color: var(--white-trans-60);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.segmented__option--active {
+  background: var(--white-trans-20);
+  color: white;
+}
+</style>

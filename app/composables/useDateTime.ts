@@ -30,6 +30,7 @@ function snapshot(now: Date): DateTimeSnapshot {
 }
 
 let started = false
+let sync: () => void = () => {}
 
 // Server renders with its own clock; the value travels to the client via
 // useState so hydration matches, then the client takes over once hydrated.
@@ -42,6 +43,7 @@ export function useDateTime() {
     started = true
     onNuxtReady(() => {
       const tick = () => { state.value = snapshot(new Date()) }
+      sync = tick
       tick()
       setInterval(tick, 60_000)
     })
@@ -51,5 +53,8 @@ export function useDateTime() {
     hour: computed(() => state.value.hour),
     formattedTime: computed(() => state.value.formattedTime),
     formattedDate: computed(() => state.value.formattedDate),
+    // Re-read the clock now, e.g. after the kiosk screen wakes (timers don't
+    // run while it's off, so the minute tick may be stale)
+    sync: () => sync(),
   }
 }

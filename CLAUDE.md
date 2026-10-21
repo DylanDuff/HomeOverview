@@ -145,6 +145,15 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - `docs/summary-format.md` is bundled as a server asset and embedded in the
   `set_summary` description. It is the agent's writing spec.
 
+## Wall frame kiosk
+
+- The frame's WebView exposes `window.HomeHQ` (screen sleep/dim/wake,
+  brightness). Always go through `useKiosk()`; it's undefined elsewhere.
+  Reference and rules (origin lock, nothing runs while off): `docs/kiosk.md`.
+- `plugins/kiosk.client.ts` runs frame-only automation (state reporting,
+  wake catch-up, brightness, sleep schedule, idle and presence dimming).
+  Presence and `screen` commands arrive on the live stream as `HomeUpdate`s.
+
 ## Settings and side panel
 
 - Per-device settings live in `stores/settings.ts` (localStorage key

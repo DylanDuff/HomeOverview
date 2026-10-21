@@ -91,7 +91,7 @@ export async function createMcpServer(): Promise<McpServer> {
 
   server.registerTool('home_context', {
     title: 'Get home context',
-    description: 'State of the home\'s devices: every light (on/off, brightness %, availability) and the TV (power, open app, volume, muted).',
+    description: 'State of the home: every light (on/off, brightness %, availability), the TV (power, open app, volume, muted), the wall frame\'s screen (awake/dim/off, as last reported), and who or what is present (people, motion sensors).',
     annotations: { readOnlyHint: true },
   }, async () => {
     const [lights, tv] = await Promise.all([
@@ -110,6 +110,8 @@ export async function createMcpServer(): Promise<McpServer> {
         volume: tv.volume === null ? null : `${Math.round(tv.volume * 100)}%`,
         muted: tv.muted,
       },
+      frame: getFrameStatus(),
+      presence: haPresence().map(({ name, present }) => ({ name, present })),
     })
   })
 
@@ -141,6 +143,33 @@ export async function createMcpServer(): Promise<McpServer> {
     if (errors.length) return failure(`Not published. Fix these and call set_summary again:\n- ${errors.join('\n- ')}`)
     const published = await publishSummary(summary)
     return text(`Published at ${published.generatedAt}.${warnings.length ? `\nStyle warnings for next time:\n- ${warnings.join('\n- ')}` : ''}`)
+  })
+
+  server.registerTool('control_screen', {
+    title: 'Control the wall frame screen',
+    description: 'Wake, dim or sleep the wall frame\'s screen, or set its brightness. dim keeps the dashboard running (a tap wakes it). sleep turns the backlight off and stops the page until wakeAt or the power button. Only the frame (the Home HQ kiosk) acts on this. home_context shows its current state.',
+    inputSchema: {
+      action: z.enum(['wake', 'dim', 'sleep', 'brightness']),
+      wakeAt: z.string().optional().describe('dim/sleep only: ISO 8601 time to turn the screen back on.'),
+      level: z.number().min(-1).max(1).optional().describe('brightness only: 0 to 1, or -1 for the system setting.'),
+    },
+  }, async ({ action, wakeAt, level }) => {
+    if (action === 'brightness') {
+      if (level === undefined) return failure('brightness needs a level from 0 to 1 (or -1).')
+      publishHomeUpdate({ kind: 'screen', command: { action, level } })
+      return text(`Sent: brightness ${level}.`)
+    }
+    if (action === 'wake') {
+      publishHomeUpdate({ kind: 'screen', command: { action } })
+      return text('Sent: wake.')
+    }
+    let wakeAtMs: number | undefined
+    if (wakeAt) {
+      wakeAtMs = new Date(wakeAt).getTime()
+      if (Number.isNaN(wakeAtMs) || wakeAtMs <= Date.now()) return failure(`wakeAt "${wakeAt}" must be a future ISO 8601 time.`)
+    }
+    publishHomeUpdate({ kind: 'screen', command: { action, ...(wakeAtMs ? { wakeAt: wakeAtMs } : {}) } })
+    return text(`Sent: ${action}${wakeAt ? ` until ${wakeAt}` : ''}. The frame applies it if it's connected.`)
   })
 
   server.registerTool('add_calendar_event', {

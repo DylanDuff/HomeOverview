@@ -1,4 +1,5 @@
 import type { Light, MediaPlayerState, TodoItem } from '#shared/types/home'
+import type { Presence } from '#shared/types/kiosk'
 
 // Raw Home Assistant shapes → dashboard types. Used by the REST routes and
 // the live WebSocket feed so both produce identical data.
@@ -14,6 +15,8 @@ export interface HaState {
     brightness?: number
     color_temp?: number
     supported_color_modes?: string[]
+    // binary_sensor
+    device_class?: string
     // media_player
     media_title?: string
     media_artist?: string
@@ -88,6 +91,23 @@ export function toMediaPlayer(state: HaState): MediaPlayerState {
     artist: state.attributes.media_artist ?? null,
     volume: state.attributes.volume_level ?? null,
     muted: state.attributes.is_volume_muted ?? false,
+  }
+}
+
+const PRESENCE_SENSOR_CLASSES = new Set(['motion', 'occupancy', 'presence'])
+
+// People, and motion/occupancy/presence sensors, can drive screen dimming
+export function isPresenceEntity(state: HaState): boolean {
+  if (state.entity_id.startsWith('person.')) return true
+  return state.entity_id.startsWith('binary_sensor.') && PRESENCE_SENSOR_CLASSES.has(state.attributes.device_class ?? '')
+}
+
+export function toPresence(state: HaState): Presence {
+  return {
+    entityId: state.entity_id,
+    name: friendlyName(state),
+    // person: 'home'; binary_sensor: 'on'
+    present: state.state === 'home' || state.state === 'on',
   }
 }
 

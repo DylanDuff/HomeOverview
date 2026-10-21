@@ -1,4 +1,5 @@
 import type { HomeUpdate, Light, MediaPlayerState, TodoList } from '#shared/types/home'
+import type { Presence } from '#shared/types/kiosk'
 
 // One shared WebSocket to Home Assistant for the whole server. Keeps the
 // latest light / media / todo state in memory and fans changes out to
@@ -31,6 +32,7 @@ const RECONNECT_MAX_MS = 30_000
 const listeners = new Set<Listener>()
 const lights = new Map<string, Light>()
 const todos = new Map<string, TodoList>()
+const presence = new Map<string, Presence>()
 let mediaPlayer: MediaPlayerState | null = null
 
 let socket: WebSocket | null = null
@@ -44,6 +46,7 @@ function emit(update: HomeUpdate) {
   if (update.kind === 'light') lights.set(update.light.entityId, update.light)
   else if (update.kind === 'media') mediaPlayer = update.player
   else if (update.kind === 'todo') todos.set(update.list.entityId, update.list)
+  else if (update.kind === 'presence') presence.set(update.presence.entityId, update.presence)
   for (const listener of listeners) listener(update)
 }
 
@@ -61,6 +64,7 @@ function send(payload: Record<string, unknown>, onMessage?: (message: HaMessage)
 function applyState(state: HaState) {
   if (state.entity_id.startsWith('light.')) emit({ kind: 'light', light: toLight(state) })
   else if (state.entity_id === MEDIA_PLAYER_ENTITY) emit({ kind: 'media', player: toMediaPlayer(state) })
+  else if (isPresenceEntity(state)) emit({ kind: 'presence', presence: toPresence(state) })
 }
 
 function subscribeTodoList(state: HaState) {
@@ -119,7 +123,12 @@ export function haSnapshot(): HomeUpdate[] {
     ...[...lights.values()].map(light => ({ kind: 'light', light }) as const),
     ...(mediaPlayer ? [{ kind: 'media', player: mediaPlayer } as const] : []),
     ...[...todos.values()].map(list => ({ kind: 'todo', list }) as const),
+    ...[...presence.values()].map(entry => ({ kind: 'presence', presence: entry }) as const),
   ]
+}
+
+export function haPresence(): Presence[] {
+  return [...presence.values()]
 }
 
 // Starts the HA connection on first use. Returns an unsubscribe function.
