@@ -35,6 +35,12 @@ pnpm preview  # preview production build
 Production doesn't auto-load `.env` — use `pnpm start` (node --env-file) or
 export the `NUXT_*` vars.
 
+`nuxt.config.ts` aliases `pinia` to its ESM entry. Pinia's export map gives
+the SSR build (`production` condition) a CJS file whose `require('vue')`
+becomes a default import Vue lacks — every page 500s. Dev doesn't show it;
+verify SSR changes with `pnpm build && pnpm start`. If another CJS dep does
+the same, grep `.output/server/chunks/build/server.mjs` for `require$$`.
+
 ## Target device
 
 The wall frame is a low-end device with a Chrome 106 WebView.

@@ -1,4 +1,13 @@
 import tailwindcss from '@tailwindcss/vite'
+import { resolveModule } from 'nuxt/kit'
+
+// Pinia's export map sends node + production to dist/pinia.prod.cjs. The SSR
+// build inlines that, Rollup turns its require('vue') into a default import
+// Vue doesn't have, and every page 500s. Pin all builds to the ESM entry (what
+// dev and the client already use). Plain Node conditions resolve to it; we go
+// via @pinia/nuxt because pnpm doesn't hoist pinia to the root.
+const piniaNuxtEntry = resolveModule('@pinia/nuxt', { url: new URL(import.meta.url) })
+const piniaEsmEntry = resolveModule('pinia', { url: new URL(`file://${piniaNuxtEntry}`) })
 
 // The wall frame's WebView is Chrome 106. It lacks CSS nesting (112),
 // color-mix() (111) and oklch() (111); Lightning CSS lowers all three, in
@@ -20,6 +29,9 @@ export default defineNuxtConfig({
     handoffToken: '',
     haToken: '',
     openWeatherKey: '',
+  },
+  alias: {
+    pinia: piniaEsmEntry,
   },
   devtools: { enabled: true },
   app: {
