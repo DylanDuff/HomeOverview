@@ -17,6 +17,8 @@ const WATCHDOG_MS = 15_000
 export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.hook('app:mounted', () => {
     const lights = useLightsStore()
+    const devices = useDevicesStore()
+    const homePanel = useHomePanelStore()
     const mediaPlayer = useMediaPlayerStore()
     const todos = useTodosStore()
     const updates = useUpdatesStore()
@@ -28,6 +30,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     function apply(update: HomeUpdate) {
       if (update.kind === 'light') lights.applyLight(update.light)
+      else if (update.kind === 'device') devices.applyDevice(update.device)
+      else if (update.kind === 'panel') homePanel.applyPanel(update.entities)
       else if (update.kind === 'media') mediaPlayer.applyPlayer(update.player)
       else if (update.kind === 'todo') todos.applyList(update.list)
       else if (update.kind === 'summary') updates.applySummary(update.summary)

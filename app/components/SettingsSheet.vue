@@ -103,6 +103,8 @@ function screenAction(action: 'dim' | 'sleep') {
             <span class="settings__hint">{{ panelHint }}</span>
           </section>
 
+          <HomePanelSettings />
+
           <NewsFeedsSettings />
 
           <template v-if="kiosk.available">

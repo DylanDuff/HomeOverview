@@ -1,4 +1,5 @@
-import type { Light, MediaPlayerState, TodoItem } from '#shared/types/home'
+import type { Device, Light, MediaPlayerState, TodoItem } from '#shared/types/home'
+import { domainOf, isDeviceDomain } from '#shared/utils/devices'
 import type { Presence } from '#shared/types/kiosk'
 
 // Raw Home Assistant shapes → dashboard types. Used by the REST routes and
@@ -11,10 +12,24 @@ export interface HaState {
   state: string
   attributes: {
     friendly_name?: string
+    // Set on placeholder states HA writes while an entity is unavailable
+    restored?: boolean
     // light
-    brightness?: number
-    color_temp?: number
+    brightness?: number | null
+    color_mode?: string | null
+    color_temp_kelvin?: number | null
+    min_color_temp_kelvin?: number
+    max_color_temp_kelvin?: number
+    hs_color?: [number, number] | null
+    rgb_color?: [number, number, number] | null
     supported_color_modes?: string[]
+    // climate
+    current_temperature?: number | null
+    temperature?: number | null
+    min_temp?: number
+    max_temp?: number
+    target_temp_step?: number
+    hvac_modes?: string[]
     // binary_sensor
     device_class?: string
     // media_player
@@ -35,19 +50,66 @@ export interface HaTodoItem {
   due?: string
 }
 
+// A placeholder state (restored, or no friendly_name at all) can carry the
+// wrong name or none; the registry's is then the better one.
 export function friendlyName(state: HaState): string {
-  return state.attributes.friendly_name ?? state.entity_id
+  const { friendly_name: name, restored } = state.attributes
+  const registered = registryEntry(state.entity_id)?.name
+  return (restored ? registered ?? name : name ?? registered) ?? prettyEntityId(state.entity_id)
 }
 
+const COLOR_MODES = ['hs', 'xy', 'rgb', 'rgbw', 'rgbww']
+
 export function toLight(state: HaState): Light {
+  const attributes = state.attributes
+  const modes = attributes.supported_color_modes ?? []
+  const { min_color_temp_kelvin: min, max_color_temp_kelvin: max } = attributes
   return {
     entityId: state.entity_id,
     name: friendlyName(state),
     state: state.state as Light['state'],
-    brightness: state.attributes.brightness ?? null,
-    colorTemp: state.attributes.color_temp ?? null,
+    brightness: attributes.brightness ?? null,
     // Every mode except plain on/off supports brightness
-    dimmable: (state.attributes.supported_color_modes ?? []).some(mode => mode !== 'onoff'),
+    dimmable: modes.some(mode => mode !== 'onoff'),
+    temperatureRange: modes.includes('color_temp') && min && max ? { min, max } : null,
+    supportsColor: modes.some(mode => COLOR_MODES.includes(mode)),
+    supportsWhite: modes.includes('white'),
+    colorMode: attributes.color_mode ?? null,
+    colorTempKelvin: attributes.color_temp_kelvin ?? null,
+    hue: attributes.hs_color?.[0] ?? null,
+    rgb: attributes.rgb_color ?? null,
+  }
+}
+
+// HA states that mean "doing its thing" for each device domain
+const ACTIVE_STATES = new Set(['on', 'open', 'opening'])
+
+export function isDeviceEntity(state: HaState): boolean {
+  return isDeviceDomain(domainOf(state.entity_id))
+}
+
+// Only call for isDeviceEntity states
+export function toDevice(state: HaState): Device {
+  const domain = domainOf(state.entity_id) as Device['domain']
+  const attributes = state.attributes
+  const available = state.state !== 'unavailable' && state.state !== 'unknown'
+  return {
+    entityId: state.entity_id,
+    domain,
+    name: friendlyName(state),
+    state: state.state,
+    available: available || domain === 'scene', // a never-activated scene is "unknown"
+    active: domain === 'climate' ? available && state.state !== 'off' : ACTIVE_STATES.has(state.state),
+    climate: domain === 'climate'
+      ? {
+          current: attributes.current_temperature ?? null,
+          target: attributes.temperature ?? null,
+          min: attributes.min_temp ?? 16,
+          max: attributes.max_temp ?? 30,
+          step: attributes.target_temp_step ?? 0.5,
+          modes: attributes.hvac_modes ?? [],
+        }
+      : null,
   }
 }
 

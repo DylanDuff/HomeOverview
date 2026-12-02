@@ -13,6 +13,7 @@ pnpm build && pnpm start
 
 ## Docs
 
+- [Home Assistant controls](docs/home-assistant.md): supported devices, names, choosing what the side panel shows
 - [Themes](docs/themes.md): colour tokens, the paper theme, adding a theme
 - [Live sync](docs/live-sync.md): how Home Assistant state reaches the frame and recovers from dropped connections
 - [Wall frame kiosk](docs/kiosk.md): the frame's `window.HomeHQ` bridge

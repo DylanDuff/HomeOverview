@@ -1,13 +1,17 @@
-import type { HomeUpdate, Light, MediaPlayerState, TodoList } from '#shared/types/home'
+import type { Device, HomeUpdate, Light, MediaPlayerState, PanelCandidate, TodoList } from '#shared/types/home'
+import { PANEL_DOMAINS, domainOf } from '#shared/utils/devices'
 import type { Presence } from '#shared/types/kiosk'
 
 // One shared WebSocket to Home Assistant for the whole server. Keeps the
-// latest light / media / todo state in memory and fans changes out to
+// latest light / device / media / todo state in memory and fans changes out to
 // listeners (the SSE stream). The HA token never leaves the server.
 //
 // Protocol: https://developers.home-assistant.io/docs/api/websocket
 //   auth_required → auth → auth_ok
 //   get_states                  initial snapshot
+//   config/*_registry/list      entity, device and area registries
+//                               (names and areas, see haRegistry.ts);
+//                               reloaded on *_registry_updated events
 //   subscribe_events            state_changed for lights / the TV
 //   todo/item/subscribe         per todo list; HA sends the full item list
 //                               on subscribe and after every change
@@ -36,6 +40,10 @@ const HEARTBEAT_TIMEOUT_MS = 10_000
 
 const listeners = new Set<Listener>()
 const lights = new Map<string, Light>()
+const devices = new Map<string, Device>()
+// Raw states of everything the side panel could show: the picker's list,
+// and re-mapped when the registry (names) changes
+const panelStates = new Map<string, HaState>()
 const todos = new Map<string, TodoList>()
 const presence = new Map<string, Presence>()
 let mediaPlayer: MediaPlayerState | null = null
@@ -52,6 +60,7 @@ const handlers = new Map<number, (message: HaMessage) => void>()
 
 function emit(update: HomeUpdate) {
   if (update.kind === 'light') lights.set(update.light.entityId, update.light)
+  else if (update.kind === 'device') devices.set(update.device.entityId, update.device)
   else if (update.kind === 'media') mediaPlayer = update.player
   else if (update.kind === 'todo') todos.set(update.list.entityId, update.list)
   else if (update.kind === 'presence') presence.set(update.presence.entityId, update.presence)
@@ -71,8 +80,10 @@ function send(payload: Record<string, unknown>, onMessage?: (message: HaMessage)
 }
 
 function applyState(state: HaState) {
+  if (PANEL_DOMAINS.includes(domainOf(state.entity_id))) panelStates.set(state.entity_id, state)
   if (state.entity_id.startsWith('todo.')) subscribeTodoList(state)
   else if (state.entity_id.startsWith('light.')) emit({ kind: 'light', light: toLight(state) })
+  else if (isDeviceEntity(state)) emit({ kind: 'device', device: toDevice(state) })
   else if (state.entity_id === MEDIA_PLAYER_ENTITY) emit({ kind: 'media', player: toMediaPlayer(state) })
   else if (isPresenceEntity(state)) emit({ kind: 'presence', presence: toPresence(state) })
 }
@@ -89,9 +100,37 @@ function subscribeTodoList(state: HaState) {
   })
 }
 
-function onAuthenticated(ws: WebSocket) {
+// Resolves once with the command's result (null if it failed)
+function request<T>(payload: Record<string, unknown>): Promise<T | null> {
+  return new Promise((resolve) => {
+    send(payload, message => resolve(message.type === 'result' && message.success ? message.result as T : null))
+  })
+}
+
+async function loadRegistry() {
+  const [entities, devices, areas] = await Promise.all([
+    request<HaEntityEntry[]>({ type: 'config/entity_registry/list' }),
+    request<HaDeviceEntry[]>({ type: 'config/device_registry/list' }),
+    request<HaAreaEntry[]>({ type: 'config/area_registry/list' }),
+  ])
+  if (entities && devices && areas) setRegistry(entities, devices, areas)
+}
+
+const REGISTRY_EVENTS = ['entity_registry_updated', 'device_registry_updated', 'area_registry_updated']
+
+async function onAuthenticated(ws: WebSocket) {
   reconnectDelay = RECONNECT_MIN_MS
   startHeartbeat(ws)
+
+  // Names come from the registry when a state lacks one, so load it first
+  await loadRegistry()
+  for (const eventType of REGISTRY_EVENTS) {
+    send({ type: 'subscribe_events', event_type: eventType }, async (message) => {
+      if (message.type !== 'event') return
+      await loadRegistry()
+      for (const state of panelStates.values()) applyState(state)
+    })
+  }
 
   send({ type: 'get_states' }, (message) => {
     if (message.type !== 'result' || !message.success) return
@@ -99,8 +138,11 @@ function onAuthenticated(ws: WebSocket) {
   })
 
   send({ type: 'subscribe_events', event_type: 'state_changed' }, (message) => {
+    if (message.type !== 'event') return
     const newState = message.event?.data?.new_state
-    if (message.type === 'event' && newState) applyState(newState)
+    if (newState) applyState(newState)
+    // Removed from HA: keep it out of the picker
+    else if (message.event?.data?.entity_id) panelStates.delete(message.event.data.entity_id)
   })
 }
 
@@ -137,7 +179,7 @@ function connect() {
   ws.addEventListener('message', (raw) => {
     const message = JSON.parse(String(raw.data)) as HaMessage
     if (message.type === 'auth_required') ws.send(JSON.stringify({ type: 'auth', access_token: haToken }))
-    else if (message.type === 'auth_ok') onAuthenticated(ws)
+    else if (message.type === 'auth_ok') void onAuthenticated(ws)
     else if (message.type === 'auth_invalid') console.error('[haLive] auth rejected:', message.message)
     else if (message.id !== undefined) handlers.get(message.id)?.(message)
   })
@@ -152,6 +194,7 @@ function connect() {
 export function haSnapshot(): HomeUpdate[] {
   return [
     ...[...lights.values()].map(light => ({ kind: 'light', light }) as const),
+    ...[...devices.values()].map(device => ({ kind: 'device', device }) as const),
     ...(mediaPlayer ? [{ kind: 'media', player: mediaPlayer } as const] : []),
     ...[...todos.values()].map(list => ({ kind: 'todo', list }) as const),
     ...[...presence.values()].map(entry => ({ kind: 'presence', presence: entry }) as const),
@@ -162,12 +205,34 @@ export function haPresence(): Presence[] {
   return [...presence.values()]
 }
 
+// Everything the side panel could show, for the settings picker. The TV
+// card drives one media player (MEDIA_PLAYER_ENTITY), so it's the only one.
+export function haPanelCandidates(): PanelCandidate[] {
+  return [...panelStates.values()]
+    .filter((state) => {
+      const domain = domainOf(state.entity_id)
+      if (domain === 'media_player') return state.entity_id === MEDIA_PLAYER_ENTITY
+      return !registryEntry(state.entity_id)?.secondary
+    })
+    .map(state => ({
+      entityId: state.entity_id,
+      name: friendlyName(state),
+      domain: domainOf(state.entity_id),
+      area: registryEntry(state.entity_id)?.area ?? null,
+    }))
+}
+
+// Starts the HA connection (once). REST routes call it too, so names from
+// the registry are available before any dashboard opens the stream.
+export function ensureHaLive() {
+  if (started) return
+  started = true
+  connect()
+}
+
 // Starts the HA connection on first use. Returns an unsubscribe function.
 export function onHomeUpdate(listener: Listener): () => void {
-  if (!started) {
-    started = true
-    connect()
-  }
+  ensureHaLive()
   listeners.add(listener)
   return () => listeners.delete(listener)
 }

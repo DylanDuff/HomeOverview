@@ -11,8 +11,59 @@ export interface Light {
   name: string
   state: 'on' | 'off' | 'unavailable'
   brightness: number | null // 0-255, null while off
-  colorTemp: number | null // mireds
+  // What the light can do, from supported_color_modes
   dimmable: boolean
+  // Kelvin range when it has a white temperature, else null
+  temperatureRange: { min: number, max: number } | null
+  // hs / xy / rgb* modes
+  supportsColor: boolean
+  // A separate white channel ("white" mode) without a temperature
+  supportsWhite: boolean
+  // Current output, null while off or not reported
+  colorMode: string | null
+  colorTempKelvin: number | null
+  hue: number | null // 0-360, from hs_color
+  rgb: [number, number, number] | null
+}
+
+// A colour to set (POST /api/lights); one kind at a time
+export type LightColor = { colorTempKelvin: number } | { hue: number } | { white: true }
+
+// Anything the side panel can show besides lights and the TV
+export const DEVICE_DOMAINS = ['switch', 'input_boolean', 'fan', 'cover', 'climate', 'scene', 'script'] as const
+export type DeviceDomain = typeof DEVICE_DOMAINS[number]
+
+export interface ClimateState {
+  current: number | null // measured temperature
+  target: number | null
+  min: number
+  max: number
+  step: number
+  modes: string[] // hvac_modes, e.g. ['off', 'cool', 'heat']
+}
+
+export interface Device {
+  entityId: string
+  domain: DeviceDomain
+  name: string
+  // Raw HA state ("on", "open", "cool"…); scenes report a timestamp
+  state: string
+  available: boolean
+  // On, open, running or (climate) not off
+  active: boolean
+  climate: ClimateState | null
+}
+
+// Things POST /api/devices can do. tapAction() (shared/utils/devices.ts)
+// picks the one a tap on a tile means.
+export type DeviceAction = 'toggle' | 'turn_on' | 'turn_off' | 'set_temperature' | 'set_hvac_mode'
+
+// One entity HA has that the panel could show (GET /api/ha/entities)
+export interface PanelCandidate {
+  entityId: string
+  name: string
+  domain: string
+  area: string | null
 }
 
 export interface MediaPlayerState {
@@ -44,6 +95,9 @@ export interface TodoList {
 // One message on GET /api/ha/stream (SSE event name: "update")
 export type HomeUpdate =
   | { kind: 'light', light: Light }
+  | { kind: 'device', device: Device }
+  // The household's side panel layout changed (GET /api/ha/panel)
+  | { kind: 'panel', entities: string[] }
   | { kind: 'media', player: MediaPlayerState }
   | { kind: 'todo', list: TodoList }
   | { kind: 'summary', summary: PublishedSummary }

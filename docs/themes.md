@@ -118,7 +118,8 @@ iframe's styles.
    `:root[data-theme="<id>"] { … }` block overriding the tokens it changes,
    and add the file to `css` in `nuxt.config.ts` after `main.css`.
 4. Check it in a production build (`pnpm build && pnpm start`): Settings,
-   side panel (all four tabs, lights on and off), brightness slider, link
+   side panel (all four tabs, lights on and off), brightness slider and
+   swatches, climate overlay, Settings > Home panel devices, link
    popover.
 
 Home Assistant and the Settings picker pick the new id up automatically.

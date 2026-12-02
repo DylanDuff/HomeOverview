@@ -1,6 +1,6 @@
-import type { Light } from '#shared/types/home'
+import type { Light, LightColor } from '#shared/types/home'
 
-export type { Light }
+export type { Light, LightColor }
 
 export const useLightsStore = defineStore('lights', () => {
   const app = useAppStore()
@@ -43,6 +43,19 @@ export const useLightsStore = defineStore('lights', () => {
     }
   }
 
+  // Turns the light on if it's off. `preview` is the swatch's colour, shown
+  // on the tile until HA reports the real one.
+  async function setColor(light: Light, color: LightColor, preview: [number, number, number]) {
+    await $fetch('/api/lights', { method: 'POST', body: { entityId: light.entityId, ...color } })
+    const found = lights.value?.find(l => l.entityId === light.entityId)
+    if (!found) return
+    found.state = 'on'
+    found.rgb = preview
+    if ('colorTempKelvin' in color) Object.assign(found, { colorMode: 'color_temp', colorTempKelvin: color.colorTempKelvin })
+    else if ('hue' in color) Object.assign(found, { colorMode: 'hs', hue: color.hue })
+    else found.colorMode = 'white'
+  }
+
   async function toggle(light: Light) {
     const next: 'on' | 'off' = light.state === 'on' ? 'off' : 'on'
     optimistic.value.set(light.entityId, next)
@@ -70,6 +83,7 @@ export const useLightsStore = defineStore('lights', () => {
     effectiveState,
     brightnessOf,
     setBrightness,
+    setColor,
     toggle,
   }
 })
