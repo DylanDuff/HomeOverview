@@ -35,6 +35,15 @@ export default defineNuxtConfig({
     mcpToken: '',
     cfAccessTeamDomain: '',
     cfAccessAud: '',
+    // Home Assistant MQTT bridge (server/utils/mqttBridge.ts, docs/mqtt.md).
+    // Off while url is empty. NUXT_MQTT_URL, NUXT_MQTT_USERNAME, …
+    mqtt: {
+      url: '',
+      username: '',
+      password: '',
+      discoveryPrefix: 'homeassistant',
+      baseTopic: 'homeview',
+    },
   },
   nitro: {
     // docs/summary-format.md doubles as the MCP set_summary instructions
