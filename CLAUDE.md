@@ -167,6 +167,21 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   transitions are enabled a frame after load so a restored panel doesn't
   slide in.
 
+## Themes
+
+- Every colour is a token in `main.css` `:root` (`--ink-rgb` + `--ink-10…100`,
+  `--surface`, `--tile-on`, `--tone-*`…). Don't add literal colours to
+  components; add or reuse a token. Alpha variants use
+  `rgba(var(--x-rgb), a)`: no `color-mix()` on Chrome 106.
+- A theme is `:root[data-theme="<id>"]` in `assets/css/themes/<id>.css`, its id
+  in `THEMES` (`shared/types/theme.ts`) and an entry in `THEME_DETAILS`
+  (`utils/themes.ts`, `sky: false` skips the WebGL scene entirely).
+- Household-wide, not per device: Nitro `config` mount via
+  `server/utils/themeConfig.ts` (`getTheme`/`setTheme`, used by MQTT too),
+  `GET/PUT /api/theme`, live `{ kind: 'theme' }` update, `useThemeStore()`
+  (`setTheme(id)` / `applyTheme(id)`). SSR'd, so no flash. Details:
+  `docs/themes.md`.
+
 ## News feeds
 
 - The feed list is household-wide, not per device: Nitro storage mount
