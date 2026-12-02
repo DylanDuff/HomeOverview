@@ -3,8 +3,11 @@
 // moves with the finger from wherever the drag started, rather than jumping
 // to the touch point. Emits `change` while dragging (throttled, so the real
 // light follows along) and once more on release with the final value.
+// `fill` is the light's current colour; the default slot sits under the
+// pill (colour swatches).
+import { isLightRgb, rgbCss, type Rgb } from '~/utils/lightColor'
 
-const props = defineProps<{ name: string, value: number }>()
+const props = defineProps<{ name: string, value: number, fill?: Rgb | null }>()
 const emit = defineEmits<{ change: [percent: number], close: [] }>()
 
 const SEND_INTERVAL_MS = 200
@@ -17,6 +20,13 @@ const dragging = ref(false)
 let drag: { startY: number, startValue: number } | null = null
 let lastSent = 0
 let pendingSend: ReturnType<typeof setTimeout> | null = null
+
+const fillStyle = computed(() => ({
+  height: `${local.value}%`,
+  ...(props.fill ? { background: rgbCss(props.fill) } : {}),
+}))
+// Dark icon once a light fill sits behind it; a dark fill keeps the light one
+const iconOnFill = computed(() => local.value >= ICON_COVERED_AT && (!props.fill || isLightRgb(props.fill)))
 
 function send(percent: number) {
   if (pendingSend) clearTimeout(pendingSend)
@@ -60,67 +70,41 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="brightness" @click.self="emit('close')">
-    <div class="brightness__label">
-      <span class="brightness__name">{{ name }}</span>
-      <span class="brightness__value">{{ local === 0 ? 'Off' : `${local}%` }}</span>
+  <ControlOverlay :name="name" :value="local === 0 ? 'Off' : `${local}%`" @close="emit('close')">
+    <div class="brightness__body">
+      <div
+        ref="pill"
+        class="brightness__pill"
+        role="slider"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="local"
+        :aria-label="`${name} brightness`"
+        @pointerdown="onPointerdown"
+        @pointermove="onPointermove"
+        @pointerup="onPointerup"
+        @pointercancel="onPointerup"
+      >
+        <div class="brightness__fill" :class="{ 'brightness__fill--dragging': dragging }" :style="fillStyle" />
+        <AppIcon
+          name="lightbulb"
+          :size="34"
+          :bold="local > 0"
+          class="brightness__icon"
+          :class="{ 'brightness__icon--on-fill': iconOnFill }"
+        />
+      </div>
+      <slot />
     </div>
-    <div
-      ref="pill"
-      class="brightness__pill"
-      role="slider"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      :aria-valuenow="local"
-      :aria-label="`${name} brightness`"
-      @pointerdown="onPointerdown"
-      @pointermove="onPointermove"
-      @pointerup="onPointerup"
-      @pointercancel="onPointerup"
-    >
-      <div class="brightness__fill" :class="{ 'brightness__fill--dragging': dragging }" :style="{ height: `${local}%` }" />
-      <AppIcon
-        name="lightbulb"
-        :size="34"
-        :bold="local > 0"
-        class="brightness__icon"
-        :class="{ 'brightness__icon--on-fill': local >= ICON_COVERED_AT }"
-      />
-    </div>
-  </div>
+  </ControlOverlay>
 </template>
 
 <style scoped>
-.brightness {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
+/* Swatches (slot) sit beside the pill: the frame is landscape */
+.brightness__body {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  background: rgba(0, 0, 0, 0.6);
-}
-
-.brightness__label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  pointer-events: none;
-}
-
-.brightness__name {
-  font-size: var(--text-base);
-  color: var(--white-trans-70);
-}
-
-.brightness__value {
-  font-size: var(--text-3xl);
-  font-weight: 600;
-  color: white;
-  font-variant-numeric: tabular-nums;
+  gap: 2rem;
 }
 
 .brightness__pill {

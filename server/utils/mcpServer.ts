@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import type { CalendarEvent, Light, MediaPlayerState, TodoList } from '#shared/types/home'
+import type { CalendarEvent, Device, Light, MediaPlayerState, TodoList } from '#shared/types/home'
 import type { Summary } from '#shared/types/summary'
 
 // MCP tools for an agent to read the household's state and act on it.
@@ -91,12 +91,14 @@ export async function createMcpServer(): Promise<McpServer> {
 
   server.registerTool('home_context', {
     title: 'Get home context',
-    description: 'State of the home: every light (on/off, brightness %, availability), the TV (power, open app, volume, muted), the wall frame\'s screen (awake/dim/off, as last reported), and who or what is present (people, motion sensors).',
+    description: 'State of the home: every light (on/off, brightness %, availability), the TV (power, open app, volume, muted), the other devices on the dashboard\'s side panel (switches, fans, climate, scenes, scripts), the wall frame\'s screen (awake/dim/off, as last reported), and who or what is present (people, motion sensors).',
     annotations: { readOnlyHint: true },
   }, async () => {
-    const [lights, tv] = await Promise.all([
+    const [lights, tv, devices, panel] = await Promise.all([
       $fetch<Light[]>('/api/lights'),
       $fetch<MediaPlayerState>('/api/media-player'),
+      $fetch<Device[]>('/api/devices'),
+      $fetch<string[]>('/api/ha/panel'),
     ])
     return text({
       lights: lights.map(light => ({
@@ -110,6 +112,12 @@ export async function createMcpServer(): Promise<McpServer> {
         volume: tv.volume === null ? null : `${Math.round(tv.volume * 100)}%`,
         muted: tv.muted,
       },
+      devices: devices.filter(device => panel.includes(device.entityId)).map(device => ({
+        name: device.name,
+        type: device.domain,
+        state: device.available ? device.state : 'unavailable',
+        ...(device.climate ? { current: device.climate.current, target: device.climate.target } : {}),
+      })),
       frame: getFrameStatus(),
       presence: haPresence().map(({ name, present }) => ({ name, present })),
     })

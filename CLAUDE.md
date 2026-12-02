@@ -119,12 +119,21 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   then `update` events (`HomeUpdate` in `shared/types/home.ts`), keepalive
   ping every 25s, `X-Accel-Buffering: no` for proxies.
 - `plugins/haLive.client.ts` opens it after mount and calls the stores'
-  `applyLight` / `applyPlayer` / `applyList`. REST routes remain for SSR and
-  the manual refresh.
+  `applyLight` / `applyDevice` / `applyPlayer` / `applyList` / `applyPanel`.
+  REST routes remain for SSR and the manual refresh.
 - Raw HA → dashboard mapping lives once in `server/utils/haEntities.ts`; use
   it from both REST and live code.
 - HA reports device state regardless of who changed it (Apple Home via
   Matter, the TV remote, etc.), so those changes stream through too.
+- Names: `friendlyName()` falls back to HA's registries
+  (`server/utils/haRegistry.ts`, loaded over the WebSocket) because
+  placeholder states (`restored: true`) drop `friendly_name`. Never show a
+  raw entity id.
+- Side panel Home page = a household-wide ordered list of entity ids
+  (`server/utils/panelConfig.ts`, `/api/ha/panel`, `stores/homePanel.ts`),
+  edited in Settings. Default: TV + every light. Non-light domains are
+  `DEVICE_DOMAINS` with per-domain `DEVICE_ACTIONS`
+  (`shared/utils/devices.ts`). Details: `docs/home-assistant.md`.
 
 ## MCP server
 
@@ -135,7 +144,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `server/utils/mcpServer.ts`. Reads go through the app's own `/api/*` routes
   so the agent sees what the screen shows. Details: `docs/mcp.md`.
 - Context is split: `general_context` (time, weather, calendar, todos) and
-  `home_context` (lights, TV). Emails are not context: agents push them.
+  `home_context` (lights, TV, other panel devices). Emails are not context:
+  agents push them.
 - Agent-provided content (summary, emails) goes through
   `server/utils/agentContent.ts`: Nitro storage mount `agent`, then a live
   `{ kind: 'summary' | 'emails' }` broadcast. `/api/updates` and `/api/email`
