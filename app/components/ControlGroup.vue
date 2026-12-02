@@ -137,15 +137,15 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
   height: 2.75rem;
   margin-top: 0.75rem;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   font: inherit;
   font-size: var(--text-sm);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   cursor: pointer;
 
   &:active {
-    background: var(--white-trans-10);
+    background: var(--ink-10);
   }
 }
 

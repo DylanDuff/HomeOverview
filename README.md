@@ -1,21 +1,22 @@
 # HomeOverview
 
-Household dashboard for a wall-mounted touchscreen: summary, calendar, todos,
-email, news, weather and Home Assistant controls over a live sky scene.
-Nuxt 4, Vue 3, Tailwind CSS v4, pnpm.
+A wall-mounted home dashboard (Nuxt 4, Vue 3, Tailwind CSS v4) for a low-end
+touchscreen frame: summary, news, calendar, lists, email and Home Assistant
+controls over a live sky, or a flat paper theme.
 
 ```bash
 pnpm install
-cp .env.example .env   # fill in the tokens
+cp .env.example .env   # fill in tokens
 pnpm dev               # http://localhost:3000
 pnpm build && pnpm start
 ```
 
-## Documentation
+## Docs
 
 - [Home Assistant controls](docs/home-assistant.md): supported devices, names, choosing what the side panel shows
-- [Wall frame kiosk](docs/kiosk.md): the `window.HomeHQ` bridge and screen automation
-- [MCP server](docs/mcp.md): tools for agents, auth
-- [Summary format](docs/summary-format.md): the agent's writing spec for Latest Updates
+- [Themes](docs/themes.md): colour tokens, the paper theme, adding a theme
+- [Wall frame kiosk](docs/kiosk.md): the frame's `window.HomeHQ` bridge
+- [MCP server](docs/mcp.md): agent access at `/mcp`
+- [Summary format](docs/summary-format.md): the agent's writing spec
 
 Architecture notes for contributors live in [CLAUDE.md](CLAUDE.md).

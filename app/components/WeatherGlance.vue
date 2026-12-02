@@ -57,7 +57,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 
 .glance__icon {
   flex-shrink: 0;
-  color: var(--white-trans-70);
+  color: var(--ink-70);
 }
 
 .glance__temp {
@@ -65,7 +65,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
   font-weight: 300;
   line-height: 1;
   letter-spacing: -1px;
-  color: white;
+  color: var(--ink-100);
 }
 
 .glance__details {
@@ -77,7 +77,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 
 .glance__desc {
   font-size: var(--text-lg);
-  color: var(--white-trans-80);
+  color: var(--ink-80);
   text-transform: capitalize;
 }
 
@@ -86,7 +86,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
   align-items: center;
   gap: 0.6rem;
   font-size: var(--text-base);
-  color: var(--white-trans-60);
+  color: var(--ink-60);
   font-variant-numeric: tabular-nums;
 }
 
@@ -110,7 +110,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 
   /* Hairline between days */
   & + & {
-    border-left: 1px solid var(--white-trans-10);
+    border-left: 1px solid var(--ink-10);
   }
 
   /* Keep the row's right edge in line with the current conditions above */
@@ -121,7 +121,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 
 .glance__day-label {
   font-size: var(--text-base);
-  color: var(--white-trans-60);
+  color: var(--ink-60);
 }
 
 .glance__day-temps {
@@ -132,12 +132,12 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 }
 
 .glance__high {
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   font-weight: 500;
 }
 
 .glance__low {
-  color: var(--white-trans-40);
+  color: var(--ink-40);
 }
 
 .glance__pop {
@@ -145,7 +145,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
   align-items: center;
   gap: 0.2rem;
   font-size: var(--text-sm);
-  color: rgba(147, 197, 253, 0.8);
+  color: var(--rain);
 }
 
 .glance__pop--none {

@@ -36,8 +36,8 @@ const swatches = computed(() => swatchesFor(props.light))
   width: 3.25rem;
   height: 3.25rem;
   padding: 0;
-  border: 2px solid var(--white-trans-20);
-  border-radius: 50%;
+  border: 2px solid var(--ink-20);
+  border-radius: var(--radius-round);
   cursor: pointer;
   transition: transform 0.15s, border-color 0.15s;
 
@@ -47,7 +47,7 @@ const swatches = computed(() => swatchesFor(props.light))
 }
 
 .swatches__swatch--current {
-  border-color: var(--white-trans-100);
-  box-shadow: 0 0 0 3px var(--white-trans-30);
+  border-color: var(--ink-100);
+  box-shadow: 0 0 0 3px var(--ink-30);
 }
 </style>

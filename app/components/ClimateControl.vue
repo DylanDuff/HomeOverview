@@ -86,25 +86,25 @@ const currentLine = computed(() => (climate.value.current === null ? '' : `${for
   justify-content: center;
   width: 5rem;
   height: 5rem;
-  border: 1px solid var(--white-trans-10);
-  border-radius: 50%;
-  background: var(--white-trans-10);
-  color: var(--white-trans-90);
+  border: 1px solid var(--ink-10);
+  border-radius: var(--radius-round);
+  background: var(--ink-10);
+  color: var(--ink-90);
   cursor: pointer;
 
   &:active {
-    background: var(--white-trans-20);
+    background: var(--ink-20);
   }
 
   &:disabled {
     cursor: default;
-    color: var(--white-trans-30);
+    color: var(--ink-30);
   }
 }
 
 .climate__current {
   font-size: var(--text-base);
-  color: var(--white-trans-60);
+  color: var(--ink-60);
   font-variant-numeric: tabular-nums;
 }
 </style>

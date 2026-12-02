@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { PanelMode } from '~/stores/settings'
+import { THEMES, type ThemeId } from '#shared/types/theme'
+import { THEME_DETAILS } from '~/utils/themes'
 
 // Opened by long-pressing the time in the header. Frame (kiosk) settings
 // only show on the wall frame, since every setting here is per device.
@@ -14,6 +16,15 @@ const PANEL_OPTIONS: { value: PanelMode, label: string, hint: string }[] = [
   { value: 'resize', label: 'Resize', hint: 'The page narrows to make room.' },
 ]
 const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === panelMode.value)?.hint)
+
+// ── Theme (household-wide: every dashboard switches) ────────────────
+const themeStore = useThemeStore()
+const { theme, details: themeDetails } = storeToRefs(themeStore)
+const THEME_OPTIONS = THEMES.map(id => ({ value: id, label: THEME_DETAILS[id].label }))
+const selectedTheme = computed({
+  get: () => theme.value,
+  set: (id: ThemeId) => { themeStore.setTheme(id) },
+})
 
 // ── Frame ───────────────────────────────────────────────────────────
 const DEFAULT_BRIGHTNESS = 0.6
@@ -79,6 +90,12 @@ function screenAction(action: 'dim' | 'sleep') {
               <AppIcon name="close" :size="22" />
             </button>
           </header>
+
+          <section class="settings__row">
+            <span class="settings__label">Theme</span>
+            <SegmentedControl v-model="selectedTheme" :options="THEME_OPTIONS" label="Theme" />
+            <span class="settings__hint">{{ themeDetails.hint }} Applies to every screen.</span>
+          </section>
 
           <section class="settings__row">
             <span class="settings__label">Side panel reveal</span>
@@ -180,7 +197,7 @@ function screenAction(action: 'dim' | 'sleep') {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--scrim);
 }
 
 .settings__sheet {
@@ -191,12 +208,12 @@ function screenAction(action: 'dim' | 'sleep') {
   max-height: 100%;
   overflow-y: auto;
   padding: 1.5rem;
-  border: 1px solid var(--white-trans-10);
+  border: 1px solid var(--surface-edge);
   border-radius: var(--radius-3xl);
-  background: rgb(18, 22, 44);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
   font-family: var(--font-figtree);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
 }
 
 .settings__header {
@@ -217,9 +234,9 @@ function screenAction(action: 'dim' | 'sleep') {
   width: 2.75rem;
   height: 2.75rem;
   border: none;
-  border-radius: 50%;
-  background: var(--white-trans-10);
-  color: var(--white-trans-80);
+  border-radius: var(--radius-round);
+  background: var(--ink-10);
+  color: var(--ink-80);
   cursor: pointer;
 }
 
@@ -232,19 +249,19 @@ function screenAction(action: 'dim' | 'sleep') {
 .settings__label {
   font-size: var(--text-sm);
   letter-spacing: 0.3px;
-  color: var(--white-trans-60);
+  color: var(--ink-60);
 }
 
 .settings__hint {
   font-size: var(--text-sm);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
 }
 
 
 .settings__group {
   margin-top: 0.25rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--white-trans-10);
+  border-top: 1px solid var(--ink-10);
   font-size: var(--text-lg);
   font-weight: 500;
 }
@@ -259,7 +276,7 @@ function screenAction(action: 'dim' | 'sleep') {
   input {
     flex: 1;
     height: 2.75rem;
-    accent-color: rgb(255, 220, 120);
+    accent-color: var(--control-accent);
   }
 }
 
@@ -273,7 +290,7 @@ function screenAction(action: 'dim' | 'sleep') {
     flex-direction: column;
     gap: 0.3rem;
     font-size: var(--text-sm);
-    color: var(--white-trans-60);
+    color: var(--ink-60);
   }
 
   input {
@@ -281,11 +298,10 @@ function screenAction(action: 'dim' | 'sleep') {
     padding: 0 0.75rem;
     border: none;
     border-radius: var(--radius-lg);
-    background: var(--white-trans-10);
+    background: var(--ink-10);
     font: inherit;
     font-size: var(--text-base);
-    color: white;
-    color-scheme: dark;
+    color: var(--ink-100);
     user-select: text;
   }
 }
@@ -307,16 +323,16 @@ function screenAction(action: 'dim' | 'sleep') {
   gap: 0.5rem;
   height: 3rem;
   border: none;
-  border-radius: 999px;
-  background: var(--white-trans-10);
+  border-radius: var(--radius-pill);
+  background: var(--ink-10);
   font: inherit;
   font-size: var(--text-base);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   cursor: pointer;
 
   &:disabled {
     cursor: default;
-    color: var(--white-trans-60);
+    color: var(--ink-60);
   }
 }
 

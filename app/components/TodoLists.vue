@@ -97,7 +97,7 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 .todo-skeleton {
   height: 80px;
   border-radius: var(--radius-sm);
-  background: var(--white-trans-10);
+  background: var(--ink-10);
   animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -125,13 +125,13 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 }
 
 .todo-list__caret {
-  color: var(--white-trans-40);
+  color: var(--ink-40);
   flex-shrink: 0;
 }
 
 .todo-list__name {
   font-size: var(--text-base);
-  color: var(--white-trans-70);
+  color: var(--ink-70);
   font-weight: 500;
   letter-spacing: 0.3px;
   flex: 1;
@@ -139,7 +139,7 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 
 .todo-list__count {
   font-size: var(--text-sm);
-  color: var(--white-trans-30);
+  color: var(--ink-30);
 }
 
 .todo-list__body {
@@ -147,7 +147,7 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   flex-direction: column;
   margin-left: 0.45rem;
   padding-left: 1rem;
-  border-left: 1px solid var(--white-trans-10);
+  border-left: 1px solid var(--ink-10);
 }
 
 .todo-items {
@@ -163,7 +163,7 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 0;
-  border-bottom: 1px solid var(--white-trans-10);
+  border-bottom: 1px solid var(--ink-10);
 
   &:last-child {
     border-bottom: none;
@@ -176,19 +176,19 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   padding: 0;
   display: flex;
   cursor: pointer;
-  color: var(--white-trans-30);
+  color: var(--ink-30);
   flex-shrink: 0;
   transition: color 0.15s;
 
   &:hover {
-    color: var(--white-trans-70);
+    color: var(--ink-70);
   }
 }
 
 .todo-item__summary {
   flex: 1;
   font-size: var(--text-base);
-  color: var(--white-trans-70);
+  color: var(--ink-70);
   line-height: 1.3;
 }
 
@@ -200,12 +200,12 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   cursor: pointer;
   /* Always faintly visible: the frame is touch-only, so a hover reveal
      would hide it entirely */
-  color: var(--white-trans-20);
+  color: var(--ink-20);
   flex-shrink: 0;
   transition: color 0.15s;
 
   &:hover {
-    color: var(--white-trans-70) !important;
+    color: var(--ink-70) !important;
   }
 }
 
@@ -218,11 +218,11 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   padding: 0.55rem 0;
   cursor: pointer;
   font-size: var(--text-sm);
-  color: var(--white-trans-30);
+  color: var(--ink-30);
   transition: color 0.15s;
 
   &:hover {
-    color: var(--white-trans-60);
+    color: var(--ink-60);
   }
 }
 
@@ -237,15 +237,15 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   flex: 1;
   background: none;
   border: none;
-  border-bottom: 1px solid var(--white-trans-20);
+  border-bottom: 1px solid var(--ink-20);
   padding: 0.2rem 0;
   font-size: var(--text-base);
-  color: white;
+  color: var(--ink-100);
   outline: none;
   font-family: inherit;
 
   &::placeholder {
-    color: var(--white-trans-30);
+    color: var(--ink-30);
   }
 }
 
@@ -255,11 +255,11 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
   padding: 0;
   display: flex;
   cursor: pointer;
-  color: var(--white-trans-40);
+  color: var(--ink-40);
   transition: color 0.15s;
 
   &:hover {
-    color: var(--white-trans-80);
+    color: var(--ink-80);
   }
 }
 </style>

@@ -71,7 +71,7 @@ const month = computed(() => {
 .mini-month__title {
   font-size: var(--text-base);
   font-weight: 500;
-  color: var(--white-trans-90);
+  color: var(--ink-90);
 }
 
 .mini-month__grid {
@@ -84,18 +84,18 @@ const month = computed(() => {
 .mini-month__weekday {
   padding-bottom: 0.2rem;
   font-size: var(--text-xs);
-  color: var(--white-trans-40);
+  color: var(--ink-40);
 }
 
 .mini-month__day {
   position: relative;
   aspect-ratio: 1;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: none;
   font: inherit;
   font-size: var(--text-sm);
-  color: var(--white-trans-80);
+  color: var(--ink-80);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 
@@ -105,12 +105,12 @@ const month = computed(() => {
 }
 
 .mini-month__day--past {
-  color: var(--white-trans-30);
+  color: var(--ink-30);
 }
 
 .mini-month__day--today {
-  background: rgb(180, 140, 255);
-  color: rgb(20, 12, 40);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -120,12 +120,12 @@ const month = computed(() => {
   left: 50%;
   width: 4px;
   height: 4px;
-  border-radius: 50%;
-  background: rgb(180, 140, 255);
+  border-radius: var(--radius-round);
+  background: var(--accent);
   transform: translateX(-50%);
 
   .mini-month__day--today & {
-    background: rgb(20, 12, 40);
+    background: var(--on-accent);
   }
 }
 </style>

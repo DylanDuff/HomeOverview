@@ -28,7 +28,7 @@ const emit = defineEmits<{ close: [] }>()
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--scrim);
 }
 
 .control-overlay__label {
@@ -41,13 +41,13 @@ const emit = defineEmits<{ close: [] }>()
 
 .control-overlay__name {
   font-size: var(--text-base);
-  color: var(--white-trans-70);
+  color: var(--ink-70);
 }
 
 .control-overlay__value {
   font-size: var(--text-3xl);
   font-weight: 600;
-  color: white;
+  color: var(--ink-100);
   font-variant-numeric: tabular-nums;
 }
 

@@ -111,10 +111,10 @@ onBeforeUnmount(() => {
   position: relative;
   width: 7.5rem;
   height: min(22rem, 58vh);
-  border-radius: 2rem;
+  border-radius: var(--radius-4xl);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid var(--white-trans-10);
+  background: var(--level-track);
+  border: 1px solid var(--ink-10);
   /* The page must not scroll or zoom while dragging */
   touch-action: none;
   cursor: ns-resize;
@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
 .brightness__fill {
   position: absolute;
   inset: auto 0 0;
-  background: rgb(255, 238, 205);
+  background: var(--level-fill);
   /* Eases on open and on external changes; follows the finger 1:1 when dragging */
   transition: height 0.2s ease-out;
 }
@@ -137,13 +137,13 @@ onBeforeUnmount(() => {
   bottom: 1.25rem;
   left: 50%;
   transform: translateX(-50%);
-  color: var(--white-trans-60);
+  color: var(--ink-60);
   transition: color 0.15s;
   pointer-events: none;
 }
 
 /* Dark once the warm fill sits behind it */
 .brightness__icon--on-fill {
-  color: rgba(40, 30, 10, 0.75);
+  color: var(--on-level-fill);
 }
 </style>

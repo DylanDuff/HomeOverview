@@ -146,7 +146,7 @@ function toggleAdding() {
 .panel-settings__group-name {
   font-size: var(--text-sm);
   letter-spacing: 0.3px;
-  color: var(--white-trans-60);
+  color: var(--ink-60);
 }
 
 .panel-settings__list {
@@ -162,7 +162,7 @@ function toggleAdding() {
   align-items: center;
   gap: 0.6rem;
   padding: 0.4rem 0;
-  border-top: 1px solid var(--white-trans-10);
+  border-top: 1px solid var(--ink-10);
 
   &:first-child {
     border-top: none;
@@ -171,7 +171,7 @@ function toggleAdding() {
 
 .panel-settings__icon {
   flex-shrink: 0;
-  color: var(--white-trans-50);
+  color: var(--ink-50);
 }
 
 .panel-settings__text {
@@ -184,7 +184,7 @@ function toggleAdding() {
 
 .panel-settings__name {
   font-size: var(--text-base);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -193,7 +193,7 @@ function toggleAdding() {
 .panel-settings__sub,
 .panel-settings__hint {
   font-size: var(--text-sm);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
 }
 
 .panel-settings__button {
@@ -204,14 +204,14 @@ function toggleAdding() {
   width: 2.5rem;
   height: 2.5rem;
   border: none;
-  border-radius: 50%;
-  background: var(--white-trans-10);
-  color: var(--white-trans-70);
+  border-radius: var(--radius-round);
+  background: var(--ink-10);
+  color: var(--ink-70);
   cursor: pointer;
 
   &:disabled {
     cursor: default;
-    color: var(--white-trans-30);
+    color: var(--ink-30);
   }
 }
 
@@ -228,16 +228,16 @@ function toggleAdding() {
   gap: 0.4rem;
   height: 2.75rem;
   border: none;
-  border-radius: 999px;
-  background: var(--white-trans-10);
+  border-radius: var(--radius-pill);
+  background: var(--ink-10);
   font: inherit;
   font-size: var(--text-base);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   cursor: pointer;
 
   &:disabled {
     cursor: default;
-    color: var(--white-trans-50);
+    color: var(--ink-50);
   }
 }
 
@@ -266,12 +266,12 @@ function toggleAdding() {
   }
 
   &:active {
-    background: var(--white-trans-10);
+    background: var(--ink-10);
   }
 }
 
 .panel-settings__error {
   font-size: var(--text-sm);
-  color: rgb(255, 150, 130);
+  color: var(--danger);
 }
 </style>
