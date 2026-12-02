@@ -1,6 +1,7 @@
 import type { EmailFeed } from '#shared/types/email'
 import type { Presence, ScreenCommand } from '#shared/types/kiosk'
 import type { PublishedSummary } from '#shared/types/summary'
+import type { ThemeId } from '#shared/types/theme'
 
 // Home Assistant entities as the dashboard sees them. Shared by the REST
 // routes, the live stream (server/utils/haLive.ts) and the client stores.
@@ -49,6 +50,7 @@ export type HomeUpdate =
   | { kind: 'emails', feed: EmailFeed }
   | { kind: 'presence', presence: Presence }
   | { kind: 'screen', command: ScreenCommand }
+  | { kind: 'theme', theme: ThemeId }
   // The feed list changed: reload News
   | { kind: 'news' }
 
