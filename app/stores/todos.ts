@@ -12,31 +12,36 @@ export const useTodosStore = defineStore('todos', () => {
     lists.value = lists.value.map(l => l.entityId === entityId ? transform(l) : l)
   }
 
-  async function addItem(entityId: string, summary: string) {
-    updateLists(entityId, l => ({
-      ...l,
-      items: [...l.items, { uid: `temp-${Date.now()}`, summary, status: 'needs_action' as const, description: null, due: null }],
-    }))
-    await $fetch('/api/todos', { method: 'POST', body: { action: 'add', entityId, summary } })
-    const fresh = await $fetch<TodoList[]>('/api/todos')
-    lists.value = fresh
+  function findItem(entityId: string, uid: string) {
+    return lists.value?.find(l => l.entityId === entityId)?.items.find(i => i.uid === uid)
+  }
+
+  // Optimistic edit, then the HA call, then a re-read so the list converges
+  // (real uids for new items, a rollback if the call failed) even when the
+  // live stream is down. Normally the stream has already delivered it.
+  async function change(entityId: string, optimistic: (list: TodoList) => TodoList, action: 'add' | 'complete' | 'remove', item: string) {
+    updateLists(entityId, optimistic)
+    try {
+      await $fetch('/api/todos', { method: 'POST', body: { action, entityId, item } })
+    } finally {
+      lists.value = await $fetch<TodoList[]>('/api/todos')
+    }
+  }
+
+  function addItem(entityId: string, summary: string) {
+    const draft = { uid: `temp-${Date.now()}`, summary, status: 'needs_action' as const, description: null, due: null }
+    return change(entityId, l => ({ ...l, items: [...l.items, draft] }), 'add', summary)
   }
 
   async function completeItem(entityId: string, uid: string) {
-    const item = lists.value?.find(l => l.entityId === entityId)?.items.find(i => i.uid === uid)
-    if (!item) return
-    updateLists(entityId, l => ({
-      ...l,
-      items: l.items.map(i => i.uid === uid ? { ...i, status: 'completed' as const } : i),
-    }))
-    await $fetch('/api/todos', { method: 'POST', body: { action: 'complete', entityId, summary: item.summary } })
+    if (!findItem(entityId, uid)) return
+    const complete = (i: TodoItem) => i.uid === uid ? { ...i, status: 'completed' as const } : i
+    return change(entityId, l => ({ ...l, items: l.items.map(complete) }), 'complete', uid)
   }
 
   async function removeItem(entityId: string, uid: string) {
-    const item = lists.value?.find(l => l.entityId === entityId)?.items.find(i => i.uid === uid)
-    if (!item) return
-    updateLists(entityId, l => ({ ...l, items: l.items.filter(i => i.uid !== uid) }))
-    await $fetch('/api/todos', { method: 'POST', body: { action: 'remove', entityId, summary: item.summary } })
+    if (!findItem(entityId, uid)) return
+    return change(entityId, l => ({ ...l, items: l.items.filter(i => i.uid !== uid) }), 'remove', uid)
   }
 
   function applyList(list: TodoList) {
