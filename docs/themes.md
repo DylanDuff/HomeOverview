@@ -8,7 +8,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | Id        | Label | Look                                                        |
 | --------- | ----- | ----------------------------------------------------------- |
 | `default` | Sky   | White ink over the live WebGL sky                           |
-| `paper`   | Paper | Black ink on off-white paper, near-square corners, no sky, shadows or colour |
+| `paper`   | Paper | Charcoal ink on warm off-white, soft grey rules, near-square corners, no sky, shadows or colour |
 
 ## Where things live
 
