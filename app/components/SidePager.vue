@@ -122,7 +122,7 @@ onMounted(() => {
   width: 2.75rem;
   height: 2.75rem;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: none;
   color: var(--ink-30);
   cursor: pointer;

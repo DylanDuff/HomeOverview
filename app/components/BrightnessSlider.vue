@@ -127,7 +127,7 @@ onBeforeUnmount(() => {
   position: relative;
   width: 7.5rem;
   height: min(22rem, 58vh);
-  border-radius: 2rem;
+  border-radius: var(--radius-4xl);
   overflow: hidden;
   background: var(--level-track);
   border: 1px solid var(--ink-10);

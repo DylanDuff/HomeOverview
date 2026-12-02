@@ -91,7 +91,7 @@ const month = computed(() => {
   position: relative;
   aspect-ratio: 1;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: none;
   font: inherit;
   font-size: var(--text-sm);
@@ -120,7 +120,7 @@ const month = computed(() => {
   left: 50%;
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--accent);
   transform: translateX(-50%);
 

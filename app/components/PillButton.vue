@@ -16,7 +16,7 @@
   gap: 0.2rem;
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--ink-20);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--ink-50);
   font: inherit;

@@ -83,6 +83,11 @@
   --calendar-4: rgb(120, 220, 160);
   --calendar-5: rgb(255, 210, 80);
 
+  /* Corner shapes beyond Tailwind's --radius-* scale (which themes may
+     also override): fully rounded ends, and circles */
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
   /* Summary chip palette (.tone-*): text, fill, edge */
   --tone-deadline: rgb(255, 120, 100);
   --tone-deadline-tint: rgba(255, 80, 60, 0.15);
@@ -228,7 +233,7 @@ main {
   align-items: center;
   gap: 0.25rem;
   padding: 0.15rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.85rem;
   font-weight: 500;
   vertical-align: middle;

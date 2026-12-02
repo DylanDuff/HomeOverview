@@ -160,7 +160,7 @@ main {
 .panel-handle__pill {
   width: 5px;
   height: 3.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink-40);
   transition: background 0.2s, height 0.2s;
 

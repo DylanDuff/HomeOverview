@@ -136,7 +136,7 @@ const days = computed(() => {
 .agenda__bar {
   flex-shrink: 0;
   width: 3px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink-30);
 }
 

@@ -159,7 +159,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   justify-content: center;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: none;
   background: var(--ink-10);
   color: var(--ink-80);

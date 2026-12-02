@@ -147,7 +147,7 @@ function hostOf(url: string): string {
   width: 2.5rem;
   height: 2.5rem;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--ink-10);
   color: var(--ink-70);
   cursor: pointer;
@@ -179,7 +179,7 @@ function hostOf(url: string): string {
   grid-column: span 2;
   height: 2.75rem;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink-20);
   font: inherit;
   font-size: var(--text-base);

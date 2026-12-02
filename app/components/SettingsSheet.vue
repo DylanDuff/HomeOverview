@@ -232,7 +232,7 @@ function screenAction(action: 'dim' | 'sleep') {
   width: 2.75rem;
   height: 2.75rem;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--ink-10);
   color: var(--ink-80);
   cursor: pointer;
@@ -321,7 +321,7 @@ function screenAction(action: 'dim' | 'sleep') {
   gap: 0.5rem;
   height: 3rem;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink-10);
   font: inherit;
   font-size: var(--text-base);

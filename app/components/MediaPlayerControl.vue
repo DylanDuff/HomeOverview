@@ -152,7 +152,7 @@ const subline = computed(() => [
   width: 2.5rem;
   height: 2.5rem;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--ink-10);
   color: var(--ink-80);
   cursor: pointer;
@@ -174,7 +174,7 @@ const subline = computed(() => [
   min-width: 0;
   height: 6px;
   margin: 0 0.25rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink-20);
   overflow: hidden;
   transition: opacity 0.2s;
@@ -186,7 +186,7 @@ const subline = computed(() => [
 
 .media-player__fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgb(var(--media-rgb));
   transition: width 0.2s;
 }

@@ -1,9 +1,21 @@
 /* Paper: black ink on off-white paper, like a printed page or an e-ink
    display. No sky (THEME_DETAILS.paper.sky is false), no shadows, no colour:
    hierarchy comes from ink weight, hairline rules and solid inverted fills.
+   Corners are nearly square.
    Only overrides tokens from main.css :root; see docs/themes.md. */
 :root[data-theme="paper"] {
   --ink-rgb: 22, 22, 22;
+
+  /* Near-square corners everywhere (Tailwind's scale plus pills/circles) */
+  --radius-sm: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
+  --radius-pill: 3px;
+  --radius-round: 2px;
+
   --inverse-rgb: 244, 241, 234;
   --color-scheme: light;
 

@@ -30,7 +30,7 @@ const selected = defineModel<Value>({ required: true })
   grid-auto-flow: column;
   gap: 0.3rem;
   padding: 0.3rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--ink-10);
 }
 
@@ -39,7 +39,7 @@ const selected = defineModel<Value>({ required: true })
   height: 2.75rem;
   padding: 0 0.5rem;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   font: inherit;
   font-size: var(--text-base);
