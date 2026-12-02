@@ -14,6 +14,7 @@ pnpm build && pnpm start
 ## Docs
 
 - [Themes](docs/themes.md): colour tokens, the paper theme, adding a theme
+- [Live sync](docs/live-sync.md): how Home Assistant state reaches the frame and recovers from dropped connections
 - [Wall frame kiosk](docs/kiosk.md): the frame's `window.HomeHQ` bridge
 - [MCP server](docs/mcp.md): agent access at `/mcp`
 - [Summary format](docs/summary-format.md): the agent's writing spec
