@@ -13,6 +13,7 @@ export type ScreenCommand =
 // The frame's last reported screen state
 export interface FrameStatus {
   screen: ScreenState
+  brightness: number | null // 0–1; null follows the system setting
   reportedAt: string
 }
 
