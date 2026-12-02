@@ -55,7 +55,7 @@ const rows = computed(() => props.items.map(parseListItem).filter(item => item !
   align-items: center;
   gap: 0.6rem;
   padding: 0.6rem 0;
-  border-top: 1px solid var(--white-trans-10);
+  border-top: 1px solid var(--ink-10);
 
   &:first-child {
     border-top: none;
@@ -70,17 +70,17 @@ const rows = computed(() => props.items.map(parseListItem).filter(item => item !
 
 .summary-list__text {
   font-size: var(--text-lg);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
 }
 
 .summary-list__note {
   margin-left: 0.4rem;
-  color: var(--white-trans-50);
+  color: var(--ink-50);
 }
 
 .summary-list__date {
   font-size: var(--text-base);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   white-space: nowrap;
 }
 

@@ -35,6 +35,15 @@ export default defineNuxtConfig({
     mcpToken: '',
     cfAccessTeamDomain: '',
     cfAccessAud: '',
+    // Home Assistant MQTT bridge (server/utils/mqttBridge.ts, docs/mqtt.md).
+    // Off while url is empty. NUXT_MQTT_URL, NUXT_MQTT_USERNAME, …
+    mqtt: {
+      url: '',
+      username: '',
+      password: '',
+      discoveryPrefix: 'homeassistant',
+      baseTopic: 'homeview',
+    },
   },
   nitro: {
     // docs/summary-format.md doubles as the MCP set_summary instructions
@@ -64,7 +73,8 @@ export default defineNuxtConfig({
       ],
     },
   },
-  css: ['~/assets/css/main.css'],
+  // Themes override main.css tokens, so they load after it
+  css: ['~/assets/css/main.css', '~/assets/css/themes/paper.css'],
   vite: {
     plugins: [tailwindcss()],
     css: {

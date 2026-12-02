@@ -14,6 +14,8 @@ export default defineEventHandler(async (event) => {
   const push = (update: HomeUpdate) => stream.push({ event: 'update', data: JSON.stringify(update) })
 
   for (const update of haSnapshot()) push(update)
+  // Not HA state, but part of the snapshot so a waking frame catches up
+  push({ kind: 'theme', theme: await getTheme() })
   const unsubscribe = onHomeUpdate(push)
   const keepalive = setInterval(() => stream.push({ event: 'ping', data: '' }), KEEPALIVE_MS)
 

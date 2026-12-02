@@ -160,6 +160,17 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   wake catch-up, brightness, sleep schedule, idle and presence dimming).
   Presence and `screen` commands arrive on the live stream as `HomeUpdate`s.
 
+## Home Assistant MQTT device
+
+- `server/utils/mqttBridge.ts` (started by `server/plugins/mqtt.ts` when
+  `NUXT_MQTT_URL` is set) announces the frame via MQTT discovery: Screen and
+  Theme selects, Brightness number. Details: `docs/mqtt.md`.
+- Commands reuse existing paths: screen/brightness as `screen` HomeUpdates
+  (like MCP `control_screen`), theme via `setTheme()`. State comes back from
+  the frame's `/api/kiosk/state` reports (`onFrameStatus()`) and `theme`
+  HomeUpdates, so HA sees what actually happened. No kiosk app changes.
+- Theme options come from `THEMES` in `shared/types/theme.ts`.
+
 ## Settings and side panel
 
 - Per-device settings live in `stores/settings.ts` (localStorage key
@@ -171,6 +182,21 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   the main column's padding; heavier on the frame). `panelOpen` persists;
   transitions are enabled a frame after load so a restored panel doesn't
   slide in.
+
+## Themes
+
+- Every colour is a token in `main.css` `:root` (`--ink-rgb` + `--ink-10…100`,
+  `--surface`, `--tile-on`, `--tone-*`…). Don't add literal colours to
+  components; add or reuse a token. Alpha variants use
+  `rgba(var(--x-rgb), a)`: no `color-mix()` on Chrome 106.
+- A theme is `:root[data-theme="<id>"]` in `assets/css/themes/<id>.css`, its id
+  in `THEMES` (`shared/types/theme.ts`) and an entry in `THEME_DETAILS`
+  (`utils/themes.ts`, `sky: false` skips the WebGL scene entirely).
+- Household-wide, not per device: Nitro `config` mount via
+  `server/utils/themeConfig.ts` (`getTheme`/`setTheme`, used by MQTT too),
+  `GET/PUT /api/theme`, live `{ kind: 'theme' }` update, `useThemeStore()`
+  (`setTheme(id)` / `applyTheme(id)`). SSR'd, so no flash. Details:
+  `docs/themes.md`.
 
 ## News feeds
 
