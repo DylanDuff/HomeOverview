@@ -76,8 +76,8 @@ const subline = computed(() => [
 }
 
 .media-player--on {
-  background: rgba(140, 170, 255, 0.12);
-  border-color: rgba(140, 170, 255, 0.15);
+  background: rgba(var(--media-rgb), 0.12);
+  border-color: rgba(var(--media-rgb), 0.15);
 }
 
 .media-player__off {
@@ -98,7 +98,7 @@ const subline = computed(() => [
 }
 
 .media-player__off-icon {
-  color: var(--white-trans-40);
+  color: var(--ink-40);
 }
 
 .media-player__off-text,
@@ -120,12 +120,12 @@ const subline = computed(() => [
 }
 
 .media-player__icon {
-  color: rgb(160, 185, 255);
+  color: rgb(var(--media-rgb));
 }
 
 .media-player__name {
   font-size: var(--text-base);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -133,7 +133,7 @@ const subline = computed(() => [
 
 .media-player__sub {
   font-size: var(--text-sm);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   font-variant-numeric: tabular-nums;
 }
 
@@ -153,20 +153,20 @@ const subline = computed(() => [
   height: 2.5rem;
   border: none;
   border-radius: 50%;
-  background: var(--white-trans-10);
-  color: var(--white-trans-80);
+  background: var(--ink-10);
+  color: var(--ink-80);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 
   &:active {
     transform: scale(0.92);
-    background: var(--white-trans-20);
+    background: var(--ink-20);
   }
 }
 
 .media-player__btn--active {
-  background: rgba(255, 120, 100, 0.25);
-  color: rgb(255, 160, 140);
+  background: rgba(var(--danger-rgb), 0.25);
+  color: var(--danger);
 }
 
 .media-player__track {
@@ -175,7 +175,7 @@ const subline = computed(() => [
   height: 6px;
   margin: 0 0.25rem;
   border-radius: 999px;
-  background: var(--white-trans-20);
+  background: var(--ink-20);
   overflow: hidden;
   transition: opacity 0.2s;
 }
@@ -187,7 +187,7 @@ const subline = computed(() => [
 .media-player__fill {
   height: 100%;
   border-radius: 999px;
-  background: rgb(160, 185, 255);
+  background: rgb(var(--media-rgb));
   transition: width 0.2s;
 }
 
@@ -195,7 +195,7 @@ const subline = computed(() => [
   width: 100%;
   height: 100%;
   border-radius: var(--radius-xl);
-  background: var(--white-trans-10);
+  background: var(--ink-10);
   animation: pulse 1.5s ease-in-out infinite;
 }
 

@@ -31,7 +31,7 @@ const selected = defineModel<Value>({ required: true })
   gap: 0.3rem;
   padding: 0.3rem;
   border-radius: 999px;
-  background: var(--white-trans-10);
+  background: var(--ink-10);
 }
 
 .segmented__option {
@@ -43,7 +43,7 @@ const selected = defineModel<Value>({ required: true })
   background: none;
   font: inherit;
   font-size: var(--text-base);
-  color: var(--white-trans-60);
+  color: var(--ink-60);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -52,7 +52,7 @@ const selected = defineModel<Value>({ required: true })
 }
 
 .segmented__option--active {
-  background: var(--white-trans-20);
-  color: white;
+  background: var(--selected);
+  color: var(--on-selected);
 }
 </style>

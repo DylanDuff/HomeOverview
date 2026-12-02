@@ -124,13 +124,13 @@ onMounted(() => {
   border: none;
   border-radius: 50%;
   background: none;
-  color: var(--white-trans-30);
+  color: var(--ink-30);
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
 
 .side-pager__dot--active {
-  color: white;
-  background: var(--white-trans-10);
+  color: var(--ink-100);
+  background: var(--ink-10);
 }
 </style>

@@ -6,7 +6,8 @@ import { daysUntil } from '~/composables/useSummaryParser'
 const { events, pending } = storeToRefs(useCalendarStore())
 
 // Distinct per-calendar colours, only shown when there's more than one
-const CALENDAR_COLOURS = ['rgb(180, 140, 255)', 'rgb(100, 180, 255)', 'rgb(255, 160, 120)', 'rgb(120, 220, 160)', 'rgb(255, 210, 80)']
+// (theme tokens --calendar-1…5 in main.css)
+const CALENDAR_COLOURS = [1, 2, 3, 4, 5].map(n => `var(--calendar-${n})`)
 
 const calendarIds = computed(() => [...new Set((events.value ?? []).map(event => event.calendarId))])
 
@@ -99,7 +100,7 @@ const days = computed(() => {
 
 .agenda__empty {
   font-size: var(--text-base);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
 }
 
 .agenda__heading {
@@ -107,11 +108,11 @@ const days = computed(() => {
   font-size: var(--text-sm);
   font-weight: 500;
   letter-spacing: 0.3px;
-  color: var(--white-trans-50);
+  color: var(--ink-50);
 }
 
 .agenda__heading--today {
-  color: rgb(180, 140, 255);
+  color: var(--accent);
 }
 
 .agenda__events {
@@ -128,7 +129,7 @@ const days = computed(() => {
   gap: 0.7rem;
   padding: 0.6rem 0.7rem;
   border-radius: var(--radius-lg);
-  background: var(--white-trans-10);
+  background: var(--ink-10);
 }
 
 /* Calendar colour when there's more than one calendar, else neutral */
@@ -136,7 +137,7 @@ const days = computed(() => {
   flex-shrink: 0;
   width: 3px;
   border-radius: 999px;
-  background: var(--white-trans-30);
+  background: var(--ink-30);
 }
 
 .agenda__body {
@@ -148,19 +149,19 @@ const days = computed(() => {
 
 .agenda__title {
   font-size: var(--text-base);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
 }
 
 .agenda__meta {
   font-size: var(--text-sm);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   font-variant-numeric: tabular-nums;
 }
 
 .agenda__skeleton {
   height: 8rem;
   border-radius: var(--radius-lg);
-  background: var(--white-trans-10);
+  background: var(--ink-10);
   animation: pulse 1.5s ease-in-out infinite;
 }
 

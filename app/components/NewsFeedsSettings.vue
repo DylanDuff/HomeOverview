@@ -96,7 +96,7 @@ function hostOf(url: string): string {
 .feeds__label {
   font-size: var(--text-sm);
   letter-spacing: 0.3px;
-  color: var(--white-trans-60);
+  color: var(--ink-60);
 }
 
 .feeds__list {
@@ -112,7 +112,7 @@ function hostOf(url: string): string {
   align-items: center;
   gap: 0.75rem;
   padding: 0.4rem 0;
-  border-top: 1px solid var(--white-trans-10);
+  border-top: 1px solid var(--ink-10);
 
   &:first-child {
     border-top: none;
@@ -128,12 +128,12 @@ function hostOf(url: string): string {
 
 .feeds__name {
   font-size: var(--text-base);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
 }
 
 .feeds__host {
   font-size: var(--text-sm);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -148,8 +148,8 @@ function hostOf(url: string): string {
   height: 2.5rem;
   border: none;
   border-radius: 50%;
-  background: var(--white-trans-10);
-  color: var(--white-trans-70);
+  background: var(--ink-10);
+  color: var(--ink-70);
   cursor: pointer;
 }
 
@@ -165,13 +165,13 @@ function hostOf(url: string): string {
   padding: 0 0.9rem;
   border: none;
   border-radius: var(--radius-lg);
-  background: var(--white-trans-10);
+  background: var(--ink-10);
   font: inherit;
   font-size: var(--text-base);
-  color: white;
+  color: var(--ink-100);
 
   &::placeholder {
-    color: var(--white-trans-40);
+    color: var(--ink-40);
   }
 }
 
@@ -180,20 +180,20 @@ function hostOf(url: string): string {
   height: 2.75rem;
   border: none;
   border-radius: 999px;
-  background: var(--white-trans-20);
+  background: var(--ink-20);
   font: inherit;
   font-size: var(--text-base);
-  color: white;
+  color: var(--ink-100);
   cursor: pointer;
 
   &:disabled {
     cursor: default;
-    color: var(--white-trans-50);
+    color: var(--ink-50);
   }
 }
 
 .feeds__error {
   font-size: var(--text-sm);
-  color: rgb(255, 150, 130);
+  color: var(--danger);
 }
 </style>

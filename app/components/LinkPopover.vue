@@ -8,7 +8,9 @@ const loading = ref(false)
 const showQr = ref(false)
 
 const hostname = computed(() => (url.value ? new URL(url.value).hostname.replace(/^www\./, '') : ''))
-const srcdoc = computed(() => (preview.value?.mode === 'reader' ? readerDocument(preview.value) : ''))
+// The sandboxed reader can't see the app's CSS, so it gets the current
+// theme's colours passed in when the article loads
+const srcdoc = computed(() => (preview.value?.mode === 'reader' ? readerDocument(preview.value, readerColours()) : ''))
 const qrOnly = computed(() => preview.value?.mode === 'fallback' || showQr.value)
 
 watch(url, async (href) => {
@@ -102,7 +104,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   justify-content: center;
   padding: 4vh 5vw;
   /* Darker scrim instead of backdrop-filter — blur is too costly on the frame */
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--scrim);
 }
 
 .link-popover__panel {
@@ -112,9 +114,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   max-width: 1100px;
   height: 100%;
   border-radius: var(--radius-3xl);
-  background: rgba(14, 18, 38, 0.92);
-  border: 1px solid var(--white-trans-10);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  background: var(--surface-popover);
+  border: 1px solid var(--surface-edge);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
   font-family: var(--font-figtree);
 }
@@ -124,7 +126,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 1rem 1rem 1.5rem;
-  border-bottom: 1px solid var(--white-trans-10);
+  border-bottom: 1px solid var(--ink-10);
 }
 
 .link-popover__heading {
@@ -138,12 +140,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   font-size: var(--text-xs);
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--white-trans-50);
+  color: var(--ink-50);
 }
 
 .link-popover__title {
   font-size: var(--text-lg);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -159,8 +161,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   height: 3.5rem;
   border-radius: 50%;
   border: none;
-  background: var(--white-trans-10);
-  color: var(--white-trans-80);
+  background: var(--ink-10);
+  color: var(--ink-80);
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 
@@ -170,8 +172,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .link-popover__button--active {
-  background: var(--white-trans-30);
-  color: white;
+  background: var(--ink-30);
+  color: var(--ink-100);
 }
 
 .link-popover__body {
@@ -193,7 +195,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 .link-popover__status {
   padding: 2rem;
-  color: var(--white-trans-60);
+  color: var(--ink-60);
 }
 
 .link-popover__qr {
@@ -205,7 +207,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   height: 100%;
   padding: 2rem;
   text-align: center;
-  color: var(--white-trans-70);
+  color: var(--ink-70);
   font-size: var(--text-lg);
 }
 
@@ -213,6 +215,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   width: min(320px, 60vw);
   padding: 1rem;
   border-radius: var(--radius-xl);
+  /* Always white: scanners need dark modules on a light ground */
   background: white;
 
   :deep(svg) {

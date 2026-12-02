@@ -138,8 +138,8 @@ main {
 .dashboard--overlay .dashboard__panel .action-items-sidebar {
   /* Overlay mode covers page content, so it must be opaque (no blur on the
      frame) and lifted with a shadow */
-  background: rgb(18, 22, 44);
-  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.35);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
 }
 
 /* Full-height tap strip over the panel's left padding */
@@ -161,12 +161,12 @@ main {
   width: 5px;
   height: 3.5rem;
   border-radius: 999px;
-  background: var(--white-trans-40);
+  background: var(--ink-40);
   transition: background 0.2s, height 0.2s;
 
   .panel-handle:active & {
     height: 4.5rem;
-    background: var(--white-trans-70);
+    background: var(--ink-70);
   }
 }
 </style>

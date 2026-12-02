@@ -15,10 +15,10 @@
   align-items: center;
   gap: 0.2rem;
   padding: 0.35rem 0.6rem;
-  border: 1px solid var(--white-trans-20);
+  border: 1px solid var(--ink-20);
   border-radius: 999px;
   background: transparent;
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
@@ -26,8 +26,8 @@
   transition: color 0.15s, border-color 0.15s;
 
   &:active {
-    color: white;
-    border-color: var(--white-trans-50);
+    color: var(--ink-100);
+    border-color: var(--ink-50);
   }
 }
 </style>

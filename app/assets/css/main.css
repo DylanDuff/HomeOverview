@@ -6,17 +6,99 @@
   --font-figtree: "Figtree", sans-serif;
 }
 
+/* Theme tokens. Every colour in the app comes from these; a theme is a
+   [data-theme="…"] block that overrides them (app/assets/css/themes/). The
+   attribute sits on <html>, the same element as :root, so tokens built from
+   other tokens (the --ink scale) pick up a theme's overrides.
+   Chrome 106 on the frame: no color-mix() or oklch(), so alpha variants are
+   rgba() over an "r, g, b" triplet. See docs/themes.md. */
 :root {
-  --white-trans-10: rgba(255, 255, 255, 0.1);
-  --white-trans-20: rgba(255, 255, 255, 0.2);
-  --white-trans-30: rgba(255, 255, 255, 0.3);
-  --white-trans-40: rgba(255, 255, 255, 0.4);
-  --white-trans-50: rgba(255, 255, 255, 0.5);
-  --white-trans-60: rgba(255, 255, 255, 0.6);
-  --white-trans-70: rgba(255, 255, 255, 0.7);
-  --white-trans-80: rgba(255, 255, 255, 0.8);
-  --white-trans-90: rgba(255, 255, 255, 0.9);
-  --white-trans-100: rgba(255, 255, 255, 1);
+  /* Foreground. --ink-N is the foreground at N% opacity */
+  --ink-rgb: 255, 255, 255;
+  /* Opposite of ink: text on solid ink or accent fills */
+  --inverse-rgb: 18, 22, 44;
+  --ink-10: rgba(var(--ink-rgb), 0.1);
+  --ink-20: rgba(var(--ink-rgb), 0.2);
+  --ink-30: rgba(var(--ink-rgb), 0.3);
+  --ink-40: rgba(var(--ink-rgb), 0.4);
+  --ink-50: rgba(var(--ink-rgb), 0.5);
+  --ink-60: rgba(var(--ink-rgb), 0.6);
+  --ink-70: rgba(var(--ink-rgb), 0.7);
+  --ink-80: rgba(var(--ink-rgb), 0.8);
+  --ink-90: rgba(var(--ink-rgb), 0.9);
+  --ink-100: rgb(var(--ink-rgb));
+  --inverse: rgb(var(--inverse-rgb));
+  --color-scheme: dark;
+
+  /* Behind everything; the sky covers it in themes that show one */
+  --page-bg: rgb(18, 22, 44);
+  /* Opaque panels (settings sheet, overlay side panel) and the link popover */
+  --surface: rgb(18, 22, 44);
+  --surface-popover: rgba(14, 18, 38, 0.92);
+  --surface-edge: var(--ink-10);
+  /* Dims the page behind sheets and popovers */
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-overlay: 0 30px 80px rgba(0, 0, 0, 0.45);
+  --shadow-panel: -24px 0 48px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.2), 0 10px 30px rgba(0, 0, 0, 0.04);
+
+  /* Translucent side panel over the sky */
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-outline: rgba(15, 15, 15, 0.1);
+  /* Smart home tiles */
+  --tile: rgba(205, 205, 205, 0.1);
+  --tile-edge: rgba(255, 255, 255, 0.02);
+  /* A tile that's on (light on). Fill, edge, icon, name and detail line */
+  --tile-on: rgba(255, 220, 120, 0.15);
+  --tile-on-edge: rgba(255, 220, 120, 0.15);
+  --tile-on-icon: rgba(255, 220, 120, 0.9);
+  --tile-on-text: var(--ink-90);
+  --tile-on-detail: rgba(255, 220, 120, 0.8);
+  /* Playing media tile */
+  --media-rgb: 160, 185, 255;
+
+  /* Chosen option in a segmented control */
+  --selected: var(--ink-20);
+  --on-selected: var(--ink-100);
+
+  /* Today, calendar highlights */
+  --accent-rgb: 180, 140, 255;
+  --accent: rgb(var(--accent-rgb));
+  --on-accent: rgb(20, 12, 40);
+  /* Sliders and inputs */
+  --control-accent: rgb(255, 220, 120);
+  /* Brightness slider fill and the icon sitting on it */
+  --level-fill: rgb(255, 238, 205);
+  --on-level-fill: rgba(40, 30, 10, 0.75);
+  --level-track: rgba(255, 255, 255, 0.14);
+  --danger-rgb: 255, 150, 130;
+  --danger: rgb(var(--danger-rgb));
+  --rain: rgba(147, 197, 253, 0.8);
+  --link: rgb(130, 190, 255);
+  /* One per calendar when several are shown */
+  --calendar-1: rgb(180, 140, 255);
+  --calendar-2: rgb(100, 180, 255);
+  --calendar-3: rgb(255, 160, 120);
+  --calendar-4: rgb(120, 220, 160);
+  --calendar-5: rgb(255, 210, 80);
+
+  /* Summary chip palette (.tone-*): text, fill, edge */
+  --tone-deadline: rgb(255, 120, 100);
+  --tone-deadline-tint: rgba(255, 80, 60, 0.15);
+  --tone-deadline-edge: rgba(255, 80, 60, 0.35);
+  --tone-action: rgb(100, 180, 255);
+  --tone-action-tint: rgba(60, 140, 255, 0.15);
+  --tone-action-edge: rgba(60, 140, 255, 0.35);
+  --tone-weather-alert: rgb(255, 210, 80);
+  --tone-weather-alert-tint: rgba(255, 180, 40, 0.15);
+  --tone-weather-alert-edge: rgba(255, 180, 40, 0.35);
+  --tone-calendar: rgb(180, 140, 255);
+  --tone-calendar-tint: rgba(140, 100, 255, 0.15);
+  --tone-calendar-edge: rgba(140, 100, 255, 0.35);
+  --tone-fyi: var(--ink-60);
+  --tone-fyi-tint: rgba(var(--ink-rgb), 0.08);
+  --tone-fyi-edge: var(--ink-20);
 
   --spacing-xxs: 0px;
   --spacing-xs: 0.25rem;
@@ -31,6 +113,11 @@
   --spacing-6xl: 4rem;
   --spacing-7xl: 5rem;
   --spacing-8xl: 6rem;
+}
+
+body {
+  background: var(--page-bg);
+  color-scheme: var(--color-scheme);
 }
 
 /* Wall-mounted touchscreen: stop taps and drags from selecting text or
@@ -68,24 +155,22 @@ main {
   display: flex;
   flex-direction: column;
   font-family: var(--font-figtree);
-  color: var(--white-trans-80);
+  color: var(--ink-80);
 }
 .action-items-sidebar {
   /* No backdrop-filter: blur re-renders the whole sky behind the panel every
      frame, which the wall frame's GPU can't afford. The sky is a smooth
      gradient anyway, so a slightly stronger tint reads the same. */
-  background: rgba(255, 255, 255, 0.08);
-  border-inline: 0.5px solid rgba(255, 255, 255, 0.1);
-  border-block: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--glass);
+  border-inline: 0.5px solid var(--glass-edge);
+  border-block: 1px solid var(--glass-edge);
   padding: 1rem;
-  color: white;
+  color: var(--ink-100);
   flex: 1;
   min-height: 0;
   border-radius: var(--radius-3xl);
   position: relative;
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.2),
-    0 10px 30px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .action-items-sidebar::after {
@@ -93,7 +178,7 @@ main {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  border: 1px solid rgba(15, 15, 15, 0.1);
+  border: 1px solid var(--glass-outline);
   pointer-events: none;
   z-index: -1;
 }
@@ -107,17 +192,17 @@ main {
   overflow-y: auto;
   overscroll-behavior: contain;
   h1 {
-    color: var(--white-trans-80);
+    color: var(--ink-80);
   }
   .divider-label {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--white-trans-80);
+    color: var(--ink-80);
     font-size: var(--text-xs);
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    border-bottom: 1px solid var(--white-trans-10);
+    border-bottom: 1px solid var(--ink-10);
     width: 100%;
     padding-bottom: 0.5rem;
   }
@@ -162,41 +247,39 @@ main {
 }
 /* Per-type palette shared by every summary style (pill, highlight, list).
    Apply .tone-<type>, then read --tone (text), --tone-tint (fill) and
-   --tone-edge (borders/underlines). */
+   --tone-edge (borders/underlines). Colours are theme tokens in :root. */
 .tone-deadline {
-  --tone: rgb(255, 120, 100);
-  --tone-tint: rgba(255, 80, 60, 0.15);
-  --tone-edge: rgba(255, 80, 60, 0.35);
+  --tone: var(--tone-deadline);
+  --tone-tint: var(--tone-deadline-tint);
+  --tone-edge: var(--tone-deadline-edge);
 }
 .tone-action {
-  --tone: rgb(100, 180, 255);
-  --tone-tint: rgba(60, 140, 255, 0.15);
-  --tone-edge: rgba(60, 140, 255, 0.35);
+  --tone: var(--tone-action);
+  --tone-tint: var(--tone-action-tint);
+  --tone-edge: var(--tone-action-edge);
 }
 .tone-weather-alert {
-  --tone: rgb(255, 210, 80);
-  --tone-tint: rgba(255, 180, 40, 0.15);
-  --tone-edge: rgba(255, 180, 40, 0.35);
+  --tone: var(--tone-weather-alert);
+  --tone-tint: var(--tone-weather-alert-tint);
+  --tone-edge: var(--tone-weather-alert-edge);
 }
 .tone-calendar {
-  --tone: rgb(180, 140, 255);
-  --tone-tint: rgba(140, 100, 255, 0.15);
-  --tone-edge: rgba(140, 100, 255, 0.35);
+  --tone: var(--tone-calendar);
+  --tone-tint: var(--tone-calendar-tint);
+  --tone-edge: var(--tone-calendar-edge);
 }
 .tone-fyi {
-  --tone: var(--white-trans-60);
-  --tone-tint: rgba(255, 255, 255, 0.08);
-  --tone-edge: rgba(255, 255, 255, 0.2);
+  --tone: var(--tone-fyi);
+  --tone-tint: var(--tone-fyi-tint);
+  --tone-edge: var(--tone-fyi-edge);
 }
 
 /*Smart Home Controls*/
 .control-item-simple,
 .control-item-complex {
-  background: rgba(205, 205, 205, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.02);
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.2),
-    0 10px 30px rgba(0, 0, 0, 0.04);
+  background: var(--tile);
+  border: 1px solid var(--tile-edge);
+  box-shadow: var(--shadow-card);
   aspect-ratio: 1;
   border-radius: var(--radius-2xl);
 }
