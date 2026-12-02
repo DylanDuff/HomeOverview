@@ -1,13 +1,12 @@
-import { type ThemeId, isThemeId } from '#shared/types/theme'
+import { DEFAULT_THEME, isThemeId, type ThemeId } from '#shared/types/theme'
 
-// The household's theme, shared by every device. Stored via Nitro storage
-// (the `config` mount); changing it updates open dashboards and Home
-// Assistant (MQTT) over the live stream.
-
-const DEFAULT_THEME: ThemeId = 'default'
+// The household's theme, shared by every device (like the news feeds).
+// Stored in the `config` mount; changing it reaches every open dashboard
+// over the live stream. Settings (PUT /api/theme) and Home Assistant (MQTT)
+// both set it through here.
 
 export async function getTheme(): Promise<ThemeId> {
-  const saved = await useStorage('config').getItem('theme')
+  const saved = await useStorage('config').getItem<string>('theme')
   return isThemeId(saved) ? saved : DEFAULT_THEME
 }
 

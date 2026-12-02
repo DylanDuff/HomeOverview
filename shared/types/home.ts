@@ -53,6 +53,8 @@ export type HomeUpdate =
   | { kind: 'theme', theme: ThemeId }
   // The feed list changed: reload News
   | { kind: 'news' }
+  // The household theme changed (Settings or Home Assistant)
+  | { kind: 'theme', theme: ThemeId }
 
 export interface CalendarEvent {
   uid: string

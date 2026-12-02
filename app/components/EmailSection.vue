@@ -54,13 +54,13 @@ function senderName(sender: string): string {
   gap: 0.2rem;
   padding: 0.55rem 0.65rem;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.05);
-  border-left: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(var(--ink-rgb), 0.05);
+  border-left: 2px solid var(--ink-20);
 }
 
 .action-item--skeleton {
   height: 3.5rem;
-  background: var(--white-trans-10);
+  background: var(--ink-10);
   border-left: none;
   animation: pulse 1.5s ease-in-out infinite;
 }
@@ -73,19 +73,19 @@ function senderName(sender: string): string {
 .action-item__title {
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   line-height: 1.3;
 }
 
 .action-item__sender {
   font-size: 0.7rem;
-  color: var(--white-trans-40);
+  color: var(--ink-40);
   line-height: 1.2;
 }
 
 .action-item__desc {
   font-size: var(--text-xs);
-  color: var(--white-trans-60);
+  color: var(--ink-60);
   line-height: 1.45;
   margin-top: 0.15rem;
 }

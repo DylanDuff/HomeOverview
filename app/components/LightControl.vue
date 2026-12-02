@@ -48,16 +48,16 @@ const press = useLongPress({
 }
 
 .light-control--on {
-  background: rgba(255, 220, 120, 0.15);
-  border-color: rgba(255, 220, 120, 0.15);
+  background: var(--tile-on);
+  border-color: var(--tile-on-edge);
 }
 
 .light-control__icon {
-  color: var(--white-trans-40);
+  color: var(--ink-40);
   transition: color 0.2s;
 
   .light-control--on & {
-    color: rgba(255, 220, 120, 0.9);
+    color: var(--tile-on-icon);
   }
 }
 
@@ -69,21 +69,21 @@ const press = useLongPress({
 
 .light-control__name {
   font-size: var(--text-base);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   line-height: 1.2;
 
   .light-control--on & {
-    color: var(--white-trans-90);
+    color: var(--tile-on-text);
   }
 }
 
 .light-control__detail {
   font-size: var(--text-sm);
-  color: var(--white-trans-40);
+  color: var(--ink-40);
   font-variant-numeric: tabular-nums;
 
   .light-control--on & {
-    color: rgba(255, 220, 120, 0.8);
+    color: var(--tile-on-detail);
   }
 }
 </style>

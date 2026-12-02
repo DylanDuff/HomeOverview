@@ -80,7 +80,7 @@ function timeAgo(pubDate: string): string {
 .news-item--skeleton {
   height: 2.4rem;
   border-radius: var(--radius-sm);
-  background: var(--white-trans-10);
+  background: var(--ink-10);
   animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -96,20 +96,20 @@ function timeAgo(pubDate: string): string {
 
 .news-item__title {
   font-size: var(--text-sm);
-  color: var(--white-trans-90);
+  color: var(--ink-90);
   line-height: 1.35;
   text-decoration: none;
   transition: color 0.15s;
 
   &:hover {
-    color: white;
+    color: var(--ink-100);
   }
 }
 
 .news-item__meta {
   margin-top: auto;
   font-size: var(--text-xs);
-  color: var(--white-trans-50);
+  color: var(--ink-50);
   letter-spacing: 0.3px;
 }
 
