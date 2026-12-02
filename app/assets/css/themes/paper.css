@@ -1,0 +1,67 @@
+/* Paper: black ink on off-white paper, like a printed page or an e-ink
+   display. No sky (THEME_DETAILS.paper.sky is false), no shadows, no colour:
+   hierarchy comes from ink weight, hairline rules and solid inverted fills.
+   Only overrides tokens from main.css :root; see docs/themes.md. */
+:root[data-theme="paper"] {
+  --ink-rgb: 22, 22, 22;
+  --inverse-rgb: 244, 241, 234;
+  --color-scheme: light;
+
+  --page-bg: rgb(244, 241, 234);
+  --surface: rgb(244, 241, 234);
+  --surface-popover: rgb(244, 241, 234);
+  --surface-edge: var(--ink-100);
+  --scrim: rgba(244, 241, 234, 0.75);
+  --shadow-overlay: none;
+  --shadow-panel: none;
+  --shadow-card: none;
+
+  /* Side panel: a ruled box rather than frosted glass */
+  --glass: transparent;
+  --glass-edge: var(--ink-100);
+  --glass-outline: transparent;
+  --tile: transparent;
+  --tile-edge: var(--ink-30);
+  /* On = inverted: solid ink tile, paper-coloured text */
+  --tile-on: var(--ink-100);
+  --tile-on-edge: var(--ink-100);
+  --tile-on-icon: var(--inverse);
+  --tile-on-text: var(--inverse);
+  --tile-on-detail: rgba(var(--inverse-rgb), 0.75);
+  --media-rgb: var(--ink-rgb);
+  --selected: var(--ink-100);
+  --on-selected: var(--inverse);
+
+  --accent-rgb: var(--ink-rgb);
+  --on-accent: var(--inverse);
+  --control-accent: var(--ink-100);
+  --level-fill: var(--ink-100);
+  --on-level-fill: var(--inverse);
+  --level-track: transparent;
+  --danger-rgb: var(--ink-rgb);
+  --rain: var(--ink-60);
+  --link: var(--ink-100);
+  --calendar-1: var(--ink-100);
+  --calendar-2: var(--ink-70);
+  --calendar-3: var(--ink-50);
+  --calendar-4: var(--ink-30);
+  --calendar-5: var(--ink-20);
+
+  /* Summary tones: all ink (--tone is also used as inline text colour), so
+     urgency shows in the fill and edge weight instead of hue */
+  --tone-deadline: var(--ink-100);
+  --tone-deadline-tint: var(--ink-20);
+  --tone-deadline-edge: var(--ink-100);
+  --tone-action: var(--ink-100);
+  --tone-action-tint: transparent;
+  --tone-action-edge: var(--ink-100);
+  --tone-weather-alert: var(--ink-100);
+  --tone-weather-alert-tint: var(--ink-10);
+  --tone-weather-alert-edge: var(--ink-100);
+  --tone-calendar: var(--ink-100);
+  --tone-calendar-tint: transparent;
+  --tone-calendar-edge: var(--ink-50);
+  --tone-fyi: var(--ink-70);
+  --tone-fyi-tint: transparent;
+  --tone-fyi-edge: var(--ink-30);
+}

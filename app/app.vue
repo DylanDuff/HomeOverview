@@ -21,6 +21,13 @@ await Promise.race([
   new Promise(resolve => setTimeout(resolve, INITIAL_DATA_TIMEOUT_MS)),
 ])
 
+// Theme: read from local storage on the server, so it's never worth racing.
+// The attribute goes on <html> so theme blocks override the :root tokens.
+const themeStore = useThemeStore()
+await themeStore.ready()
+const { theme, details: themeDetails } = storeToRefs(themeStore)
+useHead({ htmlAttrs: { 'data-theme': theme } })
+
 // Clock hour remapped so the scene's 6:00/18:00 anchors land on real sunrise/sunset
 const solarHour = computed(() => {
   if (!weather.value) return realHour.value
@@ -170,6 +177,7 @@ onBeforeUnmount(() => {
 
 <template>
   <SceneBackground
+    v-if="themeDetails.sky"
     :hour="shaderHour"
     :anchors="anchors"
     :star-settings="starSettings"
