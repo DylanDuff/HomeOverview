@@ -155,6 +155,17 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   wake catch-up, brightness, sleep schedule, idle and presence dimming).
   Presence and `screen` commands arrive on the live stream as `HomeUpdate`s.
 
+## Home Assistant MQTT device
+
+- `server/utils/mqttBridge.ts` (started by `server/plugins/mqtt.ts` when
+  `NUXT_MQTT_URL` is set) announces the frame via MQTT discovery: Screen and
+  Theme selects, Brightness number. Details: `docs/mqtt.md`.
+- Commands reuse existing paths: screen/brightness as `screen` HomeUpdates
+  (like MCP `control_screen`), theme via `setTheme()`. State comes back from
+  the frame's `/api/kiosk/state` reports (`onFrameStatus()`) and `theme`
+  HomeUpdates, so HA sees what actually happened. No kiosk app changes.
+- Theme options come from `THEMES` in `shared/types/theme.ts`.
+
 ## Settings and side panel
 
 - Per-device settings live in `stores/settings.ts` (localStorage key

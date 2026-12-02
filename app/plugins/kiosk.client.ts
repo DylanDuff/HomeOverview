@@ -19,12 +19,17 @@ export default defineNuxtPlugin((nuxtApp) => {
     const { refreshAll } = useAppStore()
     const { formattedTime, sync } = useDateTime()
 
-    // Report screen state so agents can see it (MCP home_context)
-    const report = (screen: string) => $fetch('/api/kiosk/state', { method: 'POST', body: { screen } }).catch(() => {})
-    report(kiosk.screen.value)
+    // Report screen state and brightness so agents (MCP home_context) and
+    // Home Assistant (MQTT) can see them
+    const report = () => $fetch('/api/kiosk/state', {
+      method: 'POST',
+      body: { screen: kiosk.screen.value, brightness: brightness.value },
+    }).catch(() => {})
+    report()
+    watch(brightness, report)
 
     watch(kiosk.screen, (screen, previous) => {
-      report(screen)
+      report()
       // Coming back from off: timers and the stream were frozen, so catch up
       if (screen === 'awake' && previous === 'off') {
         sync()

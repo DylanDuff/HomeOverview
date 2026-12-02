@@ -50,6 +50,7 @@ export type HomeUpdate =
   | { kind: 'emails', feed: EmailFeed }
   | { kind: 'presence', presence: Presence }
   | { kind: 'screen', command: ScreenCommand }
+  | { kind: 'theme', theme: ThemeId }
   // The feed list changed: reload News
   | { kind: 'news' }
   // The household theme changed (Settings or Home Assistant)
