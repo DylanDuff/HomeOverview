@@ -49,7 +49,8 @@ applies them a moment later.
   - Applies brightness, the nightly sleep schedule (edge-triggered at the
     sleep minute, then `sleep(nextWake)`), idle dimming, and dim-while-away
     from a Home Assistant person or motion sensor.
-- `plugins/haLive.client.ts`: reopens the live stream on wake from off, and
+- `plugins/haLive.client.ts`: reopens the live stream on wake from off (and
+  whenever it goes silent, see `live-sync.md`), and
   applies `screen` commands from MCP `control_screen`.
 - `composables/useSkyRenderer.ts`: the WebGL sky stops while the screen isn't
   awake.
