@@ -13,6 +13,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const updates = useUpdatesStore()
     const email = useEmailStore()
     const presence = usePresenceStore()
+    const theme = useThemeStore()
     const kiosk = useKiosk()
 
     function apply(update: HomeUpdate) {
@@ -23,6 +24,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       else if (update.kind === 'emails') email.applyEmails(update.feed)
       else if (update.kind === 'presence') presence.applyPresence(update.presence)
       else if (update.kind === 'news') refreshNuxtData('news')
+      else if (update.kind === 'theme') theme.applyTheme(update.theme)
       else kiosk.run(update.command)
     }
 
