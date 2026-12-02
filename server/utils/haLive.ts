@@ -15,6 +15,9 @@ import type { Presence } from '#shared/types/kiosk'
 //   subscribe_events            state_changed for lights / the TV
 //   todo/item/subscribe         per todo list; HA sends the full item list
 //                               on subscribe and after every change
+//   ping                        heartbeat; a socket that stops answering is
+//                               dropped and reconnected (a half-open socket
+//                               would otherwise look connected but stay silent)
 
 type Listener = (update: HomeUpdate) => void
 
@@ -32,6 +35,8 @@ interface HaMessage {
 
 const RECONNECT_MIN_MS = 1_000
 const RECONNECT_MAX_MS = 30_000
+const HEARTBEAT_MS = 30_000
+const HEARTBEAT_TIMEOUT_MS = 10_000
 
 const listeners = new Set<Listener>()
 const lights = new Map<string, Light>()
@@ -47,6 +52,9 @@ let socket: WebSocket | null = null
 let started = false
 let nextId = 1
 let reconnectDelay = RECONNECT_MIN_MS
+let heartbeat: ReturnType<typeof setInterval> | null = null
+// Lists subscribed on the current socket; reset on reconnect
+const subscribedTodos = new Set<string>()
 // Replies and subscription events are routed back by message id
 const handlers = new Map<number, (message: HaMessage) => void>()
 
@@ -68,17 +76,23 @@ function send(payload: Record<string, unknown>, onMessage?: (message: HaMessage)
   const id = nextId++
   if (onMessage) handlers.set(id, onMessage)
   socket?.send(JSON.stringify({ id, ...payload }))
+  return id
 }
 
 function applyState(state: HaState) {
   if (PANEL_DOMAINS.includes(domainOf(state.entity_id))) panelStates.set(state.entity_id, state)
-  if (state.entity_id.startsWith('light.')) emit({ kind: 'light', light: toLight(state) })
+  if (state.entity_id.startsWith('todo.')) subscribeTodoList(state)
+  else if (state.entity_id.startsWith('light.')) emit({ kind: 'light', light: toLight(state) })
   else if (isDeviceEntity(state)) emit({ kind: 'device', device: toDevice(state) })
   else if (state.entity_id === MEDIA_PLAYER_ENTITY) emit({ kind: 'media', player: toMediaPlayer(state) })
   else if (isPresenceEntity(state)) emit({ kind: 'presence', presence: toPresence(state) })
 }
 
+// Idempotent per socket, so lists created after startup (seen first as a
+// state_changed) get subscribed too
 function subscribeTodoList(state: HaState) {
+  if (subscribedTodos.has(state.entity_id)) return
+  subscribedTodos.add(state.entity_id)
   const name = friendlyName(state)
   send({ type: 'todo/item/subscribe', entity_id: state.entity_id }, (message) => {
     if (message.type !== 'event' || !message.event?.items) return
@@ -104,8 +118,9 @@ async function loadRegistry() {
 
 const REGISTRY_EVENTS = ['entity_registry_updated', 'device_registry_updated', 'area_registry_updated']
 
-async function onAuthenticated() {
+async function onAuthenticated(ws: WebSocket) {
   reconnectDelay = RECONNECT_MIN_MS
+  startHeartbeat(ws)
 
   // Names come from the registry when a state lacks one, so load it first
   await loadRegistry()
@@ -119,10 +134,7 @@ async function onAuthenticated() {
 
   send({ type: 'get_states' }, (message) => {
     if (message.type !== 'result' || !message.success) return
-    for (const state of message.result as HaState[]) {
-      applyState(state)
-      if (state.entity_id.startsWith('todo.')) subscribeTodoList(state)
-    }
+    for (const state of message.result as HaState[]) applyState(state)
   })
 
   send({ type: 'subscribe_events', event_type: 'state_changed' }, (message) => {
@@ -134,6 +146,31 @@ async function onAuthenticated() {
   })
 }
 
+// Any reply proves the socket is alive; no reply in time means it's dead
+function startHeartbeat(ws: WebSocket) {
+  heartbeat = setInterval(() => {
+    const timeout = setTimeout(() => reconnect(ws), HEARTBEAT_TIMEOUT_MS)
+    const id = send({ type: 'ping' }, () => {
+      clearTimeout(timeout)
+      handlers.delete(id)
+    })
+  }, HEARTBEAT_MS)
+}
+
+// Shared by a normal close and a failed heartbeat. A half-open socket may
+// never fire 'close', so this doesn't wait for it.
+function reconnect(ws: WebSocket) {
+  if (socket !== ws) return
+  socket = null
+  handlers.clear()
+  subscribedTodos.clear()
+  if (heartbeat) clearInterval(heartbeat)
+  heartbeat = null
+  ws.close()
+  setTimeout(connect, reconnectDelay)
+  reconnectDelay = Math.min(reconnectDelay * 2, RECONNECT_MAX_MS)
+}
+
 function connect() {
   const { haToken } = useRuntimeConfig()
   const ws = new WebSocket(`${HA_BASE.replace(/^http/, 'ws')}/api/websocket`)
@@ -142,18 +179,12 @@ function connect() {
   ws.addEventListener('message', (raw) => {
     const message = JSON.parse(String(raw.data)) as HaMessage
     if (message.type === 'auth_required') ws.send(JSON.stringify({ type: 'auth', access_token: haToken }))
-    else if (message.type === 'auth_ok') void onAuthenticated()
+    else if (message.type === 'auth_ok') void onAuthenticated(ws)
     else if (message.type === 'auth_invalid') console.error('[haLive] auth rejected:', message.message)
     else if (message.id !== undefined) handlers.get(message.id)?.(message)
   })
 
-  ws.addEventListener('close', () => {
-    if (socket !== ws) return
-    socket = null
-    handlers.clear()
-    setTimeout(connect, reconnectDelay)
-    reconnectDelay = Math.min(reconnectDelay * 2, RECONNECT_MAX_MS)
-  })
+  ws.addEventListener('close', () => reconnect(ws))
 
   // 'close' always follows 'error'; reconnection is handled there
   ws.addEventListener('error', () => {})

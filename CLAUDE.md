@@ -113,14 +113,20 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 - `server/utils/haLive.ts` holds one WebSocket to HA (started on the first
   stream client): `get_states`, `subscribe_events` (state_changed) and
-  `todo/item/subscribe` per list. Reconnects with 1s→30s backoff. The HA
-  token stays server-side.
+  `todo/item/subscribe` per list (lists created later subscribe on their
+  first `state_changed`). Reconnects with 1s→30s backoff, and a 30s `ping`
+  heartbeat drops half-open sockets. The HA token stays server-side.
 - `GET /api/ha/stream` is SSE: a snapshot of everything known on connect,
   then `update` events (`HomeUpdate` in `shared/types/home.ts`), keepalive
   ping every 25s, `X-Accel-Buffering: no` for proxies.
 - `plugins/haLive.client.ts` opens it after mount and calls the stores'
-  `applyLight` / `applyDevice` / `applyPlayer` / `applyList` / `applyPanel`.
-  REST routes remain for SSR and the manual refresh.
+  `applyLight` / `applyDevice` / `applyPlayer` / `applyList` /
+  `applyPanel`. A watchdog reopens it after 60s of silence (EventSource
+  gives up for good on a 502, e.g. mid-deploy), on wake from off, and when
+  the page becomes visible. REST routes remain for
+  SSR and the manual refresh. Failure modes per hop: `docs/live-sync.md`.
+- To-do edits address items by uid (`POST /api/todos` `{ action, entityId,
+  item }`), then re-read the lists so they converge without the stream.
 - Raw HA → dashboard mapping lives once in `server/utils/haEntities.ts`; use
   it from both REST and live code.
 - HA reports device state regardless of who changed it (Apple Home via
@@ -164,6 +170,17 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - `plugins/kiosk.client.ts` runs frame-only automation (state reporting,
   wake catch-up, brightness, sleep schedule, idle and presence dimming).
   Presence and `screen` commands arrive on the live stream as `HomeUpdate`s.
+
+## Home Assistant MQTT device
+
+- `server/utils/mqttBridge.ts` (started by `server/plugins/mqtt.ts` when
+  `NUXT_MQTT_URL` is set) announces the frame via MQTT discovery: Screen and
+  Theme selects, Brightness number. Details: `docs/mqtt.md`.
+- Commands reuse existing paths: screen/brightness as `screen` HomeUpdates
+  (like MCP `control_screen`), theme via `setTheme()`. State comes back from
+  the frame's `/api/kiosk/state` reports (`onFrameStatus()`) and `theme`
+  HomeUpdates, so HA sees what actually happened. No kiosk app changes.
+- Theme options come from `THEMES` in `shared/types/theme.ts`.
 
 ## Settings and side panel
 

@@ -43,14 +43,17 @@ applies them a moment later.
 - `composables/useKiosk.ts`: typed, feature-checked wrapper. Reactive
   `screen` state from `homehq:state`, and `run(command)` for agent commands.
 - `plugins/kiosk.client.ts` (frame only):
-  - Reports screen state to `POST /api/kiosk/state` (shown to agents in MCP
-    `home_context`).
+  - Reports screen state and brightness to `POST /api/kiosk/state` (shown to
+    agents in MCP `home_context` and to Home Assistant over MQTT, see
+    `docs/mqtt.md`).
   - On wake from off: re-syncs the clock and refreshes all data.
   - Applies brightness, the nightly sleep schedule (edge-triggered at the
     sleep minute, then `sleep(nextWake)`), idle dimming, and dim-while-away
     from a Home Assistant person or motion sensor.
-- `plugins/haLive.client.ts`: reopens the live stream on wake from off, and
-  applies `screen` commands from MCP `control_screen`.
+- `plugins/haLive.client.ts`: reopens the live stream on wake from off (and
+  whenever it goes silent, see `live-sync.md`), and applies `screen` commands
+  from MCP `control_screen` and MQTT. Brightness commands set the frame's
+  brightness setting, so they persist and are reported back.
 - `composables/useSkyRenderer.ts`: the WebGL sky stops while the screen isn't
   awake.
 - Settings (per device, localStorage): Settings sheet > Frame. Only shown when
