@@ -28,6 +28,12 @@ on phones and also in resize mode with the panel open (e.g. a tablet).
   weather stacks under the greeting and the type steps down.
 - `WeatherGlance` matches with `@container (width < 48rem)`: left-aligned,
   days share the width.
+- `SummaryParagraph` steps the summary down to `--text-lg` with the same
+  `@container` query. Its priority phrases are `<span role="button">`, not
+  `<button>`: browsers lay a button out as inline-block (centred, no
+  wrapping), which pushed long phrases onto lines of their own.
+- On phones the main column's section gap drops to 1.75rem and the
+  greeting to 1.75rem type, so the summary starts above the fold.
 
 Keep the two at the same breakpoint. Chrome 106 (the frame) supports size
 container queries (105+).

@@ -158,10 +158,11 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 @container (width < 48rem) {
   .glance {
     align-items: stretch;
+    gap: 0.75rem;
   }
 
   .glance__temp {
-    font-size: var(--text-5xl);
+    font-size: var(--text-4xl);
   }
 
   .glance__days {
