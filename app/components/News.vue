@@ -8,16 +8,6 @@ const { data: items, status } = await useFetch<NewsItem[]>("/api/news", { key: "
 // Relative to the shared clock, not Date.now(): the server's value is what
 // the client hydrates with, so the text matches, and it re-renders each minute
 const { now } = useDateTime();
-
-function timeAgo(pubDate: string): string {
-  if (!pubDate) return "";
-  const ms = now.value - new Date(pubDate).getTime();
-  const mins = Math.floor(ms / 60_000);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-}
 </script>
 
 <template>
@@ -38,7 +28,7 @@ function timeAgo(pubDate: string): string {
         </a>
         <span class="news-item__meta"
           >{{ item.source
-          }}<template v-if="item.pubDate"> · {{ timeAgo(item.pubDate) }}</template></span
+          }}<template v-if="item.pubDate"> · {{ timeAgo(item.pubDate, now) }}</template></span
         >
       </li>
     </ul>

@@ -125,7 +125,7 @@ export async function createMcpServer(): Promise<McpServer> {
 
   server.registerTool('set_emails', {
     title: 'Publish emails needing attention',
-    description: 'Replace the list of emails shown on the dashboard\'s Email page and counted in its header ("You have N emails"). You decide which emails deserve the household\'s attention; only send those. Pass an empty list to clear it. Each summary is one short sentence on why it matters. Use short sentences and no em dashes or semicolons.',
+    description: 'Only when no email accounts are set up in Settings > Email (otherwise the inbox syncs over IMAP and this is refused). Replace the list of emails shown on the dashboard\'s Email page and counted in its header ("You have N emails"). You decide which emails deserve the household\'s attention; only send those. Pass an empty list to clear it. Each summary is one short sentence on why it matters. Use short sentences and no em dashes or semicolons.',
     inputSchema: {
       emails: z.array(z.object({
         subject: z.string(),
@@ -135,6 +135,8 @@ export async function createMcpServer(): Promise<McpServer> {
       })).max(10),
     },
   }, async ({ emails }) => {
+    // With IMAP accounts set up, the inbox is the real one: nothing to publish
+    if ((await getEmailAccounts()).length) return failure('Not published. The dashboard\'s inbox syncs from the household\'s email accounts (Settings > Email), so set_emails isn\'t used.')
     const feed = await publishEmails(emails)
     return text(`Published ${emails.length} email${emails.length === 1 ? '' : 's'} at ${feed.generatedAt}.`)
   })

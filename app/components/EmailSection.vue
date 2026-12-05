@@ -1,6 +1,11 @@
 <script setup lang="ts">
-// Shows exactly the emails an agent published (MCP set_emails)
+// The household's inbox: live from IMAP accounts (Settings > Email), or
+// exactly what an agent published (MCP set_emails) when none are set up
 const { data: email, emails, pending, error } = storeToRefs(useEmailStore())
+const { now } = useDateTime()
+
+// More than one account: say which one each message came to
+const showAccount = computed(() => new Set(emails.value.map(item => item.account).filter(Boolean)).size > 1)
 
 function senderName(sender: string): string {
   const match = sender.match(/^([^<]+)</)
@@ -22,10 +27,17 @@ function senderName(sender: string): string {
 
     <template v-else>
       <ul v-if="emails.length" class="action-list">
-        <li v-for="(item, i) in emails" :key="`${i}-${item.subject}`" class="action-item">
+        <li
+          v-for="(item, i) in emails"
+          :key="item.id ?? `${i}-${item.subject}`"
+          class="action-item"
+          :class="{ 'action-item--read': item.unread === false }"
+        >
           <span class="action-item__title">{{ item.subject }}</span>
-          <span class="action-item__sender">{{ senderName(item.from) }}</span>
-          <span class="action-item__desc">{{ item.summary }}</span>
+          <span class="action-item__sender">
+            {{ senderName(item.from) }}<template v-if="showAccount"> · {{ item.account }}</template><template v-if="item.receivedAt"> · {{ timeAgo(item.receivedAt, now) }}</template>
+          </span>
+          <span v-if="item.summary" class="action-item__desc">{{ item.summary }}</span>
         </li>
       </ul>
       <p v-else class="status-msg">Nothing needs your attention.</p>
@@ -58,6 +70,15 @@ function senderName(sender: string): string {
   border-left: 2px solid var(--ink-20);
 }
 
+.action-item--read {
+  border-left-color: transparent;
+
+  .action-item__title {
+    font-weight: 400;
+    color: var(--ink-60);
+  }
+}
+
 .action-item--skeleton {
   height: 3.5rem;
   background: var(--ink-10);
@@ -88,5 +109,10 @@ function senderName(sender: string): string {
   color: var(--ink-60);
   line-height: 1.45;
   margin-top: 0.15rem;
+  /* IMAP previews run long; agent summaries are one sentence anyway */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 </style>

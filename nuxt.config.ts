@@ -35,6 +35,9 @@ export default defineNuxtConfig({
     mcpToken: '',
     cfAccessTeamDomain: '',
     cfAccessAud: '',
+    // Encrypts saved IMAP passwords (server/utils/secretBox.ts, docs/email.md).
+    // Settings > Email can't add accounts until NUXT_EMAIL_KEY is set.
+    emailKey: '',
     // Home Assistant MQTT bridge (server/utils/mqttBridge.ts, docs/mqtt.md).
     // Off while url is empty. NUXT_MQTT_URL, NUXT_MQTT_USERNAME, …
     mqtt: {
@@ -53,7 +56,8 @@ export default defineNuxtConfig({
       // volume in Coolify or it's lost on redeploy. Swap the driver (redis,
       // db0…) here without touching code.
       agent: { driver: 'fs', base: './.data/agent' },
-      // Household settings shared by every device (e.g. news feeds)
+      // Household settings shared by every device (news feeds, email
+      // accounts with their passwords encrypted)
       config: { driver: 'fs', base: './.data/config' },
     },
   },
