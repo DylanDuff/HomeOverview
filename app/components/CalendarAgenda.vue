@@ -9,7 +9,8 @@ const { events, pending } = storeToRefs(useCalendarStore())
 // (theme tokens --calendar-1…5 in main.css)
 const CALENDAR_COLOURS = [1, 2, 3, 4, 5].map(n => `var(--calendar-${n})`)
 
-const calendarIds = computed(() => [...new Set((events.value ?? []).map(event => event.calendarId))])
+// Sorted so a calendar keeps its colour whichever has the next event
+const calendarIds = computed(() => [...new Set((events.value ?? []).map(event => event.calendarId))].sort())
 
 function colourOf(event: CalendarEvent): string | undefined {
   if (calendarIds.value.length < 2) return undefined

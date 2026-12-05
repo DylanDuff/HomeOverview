@@ -148,6 +148,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   edited in Settings. Default: TV + every light. Non-light domains are
   `DEVICE_DOMAINS` with per-domain `DEVICE_ACTIONS`
   (`shared/utils/devices.ts`). Details: `docs/home-assistant.md`.
+- Calendar = every HA `calendar.*` entity (local, CalDAV/iCloud…) minus a
+  household hidden list (`server/utils/calendarConfig.ts`, Settings >
+  Calendars). Stored as hidden ids so new HA calendars show by default.
 
 ## MCP server
 

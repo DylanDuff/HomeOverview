@@ -1,16 +1,14 @@
 import type { CalendarEvent } from '#shared/types/home'
+import type { HaCalendar } from '../utils/calendarConfig'
 
-// Events from every Home Assistant calendar, merged and sorted. Covers the
+// Events from the shown Home Assistant calendars (Settings > Calendars,
+// server/utils/calendarConfig.ts), merged and sorted. Covers the
 // whole current month (for the month overview) and at least DAYS_AHEAD days
 // (for the agenda). Calendar events don't arrive on the live stream, so the
-// client polls this.
+// client polls this. HA fetches are cached for a minute; the hidden list is
+// applied after the cache so a Settings change shows at once.
 
 const DAYS_AHEAD = 14
-
-interface HaCalendar {
-  entity_id: string
-  name: string
-}
 
 interface HaEventTime {
   dateTime?: string
@@ -42,8 +40,9 @@ function toEvent(calendar: HaCalendar, event: HaCalendarEvent): CalendarEvent {
   }
 }
 
-export default cached(async (): Promise<CalendarEvent[]> => {
-  const calendars = await haFetch<HaCalendar[]>('/api/calendars')
+// Keyed by request path like cached(): Refresh data adds ?_v= to bypass it
+const allEvents = defineCachedFunction(async (_path: string): Promise<CalendarEvent[]> => {
+  const calendars = await listHaCalendars()
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const start = new Date(today.getFullYear(), today.getMonth(), 1)
@@ -59,4 +58,9 @@ export default cached(async (): Promise<CalendarEvent[]> => {
   ))
 
   return perCalendar.flat().sort((a, b) => a.start.localeCompare(b.start))
-}, 60) // 1 minute
+}, { maxAge: 60, name: 'calendar-events', getKey: (path: string) => path })
+
+export default defineEventHandler(async (event): Promise<CalendarEvent[]> => {
+  const [events, hidden] = await Promise.all([allEvents(event.path), getHiddenCalendars()])
+  return events.filter(event => !hidden.includes(event.calendarId))
+})
