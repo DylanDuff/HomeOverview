@@ -9,7 +9,7 @@ For things sized against the screen itself.
 
 | Width            | Side panel (`pages/index.vue`)                               |
 | ---------------- | ------------------------------------------------------------ |
-| `< 48rem`        | Full-width sheet over the page, opaque (`--surface`), in both `overlay` and `resize` mode. `--page-padding` drops to 1rem. |
+| `< 48rem`        | Full-page control shade, pulled down from a chevron at the top right (not on the frame). `--page-padding` drops to 1rem. See [side-panel.md](side-panel.md). |
 | `48rem – 64rem`  | Quarter width, but never under 18rem.                        |
 | `>= 64rem`       | Quarter width. Pinned open with no handle, except on the frame (`data-frame`), which keeps tap and drag. See [side-panel.md](side-panel.md). |
 
