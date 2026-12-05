@@ -1,8 +1,10 @@
 <script setup lang="ts">
 const { now, hour, formattedTime, formattedDate } = useDateTime()
 
-// Long-press the time to open settings
-const timePress = useLongPress({ onTap: () => {}, onLongPress: () => navigateTo('/settings') })
+// Long-press the time to dim the screen; a tap wakes it. Settings opens
+// from the button in the bottom-left corner (OpenSettingsButton).
+const { dim } = useScreenDim()
+const timePress = useLongPress({ onTap: () => {}, onLongPress: dim })
 
 const { emails } = storeToRefs(useEmailStore())
 const { events } = storeToRefs(useCalendarStore())

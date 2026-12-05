@@ -5,7 +5,10 @@ sheet. `/settings` opens the first section.
 
 How to get there:
 
-- Long-press the time line in the dashboard header.
+- The settings button in the dashboard's bottom-left corner
+  (`OpenSettingsButton.vue`, a glass chip in the theme's tokens).
+  Long-pressing the time line used to open settings; it now dims the
+  screen (see `docs/kiosk.md`).
 - "Edit devices" under the side panel's Home tiles opens `/settings/home-panel`.
 - "Dashboard" (top left) goes back to `/`.
 
