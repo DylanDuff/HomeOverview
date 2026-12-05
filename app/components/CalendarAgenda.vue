@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { CalendarEvent } from '#shared/types/home'
 
-// Month overview, then an agenda of upcoming events grouped by day.
+// "Up next" layout: the next timed event as a large card, then everything
+// still to come as one line per event under small day headings.
 const { events, pending } = storeToRefs(useCalendarStore())
+const { now } = useDateTime()
 
 // Distinct per-calendar colours, only shown when there's more than one
 // (theme tokens --calendar-1…5 in main.css)
@@ -10,46 +12,44 @@ const CALENDAR_COLOURS = [1, 2, 3, 4, 5].map(n => `var(--calendar-${n})`)
 
 // Sorted so a calendar keeps its colour whichever has the next event
 const calendarIds = computed(() => [...new Set((events.value ?? []).map(event => event.calendarId))].sort())
+const severalCalendars = computed(() => calendarIds.value.length > 1)
 
 function colourOf(event: CalendarEvent): string | undefined {
-  if (calendarIds.value.length < 2) return undefined
+  if (!severalCalendars.value) return undefined
   return CALENDAR_COLOURS[calendarIds.value.indexOf(event.calendarId) % CALENDAR_COLOURS.length]
 }
 
-// YYYY-MM-DD in local time
-function localDate(event: CalendarEvent): string {
-  return event.allDay ? event.start : new Date(event.start).toLocaleDateString('en-CA')
-}
+// Anything not over yet, by real start time (the API's order compares
+// all-day dates with UTC timestamps as strings), so a day's all-day events
+// lead it
+const upcoming = computed(() => (events.value ?? [])
+  .filter(event => eventEnd(event) > now.value)
+  .sort((a, b) => eventStart(a) - eventStart(b)))
+
+const next = computed(() => upcoming.value.find(event => !event.allDay))
+
+const today = computed(() => localDateOf(now.value))
 
 function dayHeading(date: string): string {
-  const diff = daysUntil(date)
-  if (diff === 0) return 'Today'
-  if (diff === 1) return 'Tomorrow'
+  if (date === today.value) return next.value && localDateOf(eventStart(next.value)) === date ? 'Later today' : 'Today'
+  if (daysUntil(date) === 1) return 'Tomorrow'
   return new Date(`${date}T00:00:00`).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' })
 }
 
-function timeOf(value: string): string {
-  return new Date(value).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })
-}
-
-function timeRange(event: CalendarEvent): string {
-  return event.allDay ? 'All day' : `${timeOf(event.start)} – ${timeOf(event.end)}`
-}
-
-// Every date with an event this month or ahead (past included, for the month view)
-const eventDates = computed(() => new Set((events.value ?? []).map(localDate)))
-
-const dayRefs = new Map<string, Element>()
-
-function scrollToDay(date: string) {
-  dayRefs.get(date)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+// Right-hand label: start time, "All day", or "to 23 Dec" for a run of days
+function whenOf(event: CalendarEvent): string {
+  if (!event.allDay) return shortTime(new Date(event.start))
+  const lastDay = lastDayOf(event)
+  if (!lastDay) return 'All day'
+  return `to ${new Date(`${lastDay}T00:00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}`
 }
 
 const days = computed(() => {
   const groups = new Map<string, CalendarEvent[]>()
-  for (const event of events.value ?? []) {
-    const date = localDate(event)
-    if (daysUntil(date) < 0) continue
+  for (const event of upcoming.value) {
+    if (event === next.value) continue
+    const start = localDateOf(eventStart(event))
+    const date = start < today.value ? today.value : start
     groups.set(date, [...(groups.get(date) ?? []), event])
   }
   return [...groups].map(([date, dayEvents]) => ({ date, heading: dayHeading(date), events: dayEvents }))
@@ -58,36 +58,31 @@ const days = computed(() => {
 
 <template>
   <div class="agenda">
-    <MiniMonth :event-dates="eventDates" @select="scrollToDay" />
-
     <div v-if="pending && !events" class="agenda__skeleton" />
 
-    <p v-else-if="days.length === 0" class="agenda__empty">
+    <p v-else-if="upcoming.length === 0" class="agenda__empty">
       Nothing coming up.
     </p>
 
-    <section
-      v-for="day in days"
-      v-else
-      :key="day.date"
-      :ref="el => el ? dayRefs.set(day.date, el as Element) : dayRefs.delete(day.date)"
-      class="agenda__day"
-    >
-      <h3 class="agenda__heading" :class="{ 'agenda__heading--today': day.heading === 'Today' }">
-        {{ day.heading }}
-      </h3>
-      <ul class="agenda__events">
-        <li v-for="event in day.events" :key="event.uid" class="agenda__event">
-          <span class="agenda__bar" :style="{ background: colourOf(event) }" />
-          <span class="agenda__body">
+    <template v-else>
+      <CalendarUpNext
+        v-if="next"
+        :event="next"
+        :colour="colourOf(next)"
+        :calendar-name="severalCalendars ? next.calendarName : undefined"
+      />
+
+      <section v-for="day in days" :key="day.date" class="agenda__day">
+        <h3 class="agenda__heading">{{ day.heading }}</h3>
+        <ul class="agenda__events">
+          <li v-for="event in day.events" :key="event.uid" class="agenda__event">
+            <span v-if="severalCalendars" class="agenda__dot" :style="{ background: colourOf(event) }" />
             <span class="agenda__title">{{ event.title }}</span>
-            <span class="agenda__meta">
-              {{ timeRange(event) }}<template v-if="event.location"> · {{ event.location }}</template>
-            </span>
-          </span>
-        </li>
-      </ul>
-    </section>
+            <span class="agenda__when">{{ whenOf(event) }}</span>
+          </li>
+        </ul>
+      </section>
+    </template>
   </div>
 </template>
 
@@ -95,7 +90,7 @@ const days = computed(() => {
 .agenda {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.75rem;
 }
 
 .agenda__empty {
@@ -104,21 +99,15 @@ const days = computed(() => {
 }
 
 .agenda__heading {
-  margin: 0 0 0.4rem;
-  font-size: var(--text-sm);
+  margin: 0;
+  padding: 0 0.15rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   letter-spacing: 0.3px;
   color: var(--ink-50);
 }
 
-.agenda__heading--today {
-  color: var(--accent);
-}
-
 .agenda__events {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -126,36 +115,34 @@ const days = computed(() => {
 
 .agenda__event {
   display: flex;
-  gap: 0.7rem;
-  padding: 0.6rem 0.7rem;
-  border-radius: var(--radius-lg);
-  background: var(--ink-10);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.15rem;
+  border-bottom: 1px solid var(--ink-10);
 }
 
-/* Calendar colour when there's more than one calendar, else neutral */
-.agenda__bar {
+/* Calendar colour, only when several calendars show */
+.agenda__dot {
   flex-shrink: 0;
-  width: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--ink-30);
-}
-
-.agenda__body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
 }
 
 .agenda__title {
-  font-size: var(--text-base);
+  flex: 1;
+  overflow: hidden;
+  font-size: var(--text-sm);
   color: var(--ink-90);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.agenda__meta {
-  font-size: var(--text-sm);
+.agenda__when {
+  font-size: var(--text-xs);
   color: var(--ink-50);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .agenda__skeleton {

@@ -93,12 +93,31 @@ Live updates: lights arrive as `{ kind: 'light' }`, everything in
 
 ## Calendars
 
-The dashboard calendar (`CalendarAgenda`, `MiniMonth`) shows events from
-Home Assistant's calendar entities, so any calendar HA has works: the local
-calendar, iCloud through the CalDAV integration, Google and so on.
+The dashboard calendar (`CalendarAgenda`, `CalendarUpNext`) shows events
+from Home Assistant's calendar entities, so any calendar HA has works: the
+local calendar, iCloud through the CalDAV integration, Google and so on.
+
+Layout ("Up next", chosen from the prototypes in Dec 2026):
+
+- The next timed event that hasn't ended is a large card with a countdown
+  (`in 50m`, `in 2h 15m`, then `Tomorrow 12pm` / `Mon 7pm` past 12 hours).
+  Once it starts the card reads "Happening now" and counts to its end.
+  All-day events never take the card.
+- Everything else still to come is one line per event (title, then start
+  time, `All day`, or `to 23 Dec` for a run of days) under day headings:
+  "Later today" when the card is today's, then Tomorrow, then dates. Ended
+  events drop off; an all-day run that began earlier sits under today.
+- With two or more calendars, rows get a dot and the card a tint in the
+  calendar's `--calendar-n` colour (sorted by id, so colours are stable),
+  and the card names the calendar. With one, no dots and an accent tint.
+  The tint is a pseudo-element at low opacity, since `color-mix()` isn't on
+  Chrome 106.
+- Countdowns use `useDateTime().now`, so SSR and hydration agree. Time
+  helpers are in `app/utils/calendarEvents.ts`.
 
 - `GET /api/calendar` asks HA for `/api/calendars`, then each calendar's
-  events for the current month and at least the next 14 days. The HA fetch
+  events from the start of the current month (for agents) to at least
+  14 days ahead. The HA fetch
   is cached for a minute (keyed by path, so Refresh data's `?_v=` bypasses
   it). The client polls every 5 minutes, since calendar changes aren't on
   the live stream.
