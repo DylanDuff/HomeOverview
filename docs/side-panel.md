@@ -1,7 +1,7 @@
 # Side panel
 
 The panel (`pages/index.vue`) sits off the right edge with a 1rem handle
-strip showing. Its width per screen size is in [responsive.md](responsive.md).
+strip showing, except on large screens (below). Its width per screen size is in [responsive.md](responsive.md).
 
 ## Opening and closing
 
@@ -28,6 +28,19 @@ drag, and captures the pointer so the drag continues off the strip.
 
 In `resize` mode only the panel moves during a drag; the main column's
 padding animates once it settles, as with a tap.
+
+## Pinned on large screens
+
+At `>= 64rem`, on anything but the frame, the panel is pinned open beside
+the content: no handle, no transform, and the main column always leaves
+room for it (like resize mode, open). `panelOpen` and `panelMode` are
+ignored there; the Settings reveal option only matters on the frame and
+smaller screens.
+
+The frame always counts as small, whatever its resolution:
+`:root:not([data-frame])` gates the pinned rules. `data-frame` is set on
+`<html>` by a head script before first paint (see [kiosk.md](kiosk.md)), so
+this is CSS only and can't cause a hydration mismatch.
 
 ## Pages
 

@@ -186,6 +186,33 @@ main {
   }
 }
 
+/* Large screens other than the frame: the panel is pinned beside the
+   content, with no handle to tuck it away, so panelOpen and panelMode
+   don't apply. The frame (data-frame on <html>, set before first paint)
+   keeps the tap-and-drag panel whatever its resolution. */
+@media (width >= 64rem) {
+  :root:not([data-frame]) .dashboard__main {
+    --main-padding-right: calc(var(--panel-width) + var(--panel-gap) + var(--page-padding));
+    --bleed-right: var(--panel-gap);
+    transition: none;
+  }
+
+  :root:not([data-frame]) .dashboard__panel {
+    transform: none;
+    transition: none;
+  }
+
+  :root:not([data-frame]) .panel-handle {
+    display: none;
+  }
+
+  /* Beside the content, not over it: the glass look, as in resize mode */
+  :root:not([data-frame]) .dashboard__panel .action-items-sidebar {
+    background: var(--glass);
+    box-shadow: var(--shadow-card);
+  }
+}
+
 /* Tablets: a quarter of the width is too narrow for the panel's controls */
 @media (48rem <= width < 64rem) {
   main {
