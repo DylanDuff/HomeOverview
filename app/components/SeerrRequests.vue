@@ -6,22 +6,9 @@ import type { SeerrRequest } from '#shared/types/seerr'
 // its synopsis and the same choices (SeerrRequestActions). Docs: docs/seerr.md.
 const { data: feed, requests, pending, error } = storeToRefs(useSeerrStore())
 
-// Keyed by id so the menu closes if the request leaves the list (approved
-// on another screen, or in Seerr itself)
-const actionsId = ref<number | null>(null)
+// Long press a row for its menu (keyed by id, see useLongPressMenu)
+const { openKey: actionsId, press } = useLongPressMenu<SeerrRequest['id']>()
 const actionsFor = computed(() => requests.value.find(item => item.id === actionsId.value))
-
-// One handler set per request, kept across re-renders (a live update or the
-// clock ticking mid-press mustn't lose the press)
-const presses = new Map<number, ReturnType<typeof useLongPress>>()
-function itemPress(item: SeerrRequest) {
-  let press = presses.get(item.id)
-  if (!press) {
-    press = useLongPress({ onTap: () => {}, onLongPress: () => { actionsId.value = item.id } })
-    presses.set(item.id, press)
-  }
-  return press
-}
 </script>
 
 <template>
@@ -32,7 +19,7 @@ function itemPress(item: SeerrRequest) {
     <template v-else>
       <MediaNote v-if="feed.error" error>{{ feed.error }}</MediaNote>
       <ul v-if="requests.length">
-        <SeerrRequestItem v-for="item in requests" :key="item.id" :request="item" v-on="itemPress(item)" />
+        <SeerrRequestItem v-for="item in requests" :key="item.id" :request="item" v-on="press(item.id)" />
       </ul>
     </template>
   </MediaSection>
