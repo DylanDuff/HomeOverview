@@ -31,6 +31,7 @@ export type SolarIconName =
   | 'moon'
   | 'pallete-2'
   | 'pen'
+  | 'posts-carousel-horizontal'
   | 'play'
   | 'power'
   | 'qr-code'

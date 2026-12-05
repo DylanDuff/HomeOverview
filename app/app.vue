@@ -22,10 +22,11 @@ await Promise.race([
   new Promise(resolve => setTimeout(resolve, INITIAL_DATA_TIMEOUT_MS)),
 ])
 
-// Theme: read from local storage on the server, so it's never worth racing.
-// The attribute goes on <html> so theme blocks override the :root tokens.
+// Theme and side panel page order: read from local storage on the server,
+// so never worth racing. The theme attribute goes on <html> so theme blocks
+// override the :root tokens.
 const themeStore = useThemeStore()
-await themeStore.ready()
+await Promise.all([themeStore.ready(), useSidePagesStore().ready()])
 const { theme, details: themeDetails } = storeToRefs(themeStore)
 useHead({ htmlAttrs: { 'data-theme': theme } })
 

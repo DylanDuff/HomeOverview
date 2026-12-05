@@ -36,12 +36,16 @@ function goTo(index: number) {
   el?.scrollTo({ left: index * el.clientWidth, behavior: 'smooth' })
 }
 
-// Start on the model's page without animating
-onMounted(() => {
+// Show the model's page without animating: on mount, and when the pages
+// are reordered (Settings, live) so the same page stays in view
+function jumpToActive() {
   const el = pager.value
   const index = props.pages.findIndex(page => page.key === active.value)
-  if (el && index > 0) el.scrollLeft = index * el.clientWidth
-})
+  if (el && index >= 0) el.scrollLeft = index * el.clientWidth
+}
+
+onMounted(jumpToActive)
+watch(() => props.pages.map(page => page.key).join(), jumpToActive, { flush: 'post' })
 </script>
 
 <template>
