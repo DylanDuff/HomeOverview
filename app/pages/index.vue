@@ -65,7 +65,7 @@ onMounted(() => {
         :aria-expanded="panelOpen"
         v-on="handleEvents"
       >
-        <AppIcon name="alt-arrow-down" :size="20" />
+        <span class="shade-grabber__pill" />
       </button>
       <div
         ref="panel"
@@ -318,21 +318,21 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
+    /* Same pill as the shade's grabber; the button around it keeps a
+       thumb-sized hit area */
+    width: 3.5rem;
     height: 2.75rem;
-    margin: -0.5rem -0.5rem 0 0;
+    margin: -0.75rem -0.5rem 0 0;
+    padding: 0;
     border: none;
-    border-radius: var(--radius-round);
-    background: var(--ink-10);
-    color: var(--ink-70);
+    background: none;
     cursor: pointer;
     touch-action: none;
-    transition: background 0.2s, transform 0.2s;
+  }
 
-    &:active {
-      background: var(--ink-20);
-      transform: translateY(2px);
-    }
+  /* Less air between sections, so more fits above the fold */
+  .dashboard__main {
+    gap: 1.75rem;
   }
 
   /* Keep the header (SummaryHeader's root) clear of the chevron */
@@ -371,7 +371,8 @@ main {
     background: var(--ink-30);
     transition: background 0.2s, width 0.2s;
 
-    .shade-grabber:active & {
+    .shade-grabber:active &,
+    .shade-chevron:active & {
       width: 3.5rem;
       background: var(--ink-60);
     }
