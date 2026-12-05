@@ -148,22 +148,4 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
     background: var(--ink-10);
   }
 }
-
-.control-overlay-enter-active,
-.control-overlay-leave-active {
-  transition: opacity 0.2s ease;
-
-  :deep(.control-overlay__content) {
-    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-  }
-}
-
-.control-overlay-enter-from,
-.control-overlay-leave-to {
-  opacity: 0;
-
-  :deep(.control-overlay__content) {
-    transform: scale(0.85);
-  }
-}
 </style>

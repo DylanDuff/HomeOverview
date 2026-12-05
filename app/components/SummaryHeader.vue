@@ -17,8 +17,8 @@ const greeting = computed(() => {
   return 'Good night'
 })
 
-// Read messages (an IMAP account showing its latest) don't need attention
-const emailCount = computed(() => emails.value.filter(email => email.unread !== false).length)
+// Read messages (an account showing its latest) don't need attention
+const emailCount = computed(() => emails.value.filter(email => email.unread).length)
 
 const calendarCount = computed(() => {
   if (!updatesData.value) return 0

@@ -1,15 +1,28 @@
 <script setup lang="ts">
-// The household's inbox: live from IMAP accounts (Settings > Email), or
-// exactly what an agent published (MCP set_emails) when none are set up
-const { data: email, emails, pending, error } = storeToRefs(useEmailStore())
+import type { Email } from '#shared/types/email'
+
+// The household's inbox, live from its IMAP accounts (Settings > Email).
+// Long press a message for Mark as read / Hide sender (EmailActions).
+const { data: email, emails, configured, pending, error } = storeToRefs(useEmailStore())
 const { now } = useDateTime()
 
 // More than one account: say which one each message came to
-const showAccount = computed(() => new Set(emails.value.map(item => item.account).filter(Boolean)).size > 1)
+const showAccount = computed(() => new Set(emails.value.map(item => item.account)).size > 1)
 
-function senderName(sender: string): string {
-  const match = sender.match(/^([^<]+)</)
-  return match?.[1]?.trim() ?? sender
+// Keyed by id so the menu closes if the message leaves the list
+const actionsId = ref<string | null>(null)
+const actionsFor = computed(() => emails.value.find(item => item.id === actionsId.value))
+
+// One handler set per message, kept across re-renders (a live update or
+// the clock ticking mid-press mustn't lose the press)
+const presses = new Map<string, ReturnType<typeof useLongPress>>()
+function itemPress(item: Email) {
+  let press = presses.get(item.id)
+  if (!press) {
+    press = useLongPress({ onTap: () => {}, onLongPress: () => { actionsId.value = item.id } })
+    presses.set(item.id, press)
+  }
+  return press
 }
 </script>
 
@@ -28,10 +41,11 @@ function senderName(sender: string): string {
     <template v-else>
       <ul v-if="emails.length" class="action-list">
         <li
-          v-for="(item, i) in emails"
-          :key="item.id ?? `${i}-${item.subject}`"
+          v-for="item in emails"
+          :key="item.id"
           class="action-item"
-          :class="{ 'action-item--read': item.unread === false }"
+          :class="{ 'action-item--read': !item.unread }"
+          v-on="itemPress(item)"
         >
           <span class="action-item__title">{{ item.subject }}</span>
           <span class="action-item__sender">
@@ -40,9 +54,17 @@ function senderName(sender: string): string {
           <span v-if="item.summary" class="action-item__desc">{{ item.summary }}</span>
         </li>
       </ul>
-      <p v-else class="status-msg">Nothing needs your attention.</p>
+      <p v-else-if="configured" class="status-msg">Nothing needs your attention.</p>
+      <p v-else class="status-msg">Add an email account in Settings to see your inbox here.</p>
     </template>
   </div>
+
+  <!-- Teleported so the overlay isn't clipped by the side panel -->
+  <Teleport to="body">
+    <Transition name="control-overlay">
+      <EmailActions v-if="actionsFor" :email="actionsFor" @close="actionsId = null" />
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -61,6 +83,9 @@ function senderName(sender: string): string {
 }
 
 .action-item {
+  /* Long press is ours; no text selection or callout */
+  -webkit-touch-callout: none;
+  user-select: none;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;

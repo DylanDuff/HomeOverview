@@ -6,14 +6,14 @@ Settings > Email and shared by every screen.
 
 ## Where the inbox comes from
 
-`server/utils/emailFeed.ts` `currentEmailFeed()`, in order:
+Only the IMAP accounts. `server/utils/emailFeed.ts` `currentEmailFeed()`
+merges every account's messages (`server/utils/imapSync.ts`), drops hidden
+senders, sorts newest first and keeps 30. With no accounts the feed is
+empty with `configured: false`, and the Email page says to add one.
 
-1. IMAP accounts (`server/utils/imapSync.ts`), when at least one is saved.
-2. The list an agent published with MCP `set_emails` (`.data/agent/emails`).
-3. Placeholder data, so a fresh install isn't blank.
-
-While any IMAP account exists, `set_emails` is refused with a message
-saying so.
+Email is deliberately not on the MCP server: the old `set_emails` tool and
+the agent-published list are gone, and `general_context` doesn't include the
+inbox (agents use their own mail access).
 
 ## Setup
 
@@ -54,8 +54,8 @@ mail server or bridge is a normal setup.
 - Passwords never go back to the page: `GET /api/email/accounts` returns
   `EmailAccountView` (no password). Editing with a blank password keeps the
   saved one.
-- Mailboxes are opened read-only (IMAP `EXAMINE`), so the dashboard can't
-  mark messages as read or change anything.
+- The sync connection opens mailboxes read-only (IMAP `EXAMINE`). The only
+  change the dashboard ever makes is Mark as read (below).
 - `security: 'starttls'` forces the upgrade (`doSTARTTLS: true`); it never
   falls back to plain text.
 
@@ -87,11 +87,31 @@ or stops just that one.
 
 ## Display
 
-- Each `Email` from IMAP has `id`, `account` (the name given in Settings)
-  and `unread`. The account name is shown only when more than one account
-  contributes.
+- Each `Email` has `id` (`<account id>:<UIDVALIDITY>:<UID>`), `account`
+  (the name given in Settings) and `unread`. The account name is shown only
+  when more than one account contributes.
 - Read messages ("Latest" accounts) render dimmed and aren't counted in the
-  header; agent-published emails have no `unread` and always count.
+  header.
+
+## Long press actions
+
+Long-pressing a message in the side panel (`EmailSection.vue`, handlers
+from `useLongPress`, kept per message id) opens `EmailActions.vue` in a
+`ControlOverlay`. It doesn't clash with the panel drag, which only starts
+on the handle strip, or with page swipes and scrolling (a press that moves
+over 10px is cancelled).
+
+- **Mark as read** (unread messages only): `POST /api/email/read { id }` →
+  `markEmailRead()`. Logs in on its own short connection, `SELECT`s the
+  folder read-write, checks UIDVALIDITY still matches the id, adds `\Seen`
+  to that UID and logs out. The account's IDLE reports the change, and a
+  refresh is queued anyway. The page marks it read straight away; the next
+  live update settles it (an "Unread" account drops it).
+- **Hide this sender**: `POST /api/email/hidden { address, hidden: true }`.
+  Addresses are stored lower case in `.data/config/email-hidden-senders`
+  (`server/utils/emailSenders.ts`, max 200) and filtered out of the feed for
+  every screen, including messages already there. The mailbox isn't
+  touched. Settings > Email lists hidden senders with Show again.
 
 ## API
 
@@ -102,6 +122,9 @@ or stops just that one.
 | `POST /api/email/accounts` | Add (`EmailAccountInput`, password required). Logs in first. Max 6. |
 | `PUT /api/email/accounts/:id` | Edit. Blank password keeps the saved one. Logs in first. |
 | `DELETE /api/email/accounts/:id` | Remove and drop its messages |
+| `POST /api/email/read` | `{ id }`: mark one message read on its server |
+| `GET /api/email/hidden` | Hidden sender addresses |
+| `POST /api/email/hidden` | `{ address, hidden }`: hide or show a sender again |
 
 Types: `shared/types/email.ts`.
 
@@ -109,5 +132,4 @@ Types: `shared/types/email.ts`.
 
 - OAuth (needed for Outlook.com, and an alternative to app passwords).
 - Self-signed certificates (Proton Bridge).
-- Opening a message, or marking it read, from the dashboard.
-- Exposing the inbox to agents via `general_context`.
+- Opening a message from the dashboard.

@@ -1,23 +1,30 @@
 import type { EmailFeed } from '#shared/types/email'
 
-// Where the dashboard's inbox comes from, in order: the household's IMAP
-// accounts (imapSync.ts), else the list an agent published (MCP
-// set_emails), else placeholder data so a fresh install isn't blank.
-const DUMMY: EmailFeed = {
-  emails: [
-    {
-      subject: 'Lease renewal paperwork',
-      from: 'Property Manager <leasing@example.com>',
-      summary: 'Sign and return the renewal agreement by Friday.',
-    },
-    {
-      subject: 'Your electricity bill is ready',
-      from: 'Energy Co <billing@example.com>',
-      summary: 'The latest bill of $184.20 is due on the 4th.',
-    },
-  ],
+// The inbox every dashboard shows: the household's IMAP accounts merged
+// (imapSync.ts), newest first, minus hidden senders (emailSenders.ts).
+// publishEmailFeed() pushes it on the live stream when it changes.
+
+const MAX_EMAILS = 30
+let lastPublished = ''
+
+// wait: let accounts finish their first sync (up to a few seconds) so a
+// freshly started server doesn't render an empty inbox
+export async function currentEmailFeed({ wait = true } = {}): Promise<EmailFeed> {
+  const [emails, hidden] = await Promise.all([getImapEmails({ wait }), getHiddenSenders()])
+  return {
+    emails: (emails ?? [])
+      .filter(email => !hidden.includes(senderAddress(email.from)))
+      .sort((a, b) => (b.receivedAt ?? '').localeCompare(a.receivedAt ?? ''))
+      .slice(0, MAX_EMAILS),
+    configured: emails !== null,
+    generatedAt: new Date().toISOString(),
+  }
 }
 
-export async function currentEmailFeed(): Promise<EmailFeed> {
-  return (await getImapFeed()) ?? (await getPublishedEmails()) ?? DUMMY
+export async function publishEmailFeed(): Promise<void> {
+  const feed = await currentEmailFeed({ wait: false })
+  const fingerprint = JSON.stringify([feed.emails, feed.configured])
+  if (fingerprint === lastPublished) return
+  lastPublished = fingerprint
+  publishHomeUpdate({ kind: 'emails', feed })
 }

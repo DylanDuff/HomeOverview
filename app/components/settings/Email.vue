@@ -15,6 +15,13 @@ const removing = ref<string | null>(null)
 
 const { now } = useDateTime()
 
+// Senders hidden from the dashboard with a long press on one of their emails
+const { data: hidden } = useFetch<string[]>('/api/email/hidden', { key: 'email-hidden' })
+
+async function unhide(address: string) {
+  hidden.value = await $fetch<string[]>('/api/email/hidden', { method: 'POST', body: { address, hidden: false } })
+}
+
 // Connection status changes on the server: keep it current while open
 let statusTimer: ReturnType<typeof setInterval> | null = null
 onMounted(() => { statusTimer = setInterval(refresh, 10_000) })
@@ -52,7 +59,7 @@ async function remove(id: string) {
     description="Saved passwords are encrypted with a key that only the server knows. Add NUXT_EMAIL_KEY to the server's .env (openssl rand -hex 32 makes one), restart it, then come back here."
   />
 
-  <SettingsGroup title="Accounts" description="Shared by every screen in the house. Read-only: the dashboard never marks anything as read.">
+  <SettingsGroup title="Accounts" description="Shared by every screen in the house. Nothing in your mailbox changes unless you mark an email as read.">
     <ul class="email-settings__list">
       <SettingsItem
         v-for="account in accounts"
@@ -67,11 +74,23 @@ async function remove(id: string) {
       </SettingsItem>
     </ul>
     <p v-if="data && accounts.length === 0" class="email-settings__hint">
-      No accounts yet. Until you add one, the Email page shows what an agent publishes over MCP.
+      No accounts yet. The Email page stays empty until you add one.
     </p>
     <div v-if="editing === null" class="email-settings__add">
       <SettingsButton icon="add" strong :disabled="!data?.keyConfigured" @click="editing = 'new'">Add account</SettingsButton>
     </div>
+  </SettingsGroup>
+
+  <SettingsGroup
+    v-if="hidden?.length"
+    title="Hidden senders"
+    description="Long-pressing an email can hide its sender. Hidden on every screen, but still in your mailbox."
+  >
+    <ul class="email-settings__list">
+      <SettingsItem v-for="address in hidden" :key="address" :title="address" icon="eye-closed">
+        <SettingsButton @click="unhide(address)">Show again</SettingsButton>
+      </SettingsItem>
+    </ul>
   </SettingsGroup>
 
   <SettingsGroup

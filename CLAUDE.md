@@ -165,13 +165,12 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `server/utils/mcpServer.ts`. Reads go through the app's own `/api/*` routes
   so the agent sees what the screen shows. Details: `docs/mcp.md`.
 - Context is split: `general_context` (time, weather, calendar, todos) and
-  `home_context` (lights, TV, other panel devices). Emails are not context:
-  they sync over IMAP, or agents push them when no accounts are set up.
-- Agent-provided content (summary, emails) goes through
+  `home_context` (lights, TV, other panel devices). Email isn't on the MCP
+  at all: the inbox syncs over IMAP, and agents use their own mail access.
+- Agent-provided content (the summary) goes through
   `server/utils/agentContent.ts`: Nitro storage mount `agent`, then a live
-  `{ kind: 'summary' | 'emails' }` broadcast. `/api/updates` and `/api/email`
-  prefer it over their dummy data. No email triage labels: the panel shows
-  exactly what the agent published.
+  `{ kind: 'summary' }` broadcast. `/api/updates` prefers it over its dummy
+  data.
 - `set_summary` validates with `server/utils/summaryValidation.ts` using the
   same parser the page renders with (`shared/utils/summaryParser.ts`).
 - `docs/summary-format.md` is bundled as a server asset and embedded in the
@@ -179,12 +178,16 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 ## Email (IMAP)
 
-- The inbox comes from IMAP accounts (Settings > Email, household-wide),
-  else agent `set_emails`, else dummy: `server/utils/emailFeed.ts`.
-  `set_emails` is refused while any account exists.
+- The inbox comes only from IMAP accounts (Settings > Email,
+  household-wide), merged and filtered in `server/utils/emailFeed.ts`. Email
+  is deliberately not on the MCP server (no `set_emails`, not in context).
 - `server/utils/imapSync.ts`: one imapflow connection per account, mailbox
-  opened read-only (EXAMINE: never mark anything read), IDLE events + 5 min
-  poll, then a `{ kind: 'emails' }` HomeUpdate when the merged list changes.
+  opened read-only (EXAMINE), IDLE events + 5 min poll, then a
+  `{ kind: 'emails' }` HomeUpdate when the merged list changes. The only
+  write is long press > Mark as read (`markEmailRead`, its own short
+  read-write connection, UIDVALIDITY checked).
+- Long press > Hide this sender adds to a household-wide list
+  (`server/utils/emailSenders.ts`); dashboard only, undone in Settings.
 - Passwords are sealed with AES-256-GCM keyed from `NUXT_EMAIL_KEY`
   (`server/utils/secretBox.ts`) before hitting the `config` mount. Never
   return them to the page; blank on edit = keep. Details: `docs/email.md`.

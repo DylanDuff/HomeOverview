@@ -4,15 +4,16 @@ The dashboard exposes an MCP server so an agent can read the household's
 state and act on it. It runs inside the Nuxt app at `/mcp` (Streamable HTTP,
 stateless). Code: `server/routes/mcp.ts` and `server/utils/mcpServer.ts`.
 
+Email isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and agents that need mail use their own mail access.
+
 ## Tools
 
 | Tool | Does |
 |---|---|
-| `general_context` | Read-only. Local time, compact weather, calendar events, open todo items, and when the summary and email list were last published. |
+| `general_context` | Read-only. Local time, compact weather, calendar events, open todo items, and when the summary was last published. |
 | `home_context` | Read-only. Every light (state, brightness), the TV (power, open app, volume, mute), the other devices on the side panel (switches, climate, scenes…; see `docs/home-assistant.md`), the wall frame's screen state, and presence (people, motion sensors). |
 | `control_screen` | Wake, dim or sleep the wall frame, optionally until a wake time, or set its brightness. Sent over the live stream; only the kiosk acts on it. See `docs/kiosk.md`. |
 | `set_summary` | Publishes the "Latest Updates" summary. Validated against `docs/summary-format.md`. Structural errors reject it. Style issues come back as warnings. Pushed to open dashboards live. |
-| `set_emails` | Replaces the Email page's list and the header's email count. The agent decides which emails matter. An empty list clears it. Refused while IMAP accounts are set up in Settings > Email, since the inbox then syncs itself ([email.md](email.md)). |
 | `add_calendar_event` | Creates an event via HA `calendar.create_event`. Timed (ISO 8601) or all-day. |
 | `add_todo_item` | Adds an item to an HA todo list, by name or entity id. |
 | `complete_todo_item` | Marks an open item done. |
@@ -50,7 +51,7 @@ For local development use `http://localhost:3000/mcp`.
 
 - Set `NUXT_MCP_TOKEN` in the app's environment.
 - Mount a persistent volume at the app's `.data` directory. Published
-  summaries and emails live in `.data/agent` (Nitro storage, fs driver).
+  summaries live in `.data/agent` (Nitro storage, fs driver).
   Without the volume they're lost on redeploy and the dashboard falls back to
   dummy data. To move them to Redis or a database, change the `agent` mount
   in `nuxt.config.ts`. No code changes.
