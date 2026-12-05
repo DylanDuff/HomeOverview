@@ -29,6 +29,7 @@ const emit = defineEmits<{ close: [] }>()
   justify-content: center;
   gap: 1.25rem;
   background: var(--scrim);
+  backdrop-filter: var(--scrim-blur);
 }
 
 .control-overlay__label {

@@ -47,7 +47,7 @@ defineProps<{
   color: var(--ink-50);
 }
 
-/* Same tinted sheet as the side panel (no backdrop-filter on the frame) */
+/* Same glass sheet as the side panel (tint only on the frame) */
 .settings-group__card {
   display: flex;
   flex-direction: column;
@@ -55,6 +55,7 @@ defineProps<{
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius-3xl);
   background: var(--glass);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-card);
 }
 

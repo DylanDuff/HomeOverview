@@ -51,7 +51,11 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   PostCSS plugin is incompatible with the Lightning CSS transformer.
 - Remote `@import url()` in CSS breaks Lightning CSS bundling — load external
   stylesheets via `app.head.link` (Figtree is done this way).
-- No `backdrop-filter`: use tinted backgrounds instead.
+- Frame-only CSS: `<html data-frame>` is set before first paint by a head
+  script (`nuxt.config` `app.head`) when `window.HomeHQ` exists. The frame's
+  UA is a generic Android WebView, so don't sniff it. Backdrop blur goes
+  through `--glass-blur` / `--scrim-blur`, which are `none` on the frame
+  (tint only); never a literal `backdrop-filter`. Details: `docs/kiosk.md`.
 
 ## Scene Background
 
