@@ -16,21 +16,9 @@ const groups = computed(() => {
   })
 })
 
-// Keyed by id so the menu closes if the message leaves the list
-const actionsId = ref<string | null>(null)
+// Long press a row for its menu (keyed by id, see useLongPressMenu)
+const { openKey: actionsId, press } = useLongPressMenu<Email['id']>()
 const actionsFor = computed(() => emails.value.find(item => item.id === actionsId.value))
-
-// One handler set per message, kept across re-renders (a live update or
-// the clock ticking mid-press mustn't lose the press)
-const presses = new Map<string, ReturnType<typeof useLongPress>>()
-function itemPress(item: Email) {
-  let press = presses.get(item.id)
-  if (!press) {
-    press = useLongPress({ onTap: () => {}, onLongPress: () => { actionsId.value = item.id } })
-    presses.set(item.id, press)
-  }
-  return press
-}
 </script>
 
 <template>
@@ -54,7 +42,7 @@ function itemPress(item: Email) {
             <span v-if="group.unread" class="email-group__count">{{ group.unread }} new</span>
           </header>
           <ul v-if="group.emails.length" class="email-list">
-            <EmailItem v-for="item in group.emails" :key="item.id" :email="item" v-on="itemPress(item)" />
+            <EmailItem v-for="item in group.emails" :key="item.id" :email="item" v-on="press(item.id)" />
           </ul>
           <p v-else class="email-group__empty">Nothing new</p>
         </section>

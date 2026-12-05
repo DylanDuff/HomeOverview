@@ -18,6 +18,7 @@ pnpm build && pnpm start
 - [Seerr requests](docs/seerr.md): approve or decline media requests from the side panel
 - [Sonarr and Radarr](docs/arr.md): downloads, upcoming releases and recent imports on the Media page
 - [Home Assistant controls](docs/home-assistant.md): supported devices, names, choosing what the side panel shows
+- [Reminders](docs/reminders.md): the Lists page checklist, ticking, due dates, rename and delete
 - [Themes](docs/themes.md): Sky, Ink, Paper, Linen, Night, Bauhaus and Gallery, colour tokens, adding a theme
 - [Background photo](docs/backdrop.md): the photo behind Gallery (upload, Unsplash pick or rotating Unsplash search)
 - [Live sync](docs/live-sync.md): how Home Assistant state reaches the frame and recovers from dropped connections
