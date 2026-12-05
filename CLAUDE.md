@@ -227,7 +227,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   (`shared/utils/sidePages.ts`), `GET/PUT /api/side-pages`, live
   `{ kind: 'pages' }` update, `stores/sidePages.ts`, Settings > Panel pages.
   Details: `docs/side-panel.md`.
-- Side panel: tucked off the right edge with a 1rem handle strip in its own
+- Side panel: pinned open (no handle) at `>= 64rem` unless `data-frame`;
+  otherwise tucked off the right edge with a 1rem handle strip in its own
   padding. The handle taps or drags (`usePanelDrag`: inline transform while
   dragging, settles by flick speed or past halfway, then hands back to
   `panelOpen` and the CSS transition). `panelMode` is `overlay` (transform only) or `resize` (animates

@@ -11,7 +11,7 @@ For things sized against the screen itself.
 | ---------------- | ------------------------------------------------------------ |
 | `< 48rem`        | Full-width sheet over the page, opaque (`--surface`), in both `overlay` and `resize` mode. `--page-padding` drops to 1rem. |
 | `48rem – 64rem`  | Quarter width, but never under 18rem.                        |
-| `>= 64rem`       | Quarter width (the frame).                                   |
+| `>= 64rem`       | Quarter width. Pinned open with no handle, except on the frame (`data-frame`), which keeps tap and drag. See [side-panel.md](side-panel.md). |
 
 Resize mode only narrows the main column from `48rem` up; below that there
 is no room beside the panel.
