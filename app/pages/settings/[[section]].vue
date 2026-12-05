@@ -17,6 +17,7 @@ interface SettingsSection {
 const SECTIONS: SettingsSection[] = [
   { key: 'appearance', label: 'Appearance', icon: 'pallete-2', description: 'Theme and how the side panel opens.', component: resolveComponent('SettingsAppearance') },
   { key: 'home-panel', label: 'Home panel', icon: 'home-2', description: 'The Home Assistant devices on the side panel\'s Home page.', component: resolveComponent('SettingsHomePanel') },
+  { key: 'email', label: 'Email', icon: 'letter', description: 'The email accounts behind the Email page.', component: resolveComponent('SettingsEmail') },
   { key: 'news', label: 'News', icon: 'feed', description: 'The feeds behind the News section.', component: resolveComponent('SettingsNewsFeeds') },
   { key: 'screen', label: 'Screen', icon: 'monitor', description: 'Brightness, overnight sleep and dimming on the wall frame.', component: resolveComponent('SettingsScreen') },
   { key: 'advanced', label: 'Advanced', icon: 'settings', description: 'Refreshing data and tuning the sky.', component: resolveComponent('SettingsAdvanced') },

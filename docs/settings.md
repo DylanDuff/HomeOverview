@@ -28,6 +28,7 @@ with no touch, so the wall never sits on settings.
 | ------------ | ----------------------------- | ------------------------- |
 | `appearance` | `settings/Appearance.vue`     | Theme (household), side panel reveal (this screen) |
 | `home-panel` | `settings/HomePanel.vue`      | Household (`/api/ha/panel`) |
+| `email`      | `settings/Email.vue`          | Household (`/api/email/accounts`), see [email.md](email.md) |
 | `news`       | `settings/NewsFeeds.vue`      | Household (`/api/feeds`)  |
 | `screen`     | `settings/Screen.vue`         | This screen; frame only   |
 | `advanced`   | `settings/Advanced.vue`       | Refresh data, reload (frame), scene debug panel |
@@ -35,7 +36,7 @@ with no touch, so the wall never sits on settings.
 Each group says who it applies to ("Shared by every screen in the house" or
 "This screen only"), since the two kinds sit side by side.
 
-### Adding a section (e.g. Email / IMAP)
+### Adding a section
 
 1. Create `app/components/settings/<Name>.vue`. It's auto-imported as
    `Settings<Name>`. Its template can have several root nodes; each is laid
@@ -46,7 +47,8 @@ Each group says who it applies to ("Shared by every screen in the house" or
 3. Household-wide settings follow the feeds pattern: a Nitro `config` mount
    value behind `GET/PUT /api/<thing>`, validated server-side, then a live
    update broadcast. Secrets (an IMAP password) stay server-side: never send
-   them back to the page, only whether one is set.
+   them back to the page, only whether one is set. Email does this with
+   `server/utils/secretBox.ts`.
 
 ## Building blocks
 
@@ -60,6 +62,8 @@ theme picks them up.
 - `SettingsItem` (`title`, `subtitle`, `icon`, `as`): a list row with trailing
   buttons in its slot. `as="button"` makes the whole row tappable.
 - `SettingsButton` (`icon`, `spin`, `strong`): pill action button.
+- `SettingsInput`: text field (`v-model`; other attributes go to the
+  `<input>`). Used by News and Email.
 - `SettingsIconButton` (`icon`, `label`): round icon-only button.
 - `SegmentedControl` (shared with the rest of the app) for choices.
 

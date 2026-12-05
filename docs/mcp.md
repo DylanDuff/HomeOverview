@@ -12,7 +12,7 @@ stateless). Code: `server/routes/mcp.ts` and `server/utils/mcpServer.ts`.
 | `home_context` | Read-only. Every light (state, brightness), the TV (power, open app, volume, mute), the other devices on the side panel (switches, climate, scenes…; see `docs/home-assistant.md`), the wall frame's screen state, and presence (people, motion sensors). |
 | `control_screen` | Wake, dim or sleep the wall frame, optionally until a wake time, or set its brightness. Sent over the live stream; only the kiosk acts on it. See `docs/kiosk.md`. |
 | `set_summary` | Publishes the "Latest Updates" summary. Validated against `docs/summary-format.md`. Structural errors reject it. Style issues come back as warnings. Pushed to open dashboards live. |
-| `set_emails` | Replaces the Email page's list and the header's email count. The agent decides which emails matter. An empty list clears it. |
+| `set_emails` | Replaces the Email page's list and the header's email count. The agent decides which emails matter. An empty list clears it. Refused while IMAP accounts are set up in Settings > Email, since the inbox then syncs itself ([email.md](email.md)). |
 | `add_calendar_event` | Creates an event via HA `calendar.create_event`. Timed (ISO 8601) or all-day. |
 | `add_todo_item` | Adds an item to an HA todo list, by name or entity id. |
 | `complete_todo_item` | Marks an open item done. |
