@@ -90,7 +90,7 @@ QR code and the live-site iframe background stay white.
 | --------------------------------------- | ------------------------------------------------------ |
 | `--ink-rgb`, `--ink-10`…`--ink-100`     | Foreground and its opacity steps (text, lines, fills)  |
 | `--inverse-rgb`, `--inverse`            | Opposite of ink: text on solid ink fills               |
-| `--color-scheme`                        | `dark` / `light`, for native inputs                    |
+| `--color-scheme`                        | `dark` / `light`, for native inputs and the reader     |
 | `--page-bg`                             | Behind everything (hidden under the sky in Sky)        |
 | `--surface`, `--surface-popover`, `--surface-edge` | Opaque sheets and panels, link popover      |
 | `--scrim`                               | Dims the page behind sheets and popovers               |
@@ -136,9 +136,14 @@ The wall frame is Chrome 106 (Android 8.1 WebView):
 ### Reader popover
 
 Article previews render in a sandboxed `srcdoc` iframe that can't see the
-app's CSS. `readerColours()` (`utils/readerDocument.ts`) reads `--ink-rgb`
-and `--link` off `<html>` when the article opens and writes them into the
-iframe's styles.
+app's CSS. `readerColours()` (`utils/readerDocument.ts`) reads `--ink-rgb`,
+`--link` and `--color-scheme` off `<html>` when the article opens and writes
+them into the iframe's styles.
+
+The iframe's `color-scheme` must match the app's. When the two differ,
+Chrome paints an opaque canvas (white for a light iframe) behind the frame
+instead of letting it stay transparent, so in a dark theme (Sky, Night,
+Gallery) the light ink sat on white and articles looked blank.
 
 ## Adding a theme
 

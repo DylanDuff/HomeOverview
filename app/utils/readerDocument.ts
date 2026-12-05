@@ -8,14 +8,22 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;')
 }
 
-// Theme colours the reader needs, as the app's tokens (main.css) resolve them
+// Theme colours the reader needs, as the app's tokens (main.css) resolve them.
+// The scheme has to match the app's: when an iframe's color-scheme differs
+// from its parent's, the browser paints an opaque canvas behind it, so a dark
+// theme's light ink lands on white and the article looks blank.
 export interface ReaderColours {
   inkRgb: string // "r, g, b"
   link: string
+  scheme: string // "light" | "dark"
 }
 
-const READER_TOKENS: { [K in keyof ReaderColours]: string } = { inkRgb: '--ink-rgb', link: '--link' }
-const FALLBACK_COLOURS: ReaderColours = { inkRgb: '255, 255, 255', link: 'rgb(130, 190, 255)' }
+const READER_TOKENS: { [K in keyof ReaderColours]: string } = {
+  inkRgb: '--ink-rgb',
+  link: '--link',
+  scheme: '--color-scheme',
+}
+const FALLBACK_COLOURS: ReaderColours = { inkRgb: '255, 255, 255', link: 'rgb(130, 190, 255)', scheme: 'dark' }
 
 // Read the current theme's values off <html>. Values are restricted to colour
 // syntax since they're written into the srcdoc's <style>.
@@ -26,14 +34,14 @@ export function readerColours(): ReaderColours {
     const value = style.getPropertyValue(READER_TOKENS[key]).trim()
     return /^[\w\s,.()%#-]+$/.test(value) ? value : FALLBACK_COLOURS[key]
   }
-  return { inkRgb: read('inkRgb'), link: read('link') }
+  return { inkRgb: read('inkRgb'), link: read('link'), scheme: read('scheme') }
 }
 
 // Typography for extracted articles. Lives inside the iframe, so it can't
 // leak into or inherit from the app. Background stays transparent so the
 // popover panel shows through.
 const READER_STYLES = `
-  :root { color-scheme: normal; }
+  :root { color-scheme: var(--scheme); }
   html, body { margin: 0; background: transparent; }
   body {
     font-family: Figtree, system-ui, sans-serif;
@@ -71,7 +79,7 @@ export function readerDocument(preview: LinkPreview, colours: ReaderColours = FA
   <meta charset="utf-8">
   <base href="${escapeHtml(preview.url)}" target="_blank">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
-  <style>:root { --ink-rgb: ${colours.inkRgb}; --link: ${colours.link}; }${READER_STYLES}</style>
+  <style>:root { --ink-rgb: ${colours.inkRgb}; --link: ${colours.link}; --scheme: ${colours.scheme}; }${READER_STYLES}</style>
 </head>
 <body>
   <article>
