@@ -76,11 +76,11 @@ export async function saveSeerrConfig(body: unknown): Promise<SeerrConfigView> {
 
   await verifySeerrConnection({ url, apiKey })
   await useStorage('config').setItem<StoredSeerrConfig>(STORAGE_KEY, { url, apiKey: seal(apiKey) })
-  await restartSeerrSync()
+  await Promise.all([restartSeerrSync(), publishSidePages()])
   return await viewSeerrConfig()
 }
 
 export async function removeSeerrConfig(): Promise<void> {
   await useStorage('config').removeItem(STORAGE_KEY)
-  await restartSeerrSync()
+  await Promise.all([restartSeerrSync(), publishSidePages()])
 }

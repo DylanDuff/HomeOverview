@@ -17,6 +17,10 @@ Overseerr and Jellyseerr), and approves or declines them from the wall.
 
 LAN addresses are allowed, since Seerr normally lives on the home network.
 
+The Requests page is hidden from the panel until Seerr is saved, and
+disappears again if it's removed (see
+[side-panel.md](side-panel.md#integration-pages-hidden-until-set-up)).
+
 ## Security
 
 - The key is sealed with AES-256-GCM (`server/utils/secretBox.ts`) and stored
