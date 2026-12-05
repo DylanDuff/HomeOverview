@@ -152,17 +152,43 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
   visibility: hidden;
 }
 
-/* Narrow column (phones, or resize mode with the panel open): stacked under
-   the greeting, so left-aligned, and the days share the full width instead
-   of a fixed column each. Matches SummaryHeader's @3xl breakpoint. */
+/* Narrow column (phones, or resize mode with the panel open): a compact
+   glance under the greeting. Conditions on one short row, then a slim
+   forecast row sharing the full width. Matches SummaryHeader's @3xl
+   breakpoint. Icon sizes come from AppIcon's inline font-size, hence
+   !important to shrink them here. */
 @container (width < 48rem) {
   .glance {
     align-items: stretch;
-    gap: 0.75rem;
+    gap: 0.6rem;
+  }
+
+  .glance__now {
+    gap: 0.5rem;
+  }
+
+  .glance__now .glance__icon {
+    font-size: 1.75rem !important;
   }
 
   .glance__temp {
-    font-size: var(--text-4xl);
+    font-size: var(--text-3xl);
+    letter-spacing: -0.5px;
+  }
+
+  .glance__details {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+  }
+
+  .glance__desc {
+    font-size: var(--text-base);
+  }
+
+  .glance__meta {
+    font-size: var(--text-sm);
   }
 
   .glance__days {
@@ -170,11 +196,32 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
   }
 
   .glance__day {
+    gap: 0.15rem;
     padding: 0 0.25rem;
 
     &:first-child {
       padding-left: 0;
     }
+  }
+
+  .glance__day .glance__icon {
+    font-size: 1.125rem !important;
+  }
+
+  /* No hairlines between days: one less thing on a small screen */
+  .glance__day + .glance__day {
+    border-left-color: transparent;
+  }
+
+  .glance__day-label,
+  .glance__day-temps {
+    font-size: var(--text-sm);
+  }
+
+  /* Rain stays, but quietly */
+  .glance__day .glance__pop {
+    font-size: var(--text-xs);
+    opacity: 0.8;
   }
 }
 </style>
