@@ -94,6 +94,14 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   Anything time-based that's SSR-rendered must go through it, or the server
   value sticks after hydration (Vue doesn't patch attribute mismatches).
 
+## Phones and tablets
+
+- Side panel width and the link popover use viewport `@media` (48rem,
+  64rem); the main column is a `@container`, so `SummaryHeader` (`@3xl:`)
+  and `WeatherGlance` respond to the column. Keep those two in step.
+  Fixed overlays must not live inside `.dashboard__main` (container
+  containment traps them). Details: `docs/responsive.md`.
+
 ## Kiosk / Touch
 
 - Runs on a wall-mounted touchscreen: global `user-select: none`,
