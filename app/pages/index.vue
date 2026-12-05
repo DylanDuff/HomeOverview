@@ -26,6 +26,11 @@ const { panelMode, panelOpen } = storeToRefs(settings)
 // them right after this mounts), so a panel left open last visit is simply
 // there on load instead of sliding in
 const animated = ref(false)
+
+// The handle also drags: the panel follows the finger and settles open or
+// closed on release (usePanelDrag). A tap still toggles.
+const panel = ref<HTMLElement | null>(null)
+const { dragging, handlers: handleEvents } = usePanelDrag(panel, panelOpen)
 onMounted(() => {
   requestAnimationFrame(() => requestAnimationFrame(() => { animated.value = true }))
 })
@@ -43,14 +48,15 @@ onMounted(() => {
         <News />
       </div>
       <div
+        ref="panel"
         class="dashboard__panel"
-        :class="{ 'dashboard__panel--open': panelOpen }"
+        :class="{ 'dashboard__panel--open': panelOpen, 'dashboard__panel--dragging': dragging }"
       >
         <button
           class="panel-handle"
           :aria-label="panelOpen ? 'Hide panel' : 'Show panel'"
           :aria-expanded="panelOpen"
-          @click="panelOpen = !panelOpen"
+          v-on="handleEvents"
         >
           <span class="panel-handle__pill" />
         </button>
@@ -133,6 +139,11 @@ main {
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Follows the finger with an inline transform; no easing while it does */
+.dashboard--animated .dashboard__panel--dragging {
+  transition: none;
+}
+
 .dashboard__panel--open {
   transform: none;
 }
@@ -148,8 +159,10 @@ main {
   box-shadow: var(--shadow-panel);
 }
 
-/* Full-height tap strip over the panel's left padding */
+/* Full-height tap and drag strip over the panel's left padding. The page
+   mustn't scroll or pan under a drag that starts here. */
 .panel-handle {
+  touch-action: none;
   position: absolute;
   inset: 0 auto 0 0;
   z-index: 1;

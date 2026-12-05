@@ -205,7 +205,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - The settings page is SSR'd: branch templates on `useOnFrame()`, never
   `useKiosk().available` (server and frame would render different DOM).
 - Side panel: tucked off the right edge with a 1rem handle strip in its own
-  padding. `panelMode` is `overlay` (transform only) or `resize` (animates
+  padding. The handle taps or drags (`usePanelDrag`: inline transform while
+  dragging, settles by flick speed or past halfway, then hands back to
+  `panelOpen` and the CSS transition). `panelMode` is `overlay` (transform only) or `resize` (animates
   the main column's padding; heavier on the frame). `panelOpen` persists;
   transitions are enabled a frame after load so a restored panel doesn't
   slide in.
