@@ -14,6 +14,8 @@ export const useCalendarStore = defineStore('calendar', () => {
     // Awaited once in app.vue so SSR renders with data (see there)
     ready: () => request,
     events,
+    // Settings changed which calendars are shown (live stream)
+    refresh,
     pending: computed(() => status.value === 'pending'),
   }
 })

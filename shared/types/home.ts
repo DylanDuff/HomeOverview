@@ -107,8 +107,18 @@ export type HomeUpdate =
   | { kind: 'theme', theme: ThemeId }
   // The feed list changed: reload News
   | { kind: 'news' }
+  // Which calendars are shown changed: reload the calendar
+  | { kind: 'calendar' }
   // The household theme changed (Settings or Home Assistant)
   | { kind: 'theme', theme: ThemeId }
+
+// A Home Assistant calendar and whether the dashboard shows it
+// (GET/PUT /api/calendars)
+export interface CalendarSource {
+  entityId: string
+  name: string
+  shown: boolean
+}
 
 export interface CalendarEvent {
   uid: string
