@@ -28,6 +28,7 @@ with no touch, so the wall never sits on settings.
 | ------------ | ----------------------------- | ------------------------- |
 | `appearance` | `settings/Appearance.vue`     | Theme (household), side panel reveal (this screen) |
 | `home-panel` | `settings/HomePanel.vue`      | Household (`/api/ha/panel`) |
+| `panel-pages` | `settings/PanelPages.vue`    | Household (`/api/side-pages`), see [side-panel.md](side-panel.md#pages) |
 | `calendars`  | `settings/Calendars.vue`      | Household (`/api/calendars`) |
 | `email`      | `settings/Email.vue`          | Household (`/api/email/accounts`), see [email.md](email.md) |
 | `news`       | `settings/NewsFeeds.vue`      | Household (`/api/feeds`)  |

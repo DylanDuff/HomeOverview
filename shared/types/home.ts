@@ -2,6 +2,7 @@ import type { EmailFeed } from '#shared/types/email'
 import type { Presence, ScreenCommand } from '#shared/types/kiosk'
 import type { PublishedSummary } from '#shared/types/summary'
 import type { ThemeId } from '#shared/types/theme'
+import type { SidePageKey } from '#shared/utils/sidePages'
 
 // Home Assistant entities as the dashboard sees them. Shared by the REST
 // routes, the live stream (server/utils/haLive.ts) and the client stores.
@@ -109,6 +110,8 @@ export type HomeUpdate =
   | { kind: 'news' }
   // Which calendars are shown changed: reload the calendar
   | { kind: 'calendar' }
+  // The side panel's page order changed (GET /api/side-pages)
+  | { kind: 'pages', order: SidePageKey[] }
   // The household theme changed (Settings or Home Assistant)
   | { kind: 'theme', theme: ThemeId }
 

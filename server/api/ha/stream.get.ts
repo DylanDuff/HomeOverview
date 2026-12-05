@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
   for (const update of haSnapshot()) push(update)
   // Not HA state, but part of the snapshot so a waking frame catches up
   push({ kind: 'theme', theme: await getTheme() })
+  push({ kind: 'pages', order: await getPageOrder() })
   // Not part of HA's state, but a dashboard that was asleep may have missed a change
   // (skipped if HA is unreachable for the default layout). Not awaited: a
   // push waits for the client to read, which can't start until send() below.

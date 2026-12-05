@@ -223,6 +223,10 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   SSR and hydration use defaults. Add a setting there plus a `SettingsRow`.
 - The settings page is SSR'd: branch templates on `useOnFrame()`, never
   `useKiosk().available` (server and frame would render different DOM).
+- Side panel page order is household-wide: `SIDE_PAGE_KEYS`
+  (`shared/utils/sidePages.ts`), `GET/PUT /api/side-pages`, live
+  `{ kind: 'pages' }` update, `stores/sidePages.ts`, Settings > Panel pages.
+  Details: `docs/side-panel.md`.
 - Side panel: tucked off the right edge with a 1rem handle strip in its own
   padding. The handle taps or drags (`usePanelDrag`: inline transform while
   dragging, settles by flick speed or past halfway, then hands back to

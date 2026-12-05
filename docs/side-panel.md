@@ -28,3 +28,30 @@ drag, and captures the pointer so the drag continues off the strip.
 
 In `resize` mode only the panel moves during a drag; the main column's
 padding animates once it settles, as with a tap.
+
+## Pages
+
+The panel's content is a `SidePager`: swipeable pages with icon dots. The
+pages are `SIDE_PAGE_KEYS` in `shared/utils/sidePages.ts` (default order),
+labelled by `SIDE_PAGE_DETAILS` in `app/utils/sidePages.ts`. Each key has a
+matching slot in `pages/index.vue`.
+
+Their order is household-wide, set in Settings > Panel pages
+(`components/settings/PanelPages.vue`, up/down buttons like Home panel):
+
+- Stored in the `config` mount (`server/utils/sidePageConfig.ts`) behind
+  `GET/PUT /api/side-pages` (`{ order: SidePageKey[] }`).
+- `completePageOrder()` normalises every order, saved or submitted:
+  unknown and repeated keys are dropped and missing pages go on the end, so
+  every page always shows and a page added later appears without a save.
+- A save broadcasts `{ kind: 'pages', order }`; the stream's snapshot sends
+  it too, so a frame that slept catches up. `stores/sidePages.ts` is awaited
+  in `app.vue`, so SSR renders the panel in order.
+- The dashboard opens on the first page. If the order changes while it's
+  open, `SidePager` jumps (no animation) so the page in view stays in view.
+
+### Adding a page
+
+Add its key to `SIDE_PAGE_KEYS`, its label and icon to `SIDE_PAGE_DETAILS`,
+and a `<template #key>` slot in `pages/index.vue`. Saved orders pick it up
+at the end.

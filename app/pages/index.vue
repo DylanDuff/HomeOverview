@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import type { SidePage } from "~/components/SidePager.vue";
+import type { SidePageKey } from "#shared/utils/sidePages";
 
-type SidePanelKey = "home" | "calendar" | "lists" | "email"
+// Page order is household-wide, set in Settings > Panel pages
+const { order: pageOrder } = storeToRefs(useSidePagesStore())
+const pages = computed<SidePage<SidePageKey>[]>(() => pageOrder.value.map(key => ({ key, ...SIDE_PAGE_DETAILS[key] })))
 
-const pages: SidePage<SidePanelKey>[] = [
-  { key: "home", label: "Home", icon: "home-2" },
-  { key: "lists", label: "Lists", icon: "checklist-minimalistic" },
-  { key: "email", label: "Email", icon: "letter" },
-  { key: "calendar", label: "Calendar", icon: "calendar" },
-]
-
-const activePanel = ref<SidePanelKey>("home")
+// Opens on the first page
+const activePanel = ref<SidePageKey>(pageOrder.value[0]!)
 
 // Side panel starts tucked off the right edge with only a strip showing;
 // tapping that strip slides it in, tapping again hides it. How it makes

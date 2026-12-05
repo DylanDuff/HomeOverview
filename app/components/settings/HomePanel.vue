@@ -51,10 +51,7 @@ async function run(change: () => Promise<void>) {
 const save = (next: string[]) => run(() => homePanel.save(next))
 
 function move(index: number, offset: -1 | 1) {
-  const next = [...(entities.value ?? [])]
-  const [entity] = next.splice(index, 1)
-  next.splice(index + offset, 0, entity!)
-  save(next)
+  save(moveItem(entities.value ?? [], index, offset))
 }
 
 function remove(entityId: string) {
