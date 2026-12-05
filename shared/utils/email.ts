@@ -10,3 +10,11 @@ export function senderName(from: string): string {
 export function senderAddress(from: string): string {
   return (from.match(/<([^>]+)>/)?.[1] ?? from).trim().toLowerCase()
 }
+
+// "Energy Co <billing@example.com>" → "EC", "mum@example.com" → "M".
+// The avatar on each inbox row.
+export function senderInitials(from: string): string {
+  const name = senderName(from).replace(/@.*$/, '')
+  const words = name.split(/[\s._-]+/).filter(word => /\p{L}|\d/u.test(word))
+  return words.slice(0, 2).map(word => [...word.replace(/^[^\p{L}\d]+/u, '')][0] ?? '').join('').toUpperCase() || '?'
+}

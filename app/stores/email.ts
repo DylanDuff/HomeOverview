@@ -16,9 +16,13 @@ export const useEmailStore = defineStore('email', () => {
     if (data.value) data.value = { ...data.value, emails: change(data.value.emails) }
   }
 
+  // Every unread copy, so a message sent to two accounts reads as read on both
   async function markRead(email: Email) {
-    update(emails => emails.map(item => (item.id === email.id ? { ...item, unread: false } : item)))
-    await $fetch('/api/email/read', { method: 'POST', body: { id: email.id } })
+    const ids = [email, ...(email.copies ?? [])].filter(copy => copy.unread).map(copy => copy.id)
+    update(emails => emails.map(item => (item.id === email.id
+      ? { ...item, unread: false, copies: item.copies?.map(copy => ({ ...copy, unread: false })) }
+      : item)))
+    await Promise.all(ids.map(id => $fetch('/api/email/read', { method: 'POST', body: { id } })))
   }
 
   async function hideSender(email: Email) {
@@ -35,6 +39,7 @@ export const useEmailStore = defineStore('email', () => {
     hideSender,
     data,
     emails: computed(() => data.value?.emails ?? []),
+    accounts: computed(() => data.value?.accounts ?? []),
     configured: computed(() => data.value?.configured ?? false),
     pending: computed(() => status.value === 'pending'),
     error,

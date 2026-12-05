@@ -9,11 +9,24 @@ export interface Email {
   summary: string
   receivedAt?: string // ISO 8601
   account: string // The account's name from Settings
+  // Unread here or in any copy
+  unread: boolean
+  // The same message (by Message-ID) delivered to other accounts too.
+  // `account` is the first of them in Settings order; Mark as read marks
+  // every unread copy.
+  copies?: EmailCopy[]
+}
+
+export interface EmailCopy {
+  id: string
+  account: string
   unread: boolean
 }
 
 export interface EmailFeed {
   emails: Email[]
+  // Account names in Settings order, so the page can group by account
+  accounts: string[]
   // False until an account is added, so the page can say how to start
   configured: boolean
   generatedAt: string
