@@ -30,16 +30,16 @@ function plural(n: number, word: string) {
 </script>
 
 <template>
-  <!-- Greeting on the left, weather in the space to its right -->
-  <div class="flex items-start justify-between gap-8">
+  <!-- Greeting on the left, weather in the space to its right; stacked when the column is narrow -->
+  <div class="flex flex-col gap-6 @3xl:flex-row @3xl:items-start @3xl:justify-between @3xl:gap-8">
   <div class="flex flex-col gap-1 min-w-0">
-    <h1 class="text-2xl font-light mb-3 self-start" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
-    <h2 class="text-5xl text-(--ink-100) mb-2">{{ greeting }}, Dylan.</h2>
-    <h3 v-if="calendarCount || emailCount" class="text-5xl text-(--ink-100)">
+    <h1 class="text-lg @3xl:text-2xl font-light mb-3 self-start" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
+    <h2 class="text-3xl @3xl:text-5xl text-(--ink-100) mb-2">{{ greeting }}, Dylan.</h2>
+    <h3 v-if="calendarCount || emailCount" class="text-3xl @3xl:text-5xl text-(--ink-100)">
       You have
       <template v-if="calendarCount">{{ plural(calendarCount, 'event') }} &amp; </template>{{ plural(emailCount, 'email') }}.
     </h3>
-    <h3 v-else class="text-5xl text-(--ink-100) opacity-40">Loading…</h3>
+    <h3 v-else class="text-3xl @3xl:text-5xl text-(--ink-100) opacity-40">Loading…</h3>
   </div>
   <WeatherGlance />
   </div>

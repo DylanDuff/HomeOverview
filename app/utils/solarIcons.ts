@@ -38,6 +38,7 @@ export type SolarIconName =
   | 'settings'
   | 'snowflake'
   | 'stopwatch'
+  | 'square-arrow-right-up'
   | 'sun-2'
   | 'temperature'
   | 'tuning-2'

@@ -151,4 +151,29 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 .glance__pop--none {
   visibility: hidden;
 }
+
+/* Narrow column (phones, or resize mode with the panel open): stacked under
+   the greeting, so left-aligned, and the days share the full width instead
+   of a fixed column each. Matches SummaryHeader's @3xl breakpoint. */
+@container (width < 48rem) {
+  .glance {
+    align-items: stretch;
+  }
+
+  .glance__temp {
+    font-size: var(--text-5xl);
+  }
+
+  .glance__days {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .glance__day {
+    padding: 0 0.25rem;
+
+    &:first-child {
+      padding-left: 0;
+    }
+  }
+}
 </style>

@@ -96,6 +96,9 @@ main {
   height: 100%;
   min-width: 0;
   padding: var(--page-padding) var(--main-padding-right) var(--page-padding) var(--page-padding);
+  /* Children size to the column, not the viewport: it narrows on phones and
+     in resize mode with the panel open (SummaryHeader, WeatherGlance) */
+  container-type: inline-size;
 }
 
 /* Same duration and curve as the panel slide, so the two move together */
@@ -103,10 +106,13 @@ main {
   transition: padding-right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Resize mode, panel open: leave the panel's column plus the gap */
-.dashboard--narrow .dashboard__main {
-  --main-padding-right: calc(var(--panel-width) + var(--panel-gap) + var(--page-padding));
-  --bleed-right: var(--panel-gap);
+/* Resize mode, panel open: leave the panel's column plus the gap. Not on
+   phones, where the panel covers the page (below) */
+@media (width >= 48rem) {
+  .dashboard--narrow .dashboard__main {
+    --main-padding-right: calc(var(--panel-width) + var(--panel-gap) + var(--page-padding));
+    --bleed-right: var(--panel-gap);
+  }
 }
 
 /* Overlays the page's right side when open. Only `transform` animates, so
@@ -167,6 +173,27 @@ main {
   .panel-handle:active & {
     height: 4.5rem;
     background: var(--ink-70);
+  }
+}
+
+/* Tablets: a quarter of the width is too narrow for the panel's controls */
+@media (48rem <= width < 64rem) {
+  main {
+    --panel-width: max(calc((100% - 2 * var(--page-padding) - var(--panel-gap)) / 4), 18rem);
+  }
+}
+
+/* Phones: a quarter-width column is unusably narrow, so the panel becomes a
+   full-width sheet over the page in both modes, opaque like overlay. */
+@media (width < 48rem) {
+  main {
+    --page-padding: 1rem;
+    --panel-width: calc(100% - 2 * var(--page-padding));
+  }
+
+  .dashboard__panel .action-items-sidebar {
+    background: var(--surface);
+    box-shadow: var(--shadow-panel);
   }
 }
 </style>
