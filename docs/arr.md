@@ -6,8 +6,12 @@ with progress, what airs or releases in the coming week, and what was
 imported lately. It's read-only. Seerr's pending requests sit at the top of
 the same page ([seerr.md](seerr.md)), since they're the only thing to act on.
 
-Each of Seerr, Sonarr and Radarr is optional. A section only shows when its
-server is set up, and the page itself is hidden until any one is
+Each of Seerr, Sonarr and Radarr is optional. Every section (Requests,
+Downloading, Coming up, Recently added) only shows while it has items, so a
+server that isn't set up never shows one. A server that can't be read still
+shows its error. When every section is empty and nothing failed, the page
+shows one quiet line instead (`quiet` in `MediaPage.vue`). The page itself
+is hidden until any server is set up
 (`PAGE_REQUIREMENTS.media`, see
 [side-panel.md](side-panel.md#integration-pages-hidden-until-set-up)).
 

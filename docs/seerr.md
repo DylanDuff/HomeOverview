@@ -18,7 +18,8 @@ Overseerr and Jellyseerr), and approves or declines them from the wall.
 
 LAN addresses are allowed, since Seerr normally lives on the home network.
 
-The Requests section only shows while Seerr is saved. The Media page also
+The Requests section only shows while requests are waiting (or Seerr
+can't be read), so never while Seerr isn't saved. The Media page also
 carries Sonarr and Radarr ([arr.md](arr.md)) and is hidden from the panel
 until any of the three is saved (see
 [side-panel.md](side-panel.md#integration-pages-hidden-until-set-up)).
