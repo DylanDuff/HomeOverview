@@ -1,6 +1,6 @@
 // The side panel's pages, in their default order. Which order the panel
 // shows them in is household-wide (server/utils/sidePageConfig.ts).
-export const SIDE_PAGE_KEYS = ['home', 'lists', 'email', 'calendar'] as const
+export const SIDE_PAGE_KEYS = ['home', 'lists', 'email', 'calendar', 'requests'] as const
 
 export type SidePageKey = typeof SIDE_PAGE_KEYS[number]
 

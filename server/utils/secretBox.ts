@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 
-// Encrypts secrets (IMAP passwords) before they reach Nitro storage, with
+// Encrypts secrets (IMAP passwords, the Seerr API key) before they reach Nitro storage, with
 // AES-256-GCM keyed from NUXT_EMAIL_KEY. The key lives only in the server's
 // environment, so a copied or backed-up .data folder doesn't leak passwords.
 // Changing the key makes saved secrets unreadable (they must be re-entered).

@@ -196,6 +196,17 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   (`server/utils/secretBox.ts`) before hitting the `config` mount. Never
   return them to the page; blank on edit = keep. Details: `docs/email.md`.
 
+## Seerr requests
+
+- Side panel page `requests` lists Seerr's pending requests with Approve /
+  Decline (Decline needs a second tap) and a long-press menu. Server-side
+  only: `server/utils/seerr.ts` polls every 60s and broadcasts
+  `{ kind: 'seerr', feed }`; approve/decline go through
+  `POST /api/seerr/requests/:id`.
+- Settings > Seerr saves URL + API key (`server/utils/seerrConfig.ts`), the
+  key sealed with `NUXT_EMAIL_KEY` like IMAP passwords and never returned.
+  Details: `docs/seerr.md`.
+
 ## Wall frame kiosk
 
 - The frame's WebView exposes `window.HomeHQ` (screen sleep/dim/wake,

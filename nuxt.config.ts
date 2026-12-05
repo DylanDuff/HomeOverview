@@ -35,7 +35,8 @@ export default defineNuxtConfig({
     mcpToken: '',
     cfAccessTeamDomain: '',
     cfAccessAud: '',
-    // Encrypts saved IMAP passwords (server/utils/secretBox.ts, docs/email.md).
+    // Encrypts saved IMAP passwords and the Seerr API key
+    // (server/utils/secretBox.ts, docs/email.md, docs/seerr.md).
     // Settings > Email can't add accounts until NUXT_EMAIL_KEY is set.
     emailKey: '',
     // Home Assistant MQTT bridge (server/utils/mqttBridge.ts, docs/mqtt.md).
