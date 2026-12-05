@@ -1,16 +1,18 @@
-import { DEFAULT_THEME, isThemeId, type ThemeId } from '#shared/types/theme'
+import { DEFAULT_THEME, isThemeId, themeBackdrop, type ThemeId } from '#shared/types/theme'
 import { THEME_DETAILS } from '~/utils/themes'
 
 // The household theme (server/utils/themeConfig.ts). Fetched during SSR so
 // the first paint already has it; live changes arrive via applyTheme().
-// app.vue puts the id on <html data-theme> and hides the sky for themes
-// without one.
+// app.vue puts the id on <html data-theme> and draws the theme's backdrop
+// (sky, background photo or none).
 export const useThemeStore = defineStore('theme', () => {
   const request = useFetch<ThemeId>('/api/theme', { key: 'theme' })
   const { data } = request
 
   const theme = computed<ThemeId>(() => (isThemeId(data.value) ? data.value : DEFAULT_THEME))
   const details = computed(() => THEME_DETAILS[theme.value])
+  // What's drawn behind the page: the sky, the background photo, or nothing
+  const backdrop = computed(() => themeBackdrop(theme.value))
 
   // A change that already happened on the server (live stream)
   function applyTheme(id: ThemeId) {
@@ -32,5 +34,5 @@ export const useThemeStore = defineStore('theme', () => {
     }
   }
 
-  return { theme, details, applyTheme, setTheme, ready: () => request }
+  return { theme, details, backdrop, applyTheme, setTheme, ready: () => request }
 })

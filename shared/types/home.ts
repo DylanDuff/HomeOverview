@@ -1,3 +1,4 @@
+import type { BackdropPhoto } from '#shared/types/backdrop'
 import type { ArrFeed } from '#shared/types/arr'
 import type { EmailFeed } from '#shared/types/email'
 import type { Presence, ScreenCommand } from '#shared/types/kiosk'
@@ -111,7 +112,6 @@ export type HomeUpdate =
   | { kind: 'arr', feed: ArrFeed }
   | { kind: 'presence', presence: Presence }
   | { kind: 'screen', command: ScreenCommand }
-  | { kind: 'theme', theme: ThemeId }
   // The feed list changed: reload News
   | { kind: 'news' }
   // Which calendars are shown changed: reload the calendar
@@ -121,6 +121,8 @@ export type HomeUpdate =
   | ({ kind: 'pages' } & SidePages)
   // The household theme changed (Settings or Home Assistant)
   | { kind: 'theme', theme: ThemeId }
+  // The background photo changed (settings, or topic rotation)
+  | { kind: 'backdrop', photo: BackdropPhoto | null }
 
 // A Home Assistant calendar and whether the dashboard shows it
 // (GET/PUT /api/calendars)

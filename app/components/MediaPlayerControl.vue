@@ -76,8 +76,8 @@ const subline = computed(() => [
 }
 
 .media-player--on {
-  background: rgba(var(--media-rgb), 0.12);
-  border-color: rgba(var(--media-rgb), 0.15);
+  background: var(--media-on);
+  border-color: var(--media-on-edge);
 }
 
 .media-player__off {

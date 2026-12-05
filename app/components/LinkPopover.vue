@@ -132,7 +132,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border: 1px solid var(--surface-edge);
   box-shadow: var(--shadow-overlay);
   overflow: hidden;
-  font-family: var(--font-figtree);
+  font-family: var(--font-body);
 }
 
 .link-popover__header {

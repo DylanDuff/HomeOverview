@@ -59,8 +59,10 @@
   --tile-on-icon: rgba(255, 220, 120, 0.9);
   --tile-on-text: var(--ink-90);
   --tile-on-detail: rgba(255, 220, 120, 0.8);
-  /* Playing media tile */
+  /* Playing media tile: accent colour, and the tile's fill and edge */
   --media-rgb: 160, 185, 255;
+  --media-on: rgba(var(--media-rgb), 0.12);
+  --media-on-edge: rgba(var(--media-rgb), 0.15);
 
   /* Chosen option in a segmented control */
   --selected: var(--ink-20);
@@ -86,6 +88,25 @@
   --calendar-3: rgb(255, 160, 120);
   --calendar-4: rgb(120, 220, 160);
   --calendar-5: rgb(255, 210, 80);
+
+  /* Type. Display = the greeting lines in the header */
+  --font-body: var(--font-figtree);
+  --font-display: var(--font-body);
+  --display-weight: 400;
+  --display-tracking: normal;
+  /* Rule under section labels (Latest updates, News) */
+  --rule: var(--ink-10);
+  --rule-width: 1px;
+  /* Behind a summary priority phrase at rest (a highlighter); none = weight only */
+  --priority-mark: none;
+  --priority-mark-pad: 0;
+  /* Background photo themes: shade over the photo so text stays readable
+     (wide screens / under 48rem), and the shadow on text drawn on it */
+  --photo-scrim: none;
+  --photo-scrim-narrow: none;
+  --photo-text-shadow: none;
+  /* Page texture over --page-bg (an image or gradient), e.g. Linen's weave */
+  --page-texture: none;
 
   /* Corner shapes beyond Tailwind's --radius-* scale (which themes may
      also override): fully rounded ends, and circles */
@@ -118,7 +139,8 @@
 }
 
 body {
-  background: var(--page-bg);
+  background-color: var(--page-bg);
+  background-image: var(--page-texture);
   color-scheme: var(--color-scheme);
 }
 
@@ -156,7 +178,7 @@ main {
   min-width: 100%;
   display: flex;
   flex-direction: column;
-  font-family: var(--font-figtree);
+  font-family: var(--font-body);
   color: var(--ink-80);
 }
 .action-items-sidebar {
@@ -202,7 +224,7 @@ main {
     font-size: var(--text-xs);
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    border-bottom: 1px solid var(--ink-10);
+    border-bottom: var(--rule-width) solid var(--rule);
     width: 100%;
     padding-bottom: 0.5rem;
   }

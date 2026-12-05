@@ -45,7 +45,7 @@ Example automation action:
   target:
     entity_id: select.homeview_frame_theme
   data:
-    option: paper
+    option: ink
 ```
 
 ## How it works

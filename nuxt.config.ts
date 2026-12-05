@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import { resolveModule } from 'nuxt/kit'
+import { THEMES } from './shared/types/theme'
 
 // Pinia's export map sends node + production to dist/pinia.prod.cjs. The SSR
 // build inlines that, Rollup turns its require('vue') into a default import
@@ -60,6 +61,8 @@ export default defineNuxtConfig({
       // Household settings shared by every device (news feeds, email
       // accounts with their passwords encrypted)
       config: { driver: 'fs', base: './.data/config' },
+      // Uploaded background photo (Settings > Appearance)
+      backdrop: { driver: 'fs', base: './.data/backdrop' },
     },
   },
   alias: {
@@ -89,7 +92,11 @@ export default defineNuxtConfig({
     },
   },
   // Themes override main.css tokens, so they load after it
-  css: ['~/assets/css/main.css', '~/assets/css/themes/paper.css'],
+  css: [
+    '~/assets/css/main.css',
+    // One file per theme (app/assets/css/themes/<id>.css); Sky is main.css
+    ...THEMES.filter(theme => theme !== 'default').map(theme => `~/assets/css/themes/${theme}.css`),
+  ],
   vite: {
     plugins: [tailwindcss()],
     css: {

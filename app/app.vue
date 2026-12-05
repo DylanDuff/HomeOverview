@@ -27,8 +27,16 @@ await Promise.race([
 // override the :root tokens.
 const themeStore = useThemeStore()
 await Promise.all([themeStore.ready(), useSidePagesStore().ready()])
-const { theme, details: themeDetails } = storeToRefs(themeStore)
-useHead({ htmlAttrs: { 'data-theme': theme } })
+const { theme, details: themeDetails, backdrop } = storeToRefs(themeStore)
+useHead({
+  htmlAttrs: { 'data-theme': theme },
+  // A theme's own typeface, only while it's on
+  link: computed(() => themeDetails.value.font ? [{ rel: 'stylesheet', href: themeDetails.value.font }] : []),
+})
+// Background photo for themes that show one; fetched with the theme so the
+// first paint has it
+const backdropStore = useBackdropStore()
+await backdropStore.ready()
 
 // Clock hour remapped so the scene's 6:00/18:00 anchors land on real sunrise/sunset
 const solarHour = computed(() => {
@@ -185,7 +193,7 @@ onBeforeUnmount(() => {
 
 <template>
   <SceneBackground
-    v-if="themeDetails.sky"
+    v-if="backdrop === 'sky'"
     :hour="shaderHour"
     :anchors="anchors"
     :star-settings="starSettings"
@@ -193,6 +201,7 @@ onBeforeUnmount(() => {
     :sun-settings="sunSettings"
     :moon-settings="moonSettings"
   />
+  <PhotoBackdrop v-if="backdrop === 'photo'" />
   <NuxtPage />
   <LinkPopover />
 </template>

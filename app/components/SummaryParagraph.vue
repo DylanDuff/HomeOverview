@@ -66,11 +66,15 @@ onBeforeUnmount(() => clearTimeout(closeTimer))
    The underline appears while its context is open. */
 .summary__priority {
   display: inline;
-  padding: 0;
   font: inherit;
   font-weight: 500;
   color: var(--ink-100);
-  background: none;
+  /* A theme's highlighter, if any; wraps cleanly across lines */
+  background: var(--priority-mark);
+  padding: 0 var(--priority-mark-pad);
+  border-radius: var(--radius-sm);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   border: 0;
   cursor: pointer;
   text-decoration: underline;

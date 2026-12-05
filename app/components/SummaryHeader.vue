@@ -37,13 +37,22 @@ function plural(n: number, word: string) {
   <div class="flex flex-col gap-6 @3xl:flex-row @3xl:items-start @3xl:justify-between @3xl:gap-8">
   <div class="flex flex-col gap-1 min-w-0">
     <h1 class="text-lg @3xl:text-2xl font-light mb-3 self-start" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
-    <h2 class="text-3xl @3xl:text-5xl text-(--ink-100) mb-2">{{ greeting }}, Dylan.</h2>
-    <h3 v-if="calendarCount || emailCount" class="text-3xl @3xl:text-5xl text-(--ink-100)">
+    <h2 class="summary-greeting text-3xl @3xl:text-5xl text-(--ink-100) mb-2">{{ greeting }}, Dylan.</h2>
+    <h3 v-if="calendarCount || emailCount" class="summary-greeting text-3xl @3xl:text-5xl text-(--ink-100)">
       You have
       <template v-if="calendarCount">{{ plural(calendarCount, 'event') }} &amp; </template>{{ plural(emailCount, 'email') }}.
     </h3>
-    <h3 v-else class="text-3xl @3xl:text-5xl text-(--ink-100) opacity-40">Loading…</h3>
+    <h3 v-else class="summary-greeting text-3xl @3xl:text-5xl text-(--ink-100) opacity-40">Loading…</h3>
   </div>
   <WeatherGlance />
   </div>
 </template>
+
+<style scoped>
+/* Themes restyle the greeting through these tokens (main.css) */
+.summary-greeting {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+</style>
