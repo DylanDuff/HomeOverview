@@ -29,6 +29,16 @@ drag, and captures the pointer so the drag continues off the strip.
 In `resize` mode only the panel moves during a drag; the main column's
 padding animates once it settles, as with a tap.
 
+## Tapping outside to close
+
+While the panel covers the page (overlay mode, or any mode under 48rem
+where it's a full-width sheet), `.panel-backdrop` sits over the page just
+under the panel. A tap on it closes the panel and does nothing else: it
+closes on `click`, not `pointerdown`, so the tap's click can't reach what
+was underneath. It's hidden in resize mode from 48rem up (nothing is
+covered) and when the panel is pinned. While it's up, the page behind
+doesn't scroll.
+
 ## Pinned on large screens
 
 At `>= 64rem`, on anything but the frame, the panel is pinned open beside

@@ -49,6 +49,11 @@ onMounted(() => {
         <LatestUpdates />
         <News />
       </div>
+      <!-- While the panel covers the page, a tap anywhere else closes it and
+           does nothing else. Closes on click, not pointerdown, so the tap's
+           click can't land on what was underneath. CSS hides it where the
+           panel sits beside the content (resize mode, pinned). -->
+      <div v-if="panelOpen" class="panel-backdrop" aria-hidden="true" @click="panelOpen = false" />
       <div
         ref="panel"
         class="dashboard__panel"
@@ -121,6 +126,21 @@ main {
   .dashboard--narrow .dashboard__main {
     --main-padding-right: calc(var(--panel-width) + var(--panel-gap) + var(--page-padding));
     --bleed-right: var(--panel-gap);
+  }
+}
+
+/* Transparent tap catcher over the page, just under the panel */
+.panel-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+}
+
+/* Resize mode makes room beside the panel from 48rem up, so nothing is
+   covered and the page stays usable */
+@media (width >= 48rem) {
+  .dashboard--resize .panel-backdrop {
+    display: none;
   }
 }
 
@@ -208,7 +228,8 @@ main {
     transition: none;
   }
 
-  :root:not([data-frame]) .panel-handle {
+  :root:not([data-frame]) .panel-handle,
+  :root:not([data-frame]) .panel-backdrop {
     display: none;
   }
 
