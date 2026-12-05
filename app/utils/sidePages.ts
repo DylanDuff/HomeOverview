@@ -16,5 +16,5 @@ export const SIDE_PAGE_DETAILS: Record<SidePageKey, SidePageDetails> = {
   lists: { label: 'Lists', icon: 'checklist-minimalistic' },
   email: { label: 'Email', icon: 'letter' },
   calendar: { label: 'Calendar', icon: 'calendar' },
-  requests: { label: 'Requests', icon: 'clapperboard-play', setup: { label: 'Seerr', section: 'seerr' } },
+  media: { label: 'Media', icon: 'clapperboard-play', setup: { label: 'Seerr, Sonarr or Radarr', section: 'media' } },
 }

@@ -198,14 +198,27 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 ## Seerr requests
 
-- Side panel page `requests` (hidden until Seerr is set up) lists Seerr's pending requests with Approve /
+- The Requests section of side panel page `media` (shown while Seerr is set up) lists Seerr's pending requests with Approve /
   Decline (Decline needs a second tap) and a long-press menu. Server-side
   only: `server/utils/seerr.ts` polls every 60s and broadcasts
   `{ kind: 'seerr', feed }`; approve/decline go through
   `POST /api/seerr/requests/:id`.
-- Settings > Seerr saves URL + API key (`server/utils/seerrConfig.ts`), the
+- Settings > Media saves URL + API key (`server/utils/seerrConfig.ts`), the
   key sealed with `NUXT_EMAIL_KEY` like IMAP passwords and never returned.
   Details: `docs/seerr.md`.
+
+## Sonarr / Radarr
+
+- Read-only sections of the `media` page under Seerr's requests:
+  Downloading (queue), Coming up (7-day calendar), Recently added
+  (imports). `server/utils/arr.ts` polls both every 60s, merges into one
+  `ArrFeed`, broadcasts `{ kind: 'arr', feed }`. A failing server keeps its
+  last lists. Season packs group by `downloadId`.
+- Each server optional, saved in Settings > Media via
+  `/api/arr/:service/config` (`server/utils/arrConfig.ts`), key sealed like
+  Seerr's. Posters proxy through `/api/arr/poster/:service/:id` so the page
+  never needs the key. `settings/ServiceServer.vue` is the shared
+  address + key form (Seerr uses it too). Details: `docs/arr.md`.
 
 ## Wall frame kiosk
 
@@ -244,7 +257,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - Side panel page order is household-wide: `SIDE_PAGE_KEYS`
   (`shared/utils/sidePages.ts`), `GET/PUT /api/side-pages`, live
   `{ kind: 'pages' }` update, `stores/sidePages.ts`, Settings > Panel pages.
-  Integration pages (Requests/Seerr) stay hidden until set up: a check in
+  Integration pages (Media: Seerr/Sonarr/Radarr) stay hidden until set up: a check in
   `PAGE_REQUIREMENTS` (`server/utils/sidePageConfig.ts`), `setup` in
   `SIDE_PAGE_DETAILS`, and `publishSidePages()` on save/remove.
   Details: `docs/side-panel.md`.

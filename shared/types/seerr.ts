@@ -1,5 +1,5 @@
 // Media requests waiting for approval on the household's Seerr server
-// (Settings > Seerr). Shown on the side panel's Requests page.
+// (Settings > Media). Shown on the Media page's Requests section.
 
 export type SeerrMediaType = 'movie' | 'tv'
 

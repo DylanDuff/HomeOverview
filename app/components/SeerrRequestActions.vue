@@ -19,7 +19,7 @@ const { busy, error, decide } = useSeerrDecision(() => props.request, () => emit
   >
     <div class="request-actions">
       <div class="request-actions__details">
-        <SeerrPoster class="request-actions__poster" :src="request.posterUrl" :title="request.title" />
+        <MediaPoster class="request-actions__poster" :src="request.posterUrl" :title="request.title" />
         <div class="request-actions__text">
           <span class="request-actions__kind">{{ requestKind(request) }}</span>
           <p v-if="request.overview" class="request-actions__overview">{{ request.overview }}</p>

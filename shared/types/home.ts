@@ -1,3 +1,4 @@
+import type { ArrFeed } from '#shared/types/arr'
 import type { EmailFeed } from '#shared/types/email'
 import type { Presence, ScreenCommand } from '#shared/types/kiosk'
 import type { SeerrFeed } from '#shared/types/seerr'
@@ -106,6 +107,8 @@ export type HomeUpdate =
   | { kind: 'emails', feed: EmailFeed }
   // Seerr's pending requests changed (polled, or approved/declined here)
   | { kind: 'seerr', feed: SeerrFeed }
+  // Sonarr / Radarr downloads, calendar or imports changed (polled)
+  | { kind: 'arr', feed: ArrFeed }
   | { kind: 'presence', presence: Presence }
   | { kind: 'screen', command: ScreenCommand }
   | { kind: 'theme', theme: ThemeId }

@@ -19,6 +19,8 @@ export default defineEventHandler(async (event) => {
   push({ kind: 'pages', ...await getSidePages() })
   const seerr = currentSeerrFeed()
   if (seerr) push({ kind: 'seerr', feed: seerr })
+  const arr = currentArrFeed()
+  if (arr) push({ kind: 'arr', feed: arr })
   // Not part of HA's state, but a dashboard that was asleep may have missed a change
   // (skipped if HA is unreachable for the default layout). Not awaited: a
   // push waits for the client to read, which can't start until send() below.

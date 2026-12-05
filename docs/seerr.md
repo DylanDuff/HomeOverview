@@ -1,6 +1,7 @@
 # Seerr requests
 
-The side panel's Requests page lists media requests waiting for approval on
+The Requests section at the top of the side panel's Media page lists media
+requests waiting for approval on
 the household's [Seerr](https://docs.seerr.dev) server (the successor to
 Overseerr and Jellyseerr), and approves or declines them from the wall.
 
@@ -10,15 +11,16 @@ Overseerr and Jellyseerr), and approves or declines them from the wall.
    The same key seals the Seerr API key, so there is no second secret to
    manage.
 2. In Seerr: Settings > General > API Key, copy the key.
-3. Settings > Seerr > Add Seerr: the address with its port (e.g.
+3. Settings > Media > Add Seerr: the address with its port (e.g.
    `http://192.168.1.20:5055`) and the key. The server calls
    `GET /api/v1/auth/me` before saving, so a wrong address or key shows up
    there, as does a key whose user lacks `ADMIN` or `MANAGE_REQUESTS`.
 
 LAN addresses are allowed, since Seerr normally lives on the home network.
 
-The Requests page is hidden from the panel until Seerr is saved, and
-disappears again if it's removed (see
+The Requests section only shows while Seerr is saved. The Media page also
+carries Sonarr and Radarr ([arr.md](arr.md)) and is hidden from the panel
+until any of the three is saved (see
 [side-panel.md](side-panel.md#integration-pages-hidden-until-set-up)).
 
 ## Security
@@ -51,7 +53,7 @@ disappears again if it's removed (see
 - Saving or removing the server restarts the poll (`restartSeerrSync()`).
 
 Posters load straight from `image.tmdb.org` (w185). If one fails (no poster,
-frame offline) `SeerrPoster` shows a placeholder.
+frame offline) `MediaPoster` shows a placeholder.
 
 ## Approving and declining
 

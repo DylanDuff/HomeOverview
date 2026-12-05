@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { SeerrRequest } from '#shared/types/seerr'
 
-// The side panel's Requests page: media requests waiting on Seerr
-// (Settings > Seerr). Approve or decline on each row; long press a row for
+// The Media page's Requests section: media requests waiting on Seerr
+// (Settings > Media). Approve or decline on each row; long press a row for
 // its synopsis and the same choices (SeerrRequestActions). Docs: docs/seerr.md.
 const { data: feed, requests, pending, error } = storeToRefs(useSeerrStore())
 
@@ -25,25 +25,17 @@ function itemPress(item: SeerrRequest) {
 </script>
 
 <template>
-  <div class="overview-pane_group">
-    <template v-if="pending">
-      <div class="request-list">
-        <div v-for="n in 3" :key="n" class="request-skeleton" />
-      </div>
-    </template>
-
-    <p v-else-if="error || !feed" class="status-msg">Failed to load requests.</p>
-
-    <p v-else-if="!feed.configured" class="status-msg">Add your Seerr server in Settings to approve requests here.</p>
-
+  <!-- A Media page section; left out while Seerr isn't set up -->
+  <MediaSection v-if="pending || error || feed?.configured" title="Requests" :count="requests.length" :loading="pending">
+    <MediaNote v-if="error || !feed" error>Failed to load requests.</MediaNote>
     <template v-else>
-      <p v-if="feed.error" class="status-msg status-msg--error">{{ feed.error }}</p>
-      <ul v-if="requests.length" class="request-list">
+      <MediaNote v-if="feed.error" error>{{ feed.error }}</MediaNote>
+      <ul v-if="requests.length">
         <SeerrRequestItem v-for="item in requests" :key="item.id" :request="item" v-on="itemPress(item)" />
       </ul>
-      <p v-else-if="!feed.error" class="status-msg">No requests waiting.</p>
+      <MediaNote v-else-if="!feed.error">No requests waiting.</MediaNote>
     </template>
-  </div>
+  </MediaSection>
 
   <!-- Teleported so the overlay isn't clipped by the side panel -->
   <Teleport to="body">
@@ -53,37 +45,3 @@ function itemPress(item: SeerrRequest) {
   </Teleport>
 </template>
 
-<style scoped>
-.status-msg {
-  font-size: var(--text-base);
-  opacity: 0.5;
-}
-
-.status-msg--error {
-  margin-bottom: 0.6rem;
-  font-size: var(--text-sm);
-  color: var(--danger);
-  opacity: 1;
-}
-
-.request-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.request-skeleton {
-  height: 6.5rem;
-  border-radius: var(--radius-sm);
-  background: var(--ink-10);
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-</style>

@@ -74,13 +74,15 @@ Their order is household-wide, set in Settings > Panel pages
 - The dashboard opens on the first page. If the order changes while it's
   open, `SidePager` jumps (no animation) so the page in view stays in view.
 
-Pages: Home, Lists, Email, Calendar and Requests ([seerr.md](seerr.md)).
-Row actions on Email and Requests use a long press (`useLongPress`) that
+Pages: Home, Lists, Email, Calendar and Media (Seerr requests, then Sonarr /
+Radarr: [seerr.md](seerr.md), [arr.md](arr.md)). The Media page replaced
+Requests; `completePageOrder()` maps a saved `requests` key to `media`.
+Row actions on Email and Seerr requests use a long press (`useLongPress`) that
 opens a `ControlOverlay` menu.
 
 ### Integration pages (hidden until set up)
 
-A page backed by an integration (Requests needs Seerr) isn't shown until
+A page backed by an integration (Media needs Seerr, Sonarr or Radarr) isn't shown until
 that integration is configured, rather than sitting there empty.
 
 - `PAGE_REQUIREMENTS` in `server/utils/sidePageConfig.ts` maps a page key to
