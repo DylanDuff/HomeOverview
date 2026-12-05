@@ -61,8 +61,8 @@ Saves broadcast `{ kind: 'panel', entities }` on the live stream, and the
 stream sends the current layout on every connect, so a frame that was asleep
 catches up.
 
-Editing: Settings (long-press the time, or "Edit devices" under the tiles)
-→ Home panel devices. Move up/down, remove, or "Add a device" to pick from
+Editing: Settings > Home panel (long-press the time, or "Edit devices" under
+the tiles, which opens `/settings/home-panel` directly). Move up/down, remove, or "Add a device" to pick from
 HA grouped by area. An entity on the panel that HA no longer reports is
 skipped on the panel and flagged in Settings so it can be removed.
 
@@ -86,4 +86,4 @@ Live updates: lights arrive as `{ kind: 'light' }`, everything in
 - `LightSwatches.vue` + `app/utils/lightColor.ts`: swatches. Their colours
   are the light's output (kelvin → RGB, hue → RGB), so they're data rather
   than theme colours.
-- `HomePanelSettings.vue`: the Settings section.
+- `components/settings/HomePanel.vue`: the Settings > Home panel section.

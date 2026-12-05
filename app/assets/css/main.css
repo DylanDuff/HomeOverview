@@ -32,7 +32,7 @@
 
   /* Behind everything; the sky covers it in themes that show one */
   --page-bg: rgb(18, 22, 44);
-  /* Opaque panels (settings sheet, overlay side panel) and the link popover */
+  /* Opaque panels (overlay side panel) and the link popover */
   --surface: rgb(18, 22, 44);
   --surface-popover: rgba(14, 18, 38, 0.92);
   --surface-edge: var(--ink-10);

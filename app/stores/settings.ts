@@ -1,5 +1,6 @@
 // Per-device preferences (the wall frame keeps its own), saved in
-// localStorage. Loaded after mount so SSR and hydration use the defaults.
+// localStorage. Loaded in app.vue's onMounted so SSR and hydration use the
+// defaults, whichever page the app starts on. Edited on /settings.
 
 export type PanelMode = 'overlay' | 'resize'
 
@@ -51,7 +52,6 @@ const VALID: { [K in keyof Settings]: (value: unknown) => boolean } = {
 
 export const useSettingsStore = defineStore('settings', () => {
   const settings = reactive<Settings>({ ...DEFAULTS })
-  const isOpen = ref(false)
 
   function load() {
     try {
@@ -76,9 +76,6 @@ export const useSettingsStore = defineStore('settings', () => {
 
   return {
     ...toRefs(settings),
-    isOpen,
     load,
-    open: () => { isOpen.value = true },
-    close: () => { isOpen.value = false },
   }
 })

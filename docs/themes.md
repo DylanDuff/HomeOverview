@@ -22,7 +22,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | HTTP API                                | `server/api/theme.get.ts`, `theme.put.ts` |
 | Client state                            | `app/stores/theme.ts` (`useThemeStore`) |
 | Applies `data-theme`, hides the sky     | `app/app.vue`                          |
-| Picker                                  | `app/components/SettingsSheet.vue`     |
+| Picker                                  | `app/components/settings/Appearance.vue` |
 
 ## How a theme is applied
 
@@ -119,7 +119,7 @@ iframe's styles.
    and add the file to `css` in `nuxt.config.ts` after `main.css`.
 4. Check it in a production build (`pnpm build && pnpm start`): Settings,
    side panel (all four tabs, lights on and off), brightness slider and
-   swatches, climate overlay, Settings > Home panel devices, link
+   swatches, climate overlay, Settings > Home panel, link
    popover.
 
 Home Assistant and the Settings picker pick the new id up automatically.

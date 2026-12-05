@@ -78,8 +78,9 @@ watch(formattedDate, () => {
   moonSettings.phase = moonPhaseForDate(new Date())
 })
 
-// Scene debug panel (Tweakpane): a per-device setting in the Settings sheet
-const { debugPanel } = storeToRefs(useSettingsStore())
+// Scene debug panel (Tweakpane): a per-device setting (Settings > Advanced)
+const settings = useSettingsStore()
+const { debugPanel } = storeToRefs(settings)
 
 async function openDebugPane() {
   if (pane) return
@@ -160,12 +161,17 @@ function closeDebugPane() {
 }
 
 onMounted(() => {
+  // Saved per-device settings. Here rather than in a page so they load
+  // whichever route the app starts on. Children mount first, but nothing
+  // they do in onMounted depends on the saved values (index.vue only
+  // enables its transitions a couple of frames later).
+  settings.load()
+
   shaderHour.value = solarHour.value
   timeControl.hour = solarHour.value
   if (weatherPreset.value) applyPreset(weatherPreset.value, true)
   moonSettings.phase = moonPhaseForDate(new Date())
 
-  // Settings load in the page's onMounted, which runs before this one
   watch(debugPanel, open => (open ? openDebugPane() : closeDebugPane()), { immediate: true })
 })
 
@@ -188,5 +194,4 @@ onBeforeUnmount(() => {
   />
   <NuxtPage />
   <LinkPopover />
-  <SettingsSheet />
 </template>

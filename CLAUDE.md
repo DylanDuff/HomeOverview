@@ -64,7 +64,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - Cloud preset comes from the current forecast entry's condition id
   (`presetForCondition()`); moon phase from `moonPhaseForDate()`. The moon's
   arc also follows phase (transit at 12h + phase × 24h, scene scale).
-- Settings > Scene debug panel (per device) opens a Tweakpane panel that can
+- Settings > Advanced > Scene debug panel (per device) opens a Tweakpane panel that can
   override hour, preset and moon. Turning it off returns the sky to real time.
 - `useCloudLayer` integrates speed into its time uniform on the JS side; don't
   multiply elapsed time by speed in GLSL (speed changes would jump the clouds).
@@ -184,10 +184,18 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 ## Settings and side panel
 
+- Settings is a page, `/settings/:section?` (`pages/settings/[[section]].vue`),
+  opened by long-pressing the header's time line or "Edit devices". Sections
+  are entries in its `SECTIONS` list, each a component in
+  `components/settings/` (auto-imported as `Settings*`), built from
+  `SettingsGroup` / `SettingsRow` / `SettingsItem` / `SettingsButton` /
+  `SettingsIconButton`. Responsive: one column with section pills under
+  48rem. Details and how to add a section: `docs/settings.md`.
 - Per-device settings live in `stores/settings.ts` (localStorage key
-  `home-overview:settings`), loaded in `pages/index.vue` `onMounted` so SSR
-  and hydration use defaults. Add a setting there plus a row in
-  `SettingsSheet.vue` (opened by long-pressing the header's time line).
+  `home-overview:settings`), loaded in `app.vue` `onMounted` (any route) so
+  SSR and hydration use defaults. Add a setting there plus a `SettingsRow`.
+- The settings page is SSR'd: branch templates on `useOnFrame()`, never
+  `useKiosk().available` (server and frame would render different DOM).
 - Side panel: tucked off the right edge with a 1rem handle strip in its own
   padding. `panelMode` is `overlay` (transform only) or `resize` (animates
   the main column's padding; heavier on the frame). `panelOpen` persists;
@@ -213,7 +221,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 - The feed list is household-wide, not per device: Nitro storage mount
   `config` (`.data/config/feeds`), defaults in `server/utils/feedConfig.ts`.
-  Edited in Settings (`NewsFeedsSettings.vue`) via `GET/PUT /api/feeds`. Saves
+  Edited in Settings > News (`components/settings/NewsFeeds.vue`) via `GET/PUT /api/feeds`. Saves
   broadcast `{ kind: 'news' }` so dashboards `refreshNuxtData('news')`.
 - `GET /api/news` merges feeds server-side. Feed fetching (`server/utils/rss.ts`,
   cached per URL) is server-only. There is deliberately no route that fetches

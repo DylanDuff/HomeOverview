@@ -55,3 +55,13 @@ export function useKiosk() {
     run,
   }
 }
+
+// For templates that are server-rendered: false on the server and during
+// hydration, then whether this is the frame. Branching a template on
+// useKiosk().available directly renders different DOM on the server and
+// the frame, which breaks hydration.
+export function useOnFrame() {
+  const onFrame = ref(false)
+  onMounted(() => { onFrame.value = Boolean(bridge()) })
+  return readonly(onFrame)
+}

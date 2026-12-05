@@ -1,0 +1,72 @@
+# Settings page
+
+Settings is a full page at `/settings/:section?`, replacing the old modal
+sheet. `/settings` opens the first section.
+
+How to get there:
+
+- Long-press the time line in the dashboard header.
+- "Edit devices" under the side panel's Home tiles opens `/settings/home-panel`.
+- "Dashboard" (top left) goes back to `/`.
+
+## Layout
+
+`app/pages/settings/[[section]].vue` owns the frame: the section list on the
+left, the chosen section on the right (its own scroller, max 44rem wide).
+
+Under 48rem (phones, narrow windows) it becomes one column: the title, then
+the sections as a sideways-scrolling row of pills (the active one is scrolled
+into view), then the section. Under 30rem inline rows stack and two-up button
+grids become one column.
+
+On the wall frame the page navigates back to the dashboard after 5 minutes
+with no touch, so the wall never sits on settings.
+
+## Sections
+
+| Key          | Component                     | Scope                     |
+| ------------ | ----------------------------- | ------------------------- |
+| `appearance` | `settings/Appearance.vue`     | Theme (household), side panel reveal (this screen) |
+| `home-panel` | `settings/HomePanel.vue`      | Household (`/api/ha/panel`) |
+| `news`       | `settings/NewsFeeds.vue`      | Household (`/api/feeds`)  |
+| `screen`     | `settings/Screen.vue`         | This screen; frame only   |
+| `advanced`   | `settings/Advanced.vue`       | Refresh data, reload (frame), scene debug panel |
+
+Each group says who it applies to ("Shared by every screen in the house" or
+"This screen only"), since the two kinds sit side by side.
+
+### Adding a section (e.g. Email / IMAP)
+
+1. Create `app/components/settings/<Name>.vue`. It's auto-imported as
+   `Settings<Name>`. Its template can have several root nodes; each is laid
+   out in the page's column with a consistent gap.
+2. Add an entry to `SECTIONS` in `pages/settings/[[section]].vue`:
+   `{ key, label, icon, description, component: resolveComponent('Settings<Name>') }`.
+   The icon must be in `SolarIconName` (`utils/solarIcons.ts`).
+3. Household-wide settings follow the feeds pattern: a Nitro `config` mount
+   value behind `GET/PUT /api/<thing>`, validated server-side, then a live
+   update broadcast. Secrets (an IMAP password) stay server-side: never send
+   them back to the page, only whether one is set.
+
+## Building blocks
+
+All in `app/components/settings/`, styled only with theme tokens so every
+theme picks them up.
+
+- `SettingsGroup` (`title`, `description`): uppercase heading plus a tinted
+  card (`--glass`, like the side panel). Content goes inside the card.
+- `SettingsRow` (`label`, `hint`, `inline`): one setting. Stacked by default;
+  `inline` puts a short control beside the label (stacks again on phones).
+- `SettingsItem` (`title`, `subtitle`, `icon`, `as`): a list row with trailing
+  buttons in its slot. `as="button"` makes the whole row tappable.
+- `SettingsButton` (`icon`, `spin`, `strong`): pill action button.
+- `SettingsIconButton` (`icon`, `label`): round icon-only button.
+- `SegmentedControl` (shared with the rest of the app) for choices.
+
+## SSR
+
+The page is server-rendered like the dashboard. Per-device values come from
+`stores/settings.ts`, which `app.vue` loads in `onMounted`, so the first
+render uses defaults whichever route the app starts on. Anything that only
+exists on the frame must branch on `useOnFrame()` (false until mounted), not
+`useKiosk().available`, or hydration mismatches.
