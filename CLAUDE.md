@@ -162,7 +162,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   so the agent sees what the screen shows. Details: `docs/mcp.md`.
 - Context is split: `general_context` (time, weather, calendar, todos) and
   `home_context` (lights, TV, other panel devices). Emails are not context:
-  agents push them.
+  they sync over IMAP, or agents push them when no accounts are set up.
 - Agent-provided content (summary, emails) goes through
   `server/utils/agentContent.ts`: Nitro storage mount `agent`, then a live
   `{ kind: 'summary' | 'emails' }` broadcast. `/api/updates` and `/api/email`
@@ -172,6 +172,18 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   same parser the page renders with (`shared/utils/summaryParser.ts`).
 - `docs/summary-format.md` is bundled as a server asset and embedded in the
   `set_summary` description. It is the agent's writing spec.
+
+## Email (IMAP)
+
+- The inbox comes from IMAP accounts (Settings > Email, household-wide),
+  else agent `set_emails`, else dummy: `server/utils/emailFeed.ts`.
+  `set_emails` is refused while any account exists.
+- `server/utils/imapSync.ts`: one imapflow connection per account, mailbox
+  opened read-only (EXAMINE: never mark anything read), IDLE events + 5 min
+  poll, then a `{ kind: 'emails' }` HomeUpdate when the merged list changes.
+- Passwords are sealed with AES-256-GCM keyed from `NUXT_EMAIL_KEY`
+  (`server/utils/secretBox.ts`) before hitting the `config` mount. Never
+  return them to the page; blank on edit = keep. Details: `docs/email.md`.
 
 ## Wall frame kiosk
 
