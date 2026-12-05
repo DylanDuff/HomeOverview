@@ -38,6 +38,9 @@
   --surface-edge: var(--ink-10);
   /* Dims the page behind sheets and popovers */
   --scrim: rgba(0, 0, 0, 0.6);
+  /* Long-press-the-time dim off the frame (ScreenDimmer). Dark in every
+     theme, since it stands in for a dimmed backlight */
+  --dim-overlay: rgba(0, 0, 0, 0.88);
   --shadow-overlay: 0 30px 80px rgba(0, 0, 0, 0.45);
   --shadow-panel: -24px 0 48px rgba(0, 0, 0, 0.35);
   --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.2), 0 10px 30px rgba(0, 0, 0, 0.04);

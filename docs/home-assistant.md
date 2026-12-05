@@ -61,7 +61,7 @@ Saves broadcast `{ kind: 'panel', entities }` on the live stream, and the
 stream sends the current layout on every connect, so a frame that was asleep
 catches up.
 
-Editing: Settings > Home panel (long-press the time, or "Edit devices" under
+Editing: Settings > Home panel (the settings button in the bottom-left corner, or "Edit devices" under
 the tiles, which opens `/settings/home-panel` directly). The tile grid is at
 least as tall as the page's visible area (`.control-grid`, `min-height:
 100%`), so "Edit devices" is always below the fold and only shows once the

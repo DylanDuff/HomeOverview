@@ -94,7 +94,9 @@ onMounted(() => {
           </button>
         </div>
       </div>
+      <OpenSettingsButton />
     </section>
+    <ScreenDimmer />
   </main>
 </template>
 
@@ -110,6 +112,8 @@ main {
   /* Matches the panel's padding, so the handle lives in space already there */
   --panel-peek: 1rem;
   --panel-width: calc((100% - 2 * var(--page-padding) - var(--panel-gap)) / 4);
+  /* OpenSettingsButton, bottom-left; the column leaves room below for it */
+  --open-settings-size: 2.75rem;
 }
 
 .dashboard {
@@ -126,7 +130,9 @@ main {
   --bleed-right: var(--main-padding-right);
   height: 100%;
   min-width: 0;
-  padding: var(--page-padding) var(--main-padding-right) var(--page-padding) var(--page-padding);
+  /* Extra room at the foot so the last of News scrolls clear of the
+     settings button in the corner */
+  padding: var(--page-padding) var(--main-padding-right) calc(var(--page-padding) * 2 + var(--open-settings-size)) var(--page-padding);
   /* Children size to the column, not the viewport: it narrows on phones and
      in resize mode with the panel open (SummaryHeader, WeatherGlance) */
   container-type: inline-size;

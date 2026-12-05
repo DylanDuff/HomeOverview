@@ -225,6 +225,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - The frame's WebView exposes `window.HomeHQ` (screen sleep/dim/wake,
   brightness). Always go through `useKiosk()`; it's undefined elsewhere.
   Reference and rules (origin lock, nothing runs while off): `docs/kiosk.md`.
+- Long-pressing the header's time dims the screen (`useScreenDim`): the
+  kiosk's native `dim()` on the frame, a `ScreenDimmer` overlay elsewhere.
+  A tap wakes either.
 - `plugins/kiosk.client.ts` runs frame-only automation (state reporting,
   wake catch-up, brightness, sleep schedule, idle and presence dimming).
   Presence and `screen` commands arrive on the live stream as `HomeUpdate`s.
@@ -243,7 +246,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 ## Settings and side panel
 
 - Settings is a page, `/settings/:section?` (`pages/settings/[[section]].vue`),
-  opened by long-pressing the header's time line or "Edit devices". Sections
+  opened from the bottom-left `OpenSettingsButton` or "Edit devices". Sections
   are entries in its `SECTIONS` list, each a component in
   `components/settings/` (auto-imported as `Settings*`), built from
   `SettingsGroup` / `SettingsRow` / `SettingsItem` / `SettingsButton` /

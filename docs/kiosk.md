@@ -58,6 +58,12 @@ instead:
 
 - `composables/useKiosk.ts`: typed, feature-checked wrapper. Reactive
   `screen` state from `homehq:state`, and `run(command)` for agent commands.
+- `composables/useScreenDim.ts`: long-pressing the header's time dims the
+  screen by hand. On the frame it calls `dim()` (the kiosk wakes on a tap,
+  and the idle/presence timers carry on as usual). Off the frame there's no
+  backlight, so `ScreenDimmer.vue` lays a `--dim-overlay` cover over the
+  page that a tap clears; taps within 500ms of dimming are ignored so the
+  end of the long press doesn't undo it.
 - `plugins/kiosk.client.ts` (frame only):
   - Reports screen state and brightness to `POST /api/kiosk/state` (shown to
     agents in MCP `home_context` and to Home Assistant over MQTT, see
