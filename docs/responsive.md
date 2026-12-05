@@ -26,8 +26,10 @@ on phones and also in resize mode with the panel open (e.g. a tablet).
 
 - `SummaryHeader` uses Tailwind's `@3xl:` variant (48rem): below it the
   weather stacks under the greeting and the type steps down.
-- `WeatherGlance` matches with `@container (width < 48rem)`: left-aligned,
-  days share the width.
+- `WeatherGlance` matches with `@container (width < 48rem)`: a compact
+  glance (conditions on one row, slim forecast row with smaller icons, quiet
+  rain chance, no hairlines). Icon sizes there override AppIcon's inline
+  `font-size`, hence `!important`.
 - `SummaryParagraph` steps the summary down to `--text-lg` with the same
   `@container` query. Its priority phrases are `<span role="button">`, not
   `<button>`: browsers lay a button out as inline-block (centred, no
