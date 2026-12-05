@@ -29,6 +29,22 @@ drag, and captures the pointer so the drag continues off the strip.
 In `resize` mode only the panel moves during a drag; the main column's
 padding animates once it settles, as with a tap.
 
+## Phones: the control shade
+
+Under 48rem (and not on the frame, `data-frame`), the panel is a full-page
+shade like iOS Control Center instead of a side sheet:
+
+- Closed, it sits above the screen (`translateY(-100%)`, `position: fixed`).
+  A chevron button (`.shade-chevron`) at the page's top right opens it: tap,
+  or pull it down and the shade follows the finger.
+- Open, it covers the page. The grabber (`.shade-grabber`) at its foot
+  closes it: tap, or push it up.
+- `usePanelDrag` takes an `axis()` callback, read on each press: `'y'` here
+  (`phoneShade()` in `pages/index.vue`, the same condition as the CSS
+  block), `'x'` for the side panel. Same threshold, flick and halfway rules.
+- The side handle and the tap-outside backdrop are hidden; `panelMode`
+  doesn't apply. The header gets right padding so the chevron never covers it.
+
 ## Tapping outside to close
 
 While the panel covers the page (overlay mode, or any mode under 48rem

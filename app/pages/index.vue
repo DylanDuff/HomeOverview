@@ -30,9 +30,13 @@ const { panelMode, panelOpen } = storeToRefs(settings)
 const animated = ref(false)
 
 // The handle also drags: the panel follows the finger and settles open or
-// closed on release (usePanelDrag). A tap still toggles.
+// closed on release (usePanelDrag). A tap still toggles. On phones the panel
+// is a full-page shade pulled down from a chevron at the top right (and
+// pushed back up from the grabber at its foot), so it drags vertically.
+// Same condition as the phone block in the styles below.
 const panel = ref<HTMLElement | null>(null)
-const { dragging, handlers: handleEvents } = usePanelDrag(panel, panelOpen)
+const phoneShade = () => matchMedia('(width < 48rem)').matches && !document.documentElement.hasAttribute('data-frame')
+const { dragging, handlers: handleEvents } = usePanelDrag(panel, panelOpen, () => (phoneShade() ? 'y' : 'x'))
 onMounted(() => {
   requestAnimationFrame(() => requestAnimationFrame(() => { animated.value = true }))
 })
@@ -54,6 +58,15 @@ onMounted(() => {
            click can't land on what was underneath. CSS hides it where the
            panel sits beside the content (resize mode, pinned). -->
       <div v-if="panelOpen" class="panel-backdrop" aria-hidden="true" @click="panelOpen = false" />
+      <!-- Phones only (CSS): pull down to open the shade, like Control Center -->
+      <button
+        class="shade-chevron"
+        aria-label="Show controls"
+        :aria-expanded="panelOpen"
+        v-on="handleEvents"
+      >
+        <AppIcon name="alt-arrow-down" :size="20" />
+      </button>
       <div
         ref="panel"
         class="dashboard__panel"
@@ -75,6 +88,10 @@ onMounted(() => {
             <template #calendar><CalendarAgenda /></template>
             <template #media><MediaPage /></template>
           </SidePager>
+          <!-- Phones only (CSS): tap or push up to put the shade away -->
+          <button class="shade-grabber" aria-label="Hide controls" v-on="handleEvents">
+            <span class="shade-grabber__pill" />
+          </button>
         </div>
       </div>
     </section>
@@ -247,17 +264,117 @@ main {
   }
 }
 
+/* Phone-only controls; shown by the phone block below */
+.shade-chevron,
+.shade-grabber {
+  display: none;
+}
+
 /* Phones: a quarter-width column is unusably narrow, so the panel becomes a
-   full-width sheet over the page in both modes, opaque like overlay. */
+   full-page shade, like Control Center: pulled down from a chevron at the
+   top right, pushed back up from a grabber at its foot. panelMode doesn't
+   apply. Not on the frame (data-frame), whatever its size; the JS side
+   (phoneShade) checks the same condition. */
 @media (width < 48rem) {
   main {
     --page-padding: 1rem;
-    --panel-width: calc(100% - 2 * var(--page-padding));
+    --panel-peek: 0px;
   }
 
-  .dashboard__panel .action-items-sidebar {
+  :root:not([data-frame]) .dashboard__panel {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    width: auto;
+    transform: translateY(-100%);
+  }
+
+  :root:not([data-frame]) .dashboard__panel--open {
+    transform: none;
+  }
+
+  :root:not([data-frame]) .panel-handle,
+  :root:not([data-frame]) .panel-backdrop {
+    display: none;
+  }
+
+  :root:not([data-frame]) .dashboard__panel .action-items-sidebar {
+    display: flex;
+    flex-direction: column;
+    /* Clear the status bar and home indicator where the page runs under them */
+    padding-top: calc(1rem + env(safe-area-inset-top));
+    padding-bottom: env(safe-area-inset-bottom);
+    border: none;
+    border-radius: 0;
     background: var(--surface);
-    box-shadow: var(--shadow-panel);
+    box-shadow: none;
+  }
+
+  :root:not([data-frame]) .shade-chevron {
+    position: absolute;
+    top: calc(var(--page-padding) + env(safe-area-inset-top));
+    right: var(--page-padding);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.5rem -0.5rem 0 0;
+    border: none;
+    border-radius: var(--radius-round);
+    background: var(--ink-10);
+    color: var(--ink-70);
+    cursor: pointer;
+    touch-action: none;
+    transition: background 0.2s, transform 0.2s;
+
+    &:active {
+      background: var(--ink-20);
+      transform: translateY(2px);
+    }
+  }
+
+  /* Keep the header (SummaryHeader's root) clear of the chevron */
+  :root:not([data-frame]) .dashboard__main > :first-child {
+    padding-right: 2.5rem;
+  }
+
+  /* The pager takes the height left above the grabber */
+  :root:not([data-frame]) .dashboard__panel .side-pager {
+    flex: 1;
+    height: auto;
+  }
+
+  :root:not([data-frame]) .dashboard__panel .action-items-sidebar::after {
+    display: none;
+  }
+
+  :root:not([data-frame]) .shade-grabber {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 2.25rem;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .shade-grabber__pill {
+    width: 2.5rem;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--ink-30);
+    transition: background 0.2s, width 0.2s;
+
+    .shade-grabber:active & {
+      width: 3.5rem;
+      background: var(--ink-60);
+    }
   }
 }
 </style>
