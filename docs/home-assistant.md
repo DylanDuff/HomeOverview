@@ -62,7 +62,10 @@ stream sends the current layout on every connect, so a frame that was asleep
 catches up.
 
 Editing: Settings > Home panel (long-press the time, or "Edit devices" under
-the tiles, which opens `/settings/home-panel` directly). Move up/down, remove, or "Add a device" to pick from
+the tiles, which opens `/settings/home-panel` directly). The tile grid is at
+least as tall as the page's visible area (`.control-grid`, `min-height:
+100%`), so "Edit devices" is always below the fold and only shows once the
+list is scrolled, however few devices there are. Move up/down, remove, or "Add a device" to pick from
 HA grouped by area. An entity on the panel that HA no longer reports is
 skipped on the panel and flagged in Settings so it can be removed.
 

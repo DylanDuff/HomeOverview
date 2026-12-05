@@ -75,6 +75,12 @@ pages are `SIDE_PAGE_KEYS` in `shared/utils/sidePages.ts` (default order),
 labelled by `SIDE_PAGE_DETAILS` in `app/utils/sidePages.ts`. Each key has a
 matching slot in `pages/index.vue`.
 
+Each page scrolls vertically on its own and runs right up to the panel's
+top edge: `.action-items-sidebar` has no top padding, and each page puts
+`--panel-inset-top` (1rem, plus the status bar inset on the phone shade)
+back as padding inside its scroll. Padding on the sidebar instead would clip
+scrolled content a gap short of the edge.
+
 Their order is household-wide, set in Settings > Panel pages
 (`components/settings/PanelPages.vue`, up/down buttons like Home panel):
 

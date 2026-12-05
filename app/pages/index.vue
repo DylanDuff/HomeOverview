@@ -301,8 +301,10 @@ main {
   :root:not([data-frame]) .dashboard__panel .action-items-sidebar {
     display: flex;
     flex-direction: column;
-    /* Clear the status bar and home indicator where the page runs under them */
-    padding-top: calc(1rem + env(safe-area-inset-top));
+    /* Clear the status bar and home indicator where the page runs under them
+       (the top inside SidePager's scroll, as on every panel) */
+    --panel-inset-top: calc(1rem + env(safe-area-inset-top));
+    padding-top: 0;
     padding-bottom: env(safe-area-inset-bottom);
     border: none;
     border-radius: 0;
