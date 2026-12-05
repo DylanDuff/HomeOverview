@@ -53,8 +53,3 @@
 :root[data-theme="gallery"] main {
   text-shadow: var(--photo-text-shadow);
 }
-
-/* News steps aside so the photo has room */
-:root[data-theme="gallery"] .news-section {
-  display: none;
-}
