@@ -89,7 +89,7 @@ export default defineNuxtConfig({
     },
   },
   // Themes override main.css tokens, so they load after it
-  css: ['~/assets/css/main.css', '~/assets/css/themes/paper.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/themes/ink.css'],
   vite: {
     plugins: [tailwindcss()],
     css: {

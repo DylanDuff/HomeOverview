@@ -8,7 +8,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | Id        | Label | Look                                                        |
 | --------- | ----- | ----------------------------------------------------------- |
 | `default` | Sky   | White ink over the live WebGL sky                           |
-| `paper`   | Paper | Charcoal ink on warm off-white, soft grey rules, near-square corners, no sky, shadows or colour |
+| `ink`     | Ink   | Charcoal ink on warm off-white, soft grey rules, near-square corners, no sky, shadows or colour |
 
 ## Where things live
 
@@ -18,7 +18,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | Label, hint, `sky` flag per theme       | `app/utils/themes.ts` (`THEME_DETAILS`) |
 | Default tokens                          | `app/assets/css/main.css` (`:root`)    |
 | Theme overrides                         | `app/assets/css/themes/<id>.css`       |
-| Stored value (Nitro `config` mount)     | `server/utils/themeConfig.ts`          |
+| Stored value (Nitro `config` mount, key `theme-id`) | `server/utils/themeConfig.ts` |
 | HTTP API                                | `server/api/theme.get.ts`, `theme.put.ts` |
 | Client state                            | `app/stores/theme.ts` (`useThemeStore`) |
 | Applies `data-theme`, hides the sky     | `app/app.vue`                          |
@@ -47,16 +47,16 @@ screen, changed from Settings or from Home Assistant (MQTT).
 const theme = useThemeStore()
 theme.theme            // ThemeId, reactive
 theme.details          // THEME_DETAILS entry for it
-await theme.setTheme('paper')   // saves for the household; false if it failed
-theme.applyTheme('paper')       // local only: a change the server already made
+await theme.setTheme('ink')   // saves for the household; false if it failed
+theme.applyTheme('ink')       // local only: a change the server already made
 
 // Server
 await getTheme()                // ThemeId (default when unset or invalid)
-await setTheme('paper')         // saves, then broadcasts { kind: 'theme' }
+await setTheme('ink')         // saves, then broadcasts { kind: 'theme' }
 ```
 
 HTTP: `GET /api/theme` returns the id as JSON; `PUT /api/theme` with
-`{ "theme": "paper" }` sets it (400 for an unknown id).
+`{ "theme": "ink" }` sets it (400 for an unknown id).
 
 Home Assistant integration (MQTT select entity) builds its options from
 `THEMES` and calls `setTheme()`, and listens for the `theme` update to report
@@ -126,10 +126,18 @@ iframe's styles.
 
 Home Assistant and the Settings picker pick the new id up automatically.
 
+## Renamed ids
+
+Ink was called Paper (id `paper`) until December 2026. The stored value
+moved from key `theme` to `theme-id` at the same time: `getTheme()` reads
+the old key once, maps `paper` to `ink` (`LEGACY_IDS`), saves it under the
+new key and deletes the old one. The Home Assistant select's option changed
+from `paper` to `ink` too, so automations that pick it need updating.
+
 ## Not done yet
 
 - The sky's own colours (`defaultAnchors`, cloud ambient/light) aren't theme
   inputs. A future theme that keeps the sky but retints it would add those
   to `ThemeDetails`.
-- Paper keeps Figtree. A serif or a heavier weight would be a token
+- Ink keeps Figtree. A serif or a heavier weight would be a token
   (`--font-body`) away.

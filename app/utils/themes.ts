@@ -10,5 +10,5 @@ export interface ThemeDetails {
 // Display details per theme; colours live in CSS (app/assets/css/themes/)
 export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   default: { label: 'Sky', hint: 'Live sky that follows the time and weather.', sky: true },
-  paper: { label: 'Paper', hint: 'Soft charcoal ink on warm paper. No animation, lightest on the frame.', sky: false },
+  ink: { label: 'Ink', hint: 'Soft charcoal ink on warm paper. No animation, lightest on the frame.', sky: false },
 }

@@ -1,11 +1,11 @@
-/* Paper: charcoal ink on warm off-white paper, like a printed page or an
-   e-ink display. No sky (THEME_DETAILS.paper.sky is false), no shadows, no
+/* Ink: charcoal ink on warm off-white paper, like a printed page or an
+   e-ink display. No sky (THEME_DETAILS.ink.sky is false), no shadows, no
    colour: hierarchy comes from shades of ink, soft rules and inverted fills.
    Solid full-strength ink is kept for text; edges and fills use lighter
    steps so the page stays easy on the eyes.
    Corners are nearly square.
    Only overrides tokens from main.css :root; see docs/themes.md. */
-:root[data-theme="paper"] {
+:root[data-theme="ink"] {
   --ink-rgb: 44, 41, 37;
 
   /* Near-square corners everywhere (Tailwind's scale plus pills/circles) */
