@@ -25,15 +25,15 @@ function itemPress(item: SeerrRequest) {
 </script>
 
 <template>
-  <!-- A Media page section; left out while Seerr isn't set up -->
-  <MediaSection v-if="pending || error || feed?.configured" title="Requests" :count="requests.length" :loading="pending">
+  <!-- A Media page section; left out while there's nothing waiting (or
+       Seerr isn't set up), unless Seerr can't be read -->
+  <MediaSection v-if="pending || error || feed?.error || requests.length" title="Requests" :count="requests.length" :loading="pending">
     <MediaNote v-if="error || !feed" error>Failed to load requests.</MediaNote>
     <template v-else>
       <MediaNote v-if="feed.error" error>{{ feed.error }}</MediaNote>
       <ul v-if="requests.length">
         <SeerrRequestItem v-for="item in requests" :key="item.id" :request="item" v-on="itemPress(item)" />
       </ul>
-      <MediaNote v-else-if="!feed.error">No requests waiting.</MediaNote>
     </template>
   </MediaSection>
 
