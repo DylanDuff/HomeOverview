@@ -63,6 +63,10 @@ Their order is household-wide, set in Settings > Panel pages
 - The dashboard opens on the first page. If the order changes while it's
   open, `SidePager` jumps (no animation) so the page in view stays in view.
 
+Pages: Home, Lists, Email, Calendar and Requests ([seerr.md](seerr.md)).
+Row actions on Email and Requests use a long press (`useLongPress`) that
+opens a `ControlOverlay` menu.
+
 ### Adding a page
 
 Add its key to `SIDE_PAGE_KEYS`, its label and icon to `SIDE_PAGE_DETAILS`,

@@ -20,6 +20,7 @@ const SECTIONS: SettingsSection[] = [
   { key: 'panel-pages', label: 'Panel pages', icon: 'posts-carousel-horizontal', description: 'The order of the side panel\'s pages.', component: resolveComponent('SettingsPanelPages') },
   { key: 'calendars', label: 'Calendars', icon: 'calendar', description: 'Which Home Assistant calendars the dashboard shows.', component: resolveComponent('SettingsCalendars') },
   { key: 'email', label: 'Email', icon: 'letter', description: 'The email accounts behind the Email page.', component: resolveComponent('SettingsEmail') },
+  { key: 'seerr', label: 'Seerr', icon: 'clapperboard-play', description: 'The media request server behind the Requests page.', component: resolveComponent('SettingsSeerr') },
   { key: 'news', label: 'News', icon: 'feed', description: 'The feeds behind the News section.', component: resolveComponent('SettingsNewsFeeds') },
   { key: 'screen', label: 'Screen', icon: 'monitor', description: 'Brightness, overnight sleep and dimming on the wall frame.', component: resolveComponent('SettingsScreen') },
   { key: 'advanced', label: 'Advanced', icon: 'settings', description: 'Refreshing data and tuning the sky.', component: resolveComponent('SettingsAdvanced') },

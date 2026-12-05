@@ -43,6 +43,7 @@ mail server or bridge is a normal setup.
 
 ## Security
 
+- `NUXT_EMAIL_KEY` also seals the Seerr API key ([seerr.md](seerr.md)).
 - Passwords are encrypted with AES-256-GCM (`server/utils/secretBox.ts`)
   before they're written to `.data/config/email-accounts`. The key is
   derived from `NUXT_EMAIL_KEY`, which only exists in the server's

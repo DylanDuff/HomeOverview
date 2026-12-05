@@ -1,5 +1,6 @@
 import type { EmailFeed } from '#shared/types/email'
 import type { Presence, ScreenCommand } from '#shared/types/kiosk'
+import type { SeerrFeed } from '#shared/types/seerr'
 import type { PublishedSummary } from '#shared/types/summary'
 import type { ThemeId } from '#shared/types/theme'
 import type { SidePageKey } from '#shared/utils/sidePages'
@@ -103,6 +104,8 @@ export type HomeUpdate =
   | { kind: 'todo', list: TodoList }
   | { kind: 'summary', summary: PublishedSummary }
   | { kind: 'emails', feed: EmailFeed }
+  // Seerr's pending requests changed (polled, or approved/declined here)
+  | { kind: 'seerr', feed: SeerrFeed }
   | { kind: 'presence', presence: Presence }
   | { kind: 'screen', command: ScreenCommand }
   | { kind: 'theme', theme: ThemeId }

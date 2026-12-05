@@ -63,6 +63,7 @@ onMounted(() => {
             <template #lists><TodoLists /></template>
             <template #email><EmailSection /></template>
             <template #calendar><CalendarAgenda /></template>
+            <template #requests><SeerrRequests /></template>
           </SidePager>
         </div>
       </div>
