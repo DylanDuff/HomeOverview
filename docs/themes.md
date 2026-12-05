@@ -13,7 +13,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `linen`   | Linen | Oat and sand on a woven texture (`textures/linen.png`), sage accents, light greeting |
 | `night`   | Night | Near-black, dim amber text, nothing brighter than about 80% |
 | `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
-| `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel, News hidden |
+| `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
 
 The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
 in the project's shared files.
