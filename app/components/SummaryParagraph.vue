@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import type { Summary } from '#shared/types/summary'
+import { parseSummary } from '#shared/utils/summaryParser'
+
+// One catch-up paragraph in soft ink. Priority phrases are full ink; tapping
+// one opens its context underneath. It closes itself after a while so the
+// screen settles back to the glance.
+const props = defineProps<{ summary: Summary }>()
+
+const AUTO_CLOSE_MS = 30_000
+
+const segments = computed(() => parseSummary(props.summary.text))
+const openId = ref<string | null>(null)
+const openPriority = computed(() => (openId.value ? props.summary.priorities[openId.value] : undefined))
+
+let closeTimer: ReturnType<typeof setTimeout> | undefined
+
+function toggle(id: string) {
+  clearTimeout(closeTimer)
+  openId.value = openId.value === id ? null : id
+  if (openId.value) closeTimer = setTimeout(() => { openId.value = null }, AUTO_CLOSE_MS)
+}
+
+// A new summary replaces whatever was open
+watch(() => props.summary, () => {
+  clearTimeout(closeTimer)
+  openId.value = null
+})
+onBeforeUnmount(() => clearTimeout(closeTimer))
+</script>
+
+<template>
+  <div class="summary">
+    <p class="summary__text">
+      <template v-for="(segment, i) in segments" :key="i">
+        <template v-if="segment.type === 'text'">{{ segment.content }}</template>
+        <button
+          v-else
+          type="button"
+          class="summary__priority"
+          :aria-expanded="openId === segment.id"
+          @click="toggle(segment.id)"
+        >{{ segment.content }}</button>
+      </template>
+    </p>
+    <SummaryContext v-if="openPriority" :key="openId!" :priority="openPriority" />
+  </div>
+</template>
+
+<style scoped>
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.summary__text {
+  max-width: 54rem;
+  font-size: var(--text-2xl);
+  line-height: 1.55;
+  color: var(--ink-60);
+  text-wrap: pretty;
+}
+
+/* Inline, reads as part of the sentence: only weight and ink set it apart.
+   The underline appears while its context is open. */
+.summary__priority {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink-100);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.15s;
+
+  &[aria-expanded="true"] {
+    text-decoration-color: var(--ink-100);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ink-100);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary__priority {
+    transition: none;
+  }
+}
+</style>

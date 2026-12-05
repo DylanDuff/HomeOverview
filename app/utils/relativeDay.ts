@@ -1,19 +1,4 @@
-import type { SolarIconName } from '~/utils/solarIcons'
-import type { TokenType } from '#shared/utils/summaryParser'
-
-// Parsing lives in shared/ (the server validates agent summaries with it);
-// re-exported here for components.
-export * from '#shared/utils/summaryParser'
-
-// ── Presentation helpers shared by every layout ────────────────────────────
-
-export const SUMMARY_ICONS: Record<TokenType, SolarIconName> = {
-  deadline: 'stopwatch',
-  action: 'arrow-right',
-  'weather-alert': 'cloud-bolt',
-  calendar: 'calendar',
-  fyi: 'info-circle',
-}
+// Day labels relative to today, shared by the calendar and the summary
 
 // Whole days from today to a YYYY-MM-DD date (negative = past)
 export function daysUntil(date: string): number {
@@ -31,4 +16,19 @@ export function relativeDayLabel(date: string): string {
   if (diff === 1) return 'tomorrow'
   if (diff > 1 && diff <= 6) return target.toLocaleDateString('en-AU', { weekday: 'short' })
   return target.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
+}
+
+// 3:30pm, or 9am on the hour
+export function shortTime(date: Date): string {
+  const hours = date.getHours() % 12 || 12
+  const minutes = date.getMinutes()
+  return `${hours}${minutes ? `:${minutes.toString().padStart(2, '0')}` : ''}${date.getHours() >= 12 ? 'pm' : 'am'}`
+}
+
+// YYYY-MM-DD → "today", YYYY-MM-DDTHH:mm → "3:30pm today" / "Mon 2pm"
+export function whenLabel(when: string): string {
+  const day = relativeDayLabel(when.slice(0, 10))
+  if (when.length === 10) return day
+  const time = shortTime(new Date(when))
+  return day === 'today' || day === 'tomorrow' ? `${time} ${day}` : `${day} ${time}`
 }

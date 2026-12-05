@@ -1,124 +1,110 @@
 # Summary format
 
-The "Latest Updates" section and the header's event count both render one
-payload from `GET /api/updates`. Whatever produces it (dummy scenarios now,
-an agent later) must follow this spec. The **Rules** sections are written to
-be lifted into the agent's system prompt.
+The "Latest Updates" section renders one payload from `GET /api/updates`:
+a single catch-up paragraph. Whatever produces it (an agent through MCP
+`set_summary`, or the dummy scenarios) must follow this spec. The **Rules**
+sections are written to be lifted into the agent's system prompt.
 
-Types: `shared/types/summary.ts`. Parser: `app/composables/useSummaryParser.ts`.
+Types: `shared/types/summary.ts`. Parser: `shared/utils/summaryParser.ts`.
+Validation: `server/utils/summaryValidation.ts`.
+
+## How it looks
+
+The paragraph is set large in soft ink. Priority phrases are full ink and
+medium weight, so reading only the dark words gives the gist ("the dentist
+at 3:30 … the electricity bill … storms"). Nothing else is coloured,
+underlined or boxed.
+
+Tapping a priority phrase underlines it and opens its context under the
+paragraph: title, when, the context sentence and its source. Tapping it
+again (or another phrase) closes or swaps it, and it closes itself after
+30 seconds so the screen settles back to the glance.
 
 ## Payload
 
-The author picks the layout to suit the content:
-
 ```ts
-type Summary =
-  | { layout: 'highlights', paragraphs: string[] }     // prose, one paragraph per topic
-  | { layout: 'list', lead?: string, items: string[] }   // one tag per item
+interface Summary {
+  text: string                                 // one paragraph
+  priorities: Record<string, SummaryPriority>  // keyed by <em id>
+}
+
+interface SummaryPriority {
+  title: string    // 1 to 4 words: "Dentist", "Electricity bill"
+  when?: string    // YYYY-MM-DD, or YYYY-MM-DDTHH:mm (local) when it has a time
+  context: string  // shown on tap, 25 words at most
+  source?: string  // "Family calendar", "Email from Origin Energy"
+}
 ```
 
-- **highlights**: the day is a story. A few items need context to make
-  sense ("Leave by 3:05 to beat school traffic"). Renders as paragraphs.
-  Tagged items are coloured inline text. `important` ones become chips.
-- **list**: the day is a set of separate things. Roughly 4+ dated items, or
-  little connecting context. Renders a one-sentence lead, then a row per
-  item: icon · label · note · date.
+Example:
 
-## Tags
+```json
+{
+  "text": "You're free until <em id=\"dentist\">the dentist at 3:30</em>. <em id=\"bill\">The electricity bill</em> is due today. Dinner with Sam is tomorrow at 7, and <em id=\"storms\">storms</em> are likely Monday afternoon.",
+  "priorities": {
+    "dentist": { "title": "Dentist", "when": "2026-12-05T15:30", "context": "Check-up and clean with Dr Patel at Penrith Dental. Bring the health fund card.", "source": "Family calendar" },
+    "bill": { "title": "Electricity bill", "when": "2026-12-05", "context": "$184.20 to Origin for September to November. The pay link is in their email from Tuesday.", "source": "Email from Origin Energy" },
+    "storms": { "title": "Thunderstorms", "when": "2026-12-07T14:00", "context": "70% chance after 2pm, with possible hail. Worth bringing the outdoor cushions in the night before.", "source": "Bureau of Meteorology" }
+  }
+}
+```
 
-| Tag | Use for | `date` |
-|---|---|---|
-| `<calendar>` | A scheduled event | Required |
-| `<deadline>` | Something due | Required |
-| `<action>` | Something the user should do | Optional |
-| `<weather-alert>` | Weather worth acting on | Required |
-| `<fyi>` | Low-priority info | Optional |
+## Limits (rejected if broken)
 
-Attributes:
+| Rule | Limit |
+|---|---|
+| Paragraphs | Exactly one. No line breaks |
+| Length | 60 words at most |
+| Markup | Only `<em id="…">phrase</em>` |
+| Priorities | At most 3. Every `<em id>` has an entry, every entry is marked once |
+| `context` | 25 words at most |
+| `when` | `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm` |
 
-- `date="YYYY-MM-DD"`: rendered as `today`, `tomorrow`, a weekday within the
-  week (`Thu`), else `2 Nov`.
-- `important` (boolean): chip in highlights, accented row in lists.
-- `note="…"`: list layout only. A short secondary detail shown dimmed after
-  the label ("Leave by 3:05", "$184.20").
+Warnings (published anyway, agent told): more than 5 sentences, a title
+over 4 words, dashes or semicolons.
 
-## Rules: choosing the layout
+## Rules: the paragraph
 
-1. Use **highlights** when the items depend on each other or need a sentence
-   of context each. Use **list** when they don't.
-2. Never mix. A list's `lead` has no tags. Highlights `paragraphs` hold no lists.
+1. **Catch the reader up in one glance.** Lead with what matters in the
+   next few hours, then today, then the next few days.
+2. **Short sentences, one idea each.** 3 to 5 sentences. No em dashes or
+   semicolons. Use a full stop.
+3. **Say what, not what to do.** No advice like "leave by 3:05" or "don't
+   forget". If a tip is useful, it goes in that item's `context`.
+4. Plain, direct wording. No filler ("Just a heads up"), no Markdown.
+5. If the prose names a day or time, it must match the priority's `when`.
+6. **Write for when it'll be read.** "Clears by 10am" is wrong by evening.
+   The summary must be regenerated through the day.
 
-## Rules: chips (`important`)
+## Rules: priorities
 
-1. **At most two per summary**, ideally one. A chip is for what the user must
-   not miss: severe or plan-changing weather, something due or happening
-   today, an overdue action.
-2. **Label, not sentence.** 1–3 words naming the thing: `Thunderstorms`,
-   `BAS lodgement`, `Pay electricity bill`. Never adjectives of time or
-   likelihood ("likely", "Thursday afternoon").
-3. **When goes in `date`, never in the label.** The chip renders
-   `Thunderstorms | Thu` from `<weather-alert important date="…">Thunderstorms</weather-alert>`.
-4. **The sentence carries the detail.** Write around the chip without
-   repeating the date: "`[Thunderstorms | Thu]` are likely in the
-   afternoon."
+1. **Only what the reader must not miss**: something today, something due,
+   weather that changes plans. Usually one to three. A quiet day can have
+   none (`"priorities": {}`).
+2. **The phrase reads naturally in the sentence.** It's dark text, not a
+   label: "You're free until `<em id="dentist">`the dentist at 3:30`</em>`."
+3. **`context` adds what the sentence doesn't say**: where, who, how
+   much, what to bring, how sure the forecast is. Don't repeat the sentence.
+4. `source` names where the detail came from, so the reader knows how much
+   to trust it.
 
-## Rules: writing style (all copy)
+## Header count
 
-1. **Short sentences, one idea each.** Break a thought into two sentences
-   rather than joining clauses with commas, "so" or "and".
-2. **No em dashes, no semicolons.** Use a full stop instead.
-3. Plain, direct wording. No filler ("Just a heads up", "Don't forget").
-
-## Rules: highlights paragraphs
-
-1. **One paragraph per topic**, e.g. today's plans, admin and deadlines,
-   weather and the house, FYIs. Long summaries are fine as long as they're
-   broken up this way. Keep each paragraph to 1–3 sentences. No Markdown.
-2. Order paragraphs by what matters now. Severe weather or anything
-   happening today goes first.
-3. Non-important tags wrap words that read naturally in the sentence
-   ("You've got `<calendar …>the dentist at 3:30pm</calendar>`"). They render
-   as coloured text, so the sentence must still make sense.
-4. Don't end a sentence on a chip. Punctuation after a chip renders detached.
-5. If the prose names a day, it must match the tag's `date`.
-
-## Rules: list items
-
-1. **Label**: what it is, 1–4 words, plus a time if it has one
-   (`Gym class 6:30am`). **Note**: the single most useful detail, ≤ 5 words.
-   No dates in either. Use `date`.
-2. Order by what matters now: important items first, then today's in time
-   order, then upcoming by date, then FYIs.
-3. At most ~6 items. If there are more, drop FYIs and far-off dates first.
-4. `lead` is one or two short sentences framing the day ("An early start
-   tomorrow. One bill to sort before bed."). Optional when the items speak
-   for themselves.
-
-## Rules: general
-
-- **Each `<calendar>` tag is counted by the header** ("You have N events").
-  Tag every event exactly once.
-- **Lead with what matters now.** Severe weather or same-day deadlines first.
-- **Write for when it'll be read.** "Clears by 10am" is wrong by evening.
-  The summary must be regenerated through the day.
+The header's "You have N events" counts today's remaining events from the
+calendar itself (`SummaryHeader.vue`), not from the summary.
 
 ## Dummy scenarios
 
-`server/api/updates.get.ts` holds reference examples of every rule above.
-Tap the scenario pill next to the heading, or use `?summary=<name>`:
+`server/api/updates.get.ts` holds reference examples, shown while no agent
+summary is published. Tap the scenario pill next to the heading, or use
+`?summary=<name>`:
 
-| Name | Layout | Exercises |
-|---|---|---|
-| `morning` | highlights | Narrative day, one weather chip. Default before 3pm |
-| `evening` | list | Tomorrow-focused items with notes. Default after 3pm |
-| `busy` | list | Stress test: 9 items (over the ~6 guideline) |
-| `quiet` | highlights | Nearly empty. Header shows emails only |
-| `alert` | highlights | Severe weather chip leading |
+| Name | Exercises |
+|---|---|
+| `morning` | A normal day with three priorities. Default before 3pm |
+| `evening` | Looking at tomorrow, two priorities. Default after 3pm |
+| `quiet` | Nothing marked |
+| `alert` | Severe weather leads |
 
-## Open questions
-
-- Should the header count only **today's** `<calendar>` tags? In `evening`
-  both events are tomorrow, yet the header says "You have 2 events".
-- Push vs pull: does an agent regenerate on a schedule and store the result,
-  or does the API call the agent on request?
-- Response metadata: `generatedAt` (show staleness), `validUntil`?
+An agent summary stored in an older format is ignored (`isSummary()`), so
+the dummy shows until the agent publishes again.

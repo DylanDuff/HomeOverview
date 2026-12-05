@@ -171,8 +171,12 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `server/utils/agentContent.ts`: Nitro storage mount `agent`, then a live
   `{ kind: 'summary' }` broadcast. `/api/updates` prefers it over its dummy
   data.
-- `set_summary` validates with `server/utils/summaryValidation.ts` using the
-  same parser the page renders with (`shared/utils/summaryParser.ts`).
+- The summary is one paragraph with up to 3 `<em id>` priority phrases,
+  each with tap-to-open context (`SummaryParagraph` / `SummaryContext`).
+  `set_summary` rejects anything over the limits via
+  `server/utils/summaryValidation.ts`, using the same parser the page renders
+  with (`shared/utils/summaryParser.ts`). The header's event count comes from
+  the calendar, not the summary.
 - `docs/summary-format.md` is bundled as a server asset and embedded in the
   `set_summary` description. It is the agent's writing spec.
 
