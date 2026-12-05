@@ -1,8 +1,8 @@
 import type { Summary } from '#shared/types/summary'
-import { TOKEN_TYPES, parseListItem, parseSummary, summaryTokens, type TokenSegment } from '#shared/utils/summaryParser'
+import { isPriority, parseSummary, plainText, PRIORITY_RE } from '#shared/utils/summaryParser'
 
 // Checks an agent-written summary against docs/summary-format.md.
-//   errors   — structural; the summary is rejected so the page never breaks
+//   errors   — the summary is rejected, so a bad run never reaches the screen
 //   warnings — style rules; the summary is published, the agent is told
 
 export interface SummaryCheck {
@@ -10,76 +10,65 @@ export interface SummaryCheck {
   warnings: string[]
 }
 
-const DATED_TYPES = new Set(['calendar', 'deadline', 'weather-alert'])
-const MAX_CHIPS = 2
-const MAX_LIST_ITEMS = 6
-const ANY_TAG_RE = /<([a-z][a-z-]*)\b[^>]*>/gi
-
-function isValidDate(date: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(new Date(`${date}T00:00:00`).getTime())
+export const SUMMARY_LIMITS = {
+  words: 60,
+  sentences: 5,
+  priorities: 3,
+  contextWords: 25,
+  titleWords: 4,
 }
 
-function checkTags(text: string, where: string, errors: string[]) {
-  for (const [, name] of text.matchAll(ANY_TAG_RE)) {
-    if (!(TOKEN_TYPES as readonly string[]).includes(name!.toLowerCase())) {
-      errors.push(`${where}: unknown tag <${name}>. Allowed: ${TOKEN_TYPES.join(', ')}.`)
-    }
-  }
-}
+const ANY_TAG_RE = /<\/?([a-z][a-z0-9-]*)\b[^>]*>/gi
+const WHEN_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/
 
-function checkToken(token: TokenSegment, where: string, errors: string[], warnings: string[]) {
-  if (DATED_TYPES.has(token.type) && !token.date) {
-    errors.push(`${where}: <${token.type}> "${token.content}" needs a date="YYYY-MM-DD" attribute.`)
-  }
-  if (token.date && !isValidDate(token.date)) {
-    errors.push(`${where}: date "${token.date}" on "${token.content}" isn't a valid YYYY-MM-DD date.`)
-  }
-  if (token.important && token.content.split(/\s+/).length > 3) {
-    warnings.push(`${where}: important chip "${token.content}" should be a 1–3 word label.`)
-  }
+const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length
+
+function isValidWhen(when: string): boolean {
+  return WHEN_RE.test(when) && !Number.isNaN(new Date(when.length === 10 ? `${when}T00:00:00` : when).getTime())
 }
 
 function checkStyle(text: string, where: string, warnings: string[]) {
-  const plain = text.replace(ANY_TAG_RE, '')
-  if (/—|–/.test(plain)) warnings.push(`${where}: avoid dashes as punctuation. Use a full stop.`)
-  if (plain.includes(';')) warnings.push(`${where}: avoid semicolons. Use a full stop.`)
+  if (/[—–]/.test(text)) warnings.push(`${where}: avoid dashes as punctuation. Use a full stop.`)
+  if (text.includes(';')) warnings.push(`${where}: avoid semicolons. Use a full stop.`)
 }
 
 export function checkSummary(summary: Summary): SummaryCheck {
   const errors: string[] = []
   const warnings: string[] = []
+  const { text, priorities } = summary
+  const plain = plainText(text)
 
-  if (summary.layout === 'highlights') {
-    if (summary.paragraphs.length === 0) errors.push('highlights needs at least one paragraph.')
-    summary.paragraphs.forEach((paragraph, i) => {
-      const where = `paragraph ${i + 1}`
-      checkTags(paragraph, where, errors)
-      checkStyle(paragraph, where, warnings)
-      for (const segment of parseSummary(paragraph)) {
-        if (segment.type !== 'text') checkToken(segment, where, errors, warnings)
-      }
-      const sentences = paragraph.split(/[.!?](\s|$)/).filter(part => part.trim().length > 1).length
-      if (sentences > 3) warnings.push(`${where}: keep paragraphs to 1–3 sentences (has ${sentences}).`)
-    })
-  } else {
-    if (summary.items.length === 0) errors.push('list needs at least one item.')
-    if (summary.items.length > MAX_LIST_ITEMS) warnings.push(`list has ${summary.items.length} items. Aim for ${MAX_LIST_ITEMS} or fewer.`)
-    if (summary.lead) {
-      checkStyle(summary.lead, 'lead', warnings)
-      if (ANY_TAG_RE.test(summary.lead)) errors.push('lead must be plain text with no tags.')
-      ANY_TAG_RE.lastIndex = 0
-    }
-    summary.items.forEach((item, i) => {
-      const where = `item ${i + 1}`
-      checkTags(item, where, errors)
-      const token = parseListItem(item)
-      if (!token) errors.push(`${where}: must be exactly one tag, e.g. <calendar date="2026-10-24">Gym 6:30am</calendar>.`)
-      else checkToken(token, where, errors, warnings)
-    })
+  if (!plain.trim()) errors.push('text is empty.')
+  if (/\n/.test(text.trim())) errors.push('text must be one paragraph with no line breaks.')
+
+  const strayTags = text.replace(PRIORITY_RE, '$2').match(ANY_TAG_RE)
+  if (strayTags) errors.push(`text may only contain <em id="…">phrase</em> tags. Found: ${[...new Set(strayTags)].join(' ')}`)
+
+  const words = wordCount(plain)
+  if (words > SUMMARY_LIMITS.words) errors.push(`text is ${words} words. Keep it to ${SUMMARY_LIMITS.words} or fewer.`)
+  const sentences = plain.split(/[.!?](?:\s|$)/).filter(part => part.trim()).length
+  if (sentences > SUMMARY_LIMITS.sentences) warnings.push(`text has ${sentences} sentences. Aim for ${SUMMARY_LIMITS.sentences} or fewer.`)
+  checkStyle(plain, 'text', warnings)
+
+  const used = parseSummary(text).filter(isPriority)
+  const usedIds = new Set(used.map(segment => segment.id))
+  if (used.length !== usedIds.size) errors.push('each priority id may be marked only once in text.')
+  if (usedIds.size > SUMMARY_LIMITS.priorities) errors.push(`${usedIds.size} priority phrases. Use at most ${SUMMARY_LIMITS.priorities}.`)
+  for (const segment of used) {
+    if (!segment.content) errors.push(`<em id="${segment.id}"> is empty.`)
+    if (!priorities[segment.id]) errors.push(`<em id="${segment.id}"> has no entry in priorities.`)
   }
 
-  const chips = summaryTokens(summary).filter(token => token.important).length
-  if (chips > MAX_CHIPS) warnings.push(`${chips} items are marked important. Use at most ${MAX_CHIPS}.`)
+  for (const [id, priority] of Object.entries(priorities)) {
+    const where = `priorities.${id}`
+    if (!usedIds.has(id)) errors.push(`${where} isn't marked in text. Wrap its phrase in <em id="${id}">…</em> or remove it.`)
+    if (!priority.title?.trim()) errors.push(`${where}.title is empty.`)
+    else if (wordCount(priority.title) > SUMMARY_LIMITS.titleWords) warnings.push(`${where}.title should be ${SUMMARY_LIMITS.titleWords} words or fewer.`)
+    if (!priority.context?.trim()) errors.push(`${where}.context is empty.`)
+    else if (wordCount(priority.context) > SUMMARY_LIMITS.contextWords) errors.push(`${where}.context is ${wordCount(priority.context)} words. Keep it to ${SUMMARY_LIMITS.contextWords} or fewer.`)
+    if (priority.when && !isValidWhen(priority.when)) errors.push(`${where}.when "${priority.when}" must be YYYY-MM-DD or YYYY-MM-DDTHH:mm.`)
+    if (priority.context) checkStyle(priority.context, `${where}.context`, warnings)
+  }
 
   return { errors, warnings }
 }

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { CalendarEvent } from '#shared/types/home'
-import { daysUntil } from '~/composables/useSummaryParser'
 
 // Month overview, then an agenda of upcoming events grouped by day.
 const { events, pending } = storeToRefs(useCalendarStore())

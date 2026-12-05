@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { summaryTokens } from '~/composables/useSummaryParser'
-
-const { hour, formattedTime, formattedDate } = useDateTime()
+const { now, hour, formattedTime, formattedDate } = useDateTime()
 
 // Long-press the time to open settings
 const timePress = useLongPress({ onTap: () => {}, onLongPress: () => navigateTo('/settings') })
 
 const { emails } = storeToRefs(useEmailStore())
-const { data: updatesData } = storeToRefs(useUpdatesStore())
+const { events } = storeToRefs(useCalendarStore())
 
 const greeting = computed(() => {
   const h = hour.value
@@ -20,9 +18,13 @@ const greeting = computed(() => {
 // Read messages (an account showing its latest) don't need attention
 const emailCount = computed(() => emails.value.filter(email => email.unread).length)
 
+// Events still to come today, from the calendar itself. Uses the shared
+// clock so SSR and hydration agree.
 const calendarCount = computed(() => {
-  if (!updatesData.value) return 0
-  return summaryTokens(updatesData.value).filter(token => token.type === 'calendar').length
+  const today = new Date(now.value).toLocaleDateString('en-CA')
+  return (events.value ?? []).filter(event => event.allDay
+    ? event.start <= today && today < event.end
+    : new Date(event.start).toLocaleDateString('en-CA') <= today && new Date(event.end).getTime() > now.value).length
 })
 
 function plural(n: number, word: string) {

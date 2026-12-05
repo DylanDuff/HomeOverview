@@ -90,7 +90,6 @@ QR code and the live-site iframe background stay white.
 | `--calendar-1`…`--calendar-5`           | Per-calendar bars when several calendars show          |
 | `--radius-sm`…`--radius-4xl`           | Tailwind's corner scale; themes may override it        |
 | `--radius-pill`, `--radius-round`       | Fully rounded ends (999px) and circles (50%)           |
-| `--tone-<type>`, `-tint`, `-edge`       | Summary palette (`deadline`, `action`, `weather-alert`, `calendar`, `fyi`). `--tone-<type>` is also used as inline text colour, so it must read on `--page-bg` |
 
 ### Frame constraints
 

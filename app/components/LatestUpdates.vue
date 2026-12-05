@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { parseSummary } from '~/composables/useSummaryParser'
-
 const updatesStore = useUpdatesStore()
 const { data, pending, error } = storeToRefs(updatesStore)
 
-// One segment list per paragraph (highlights layout: a paragraph per topic)
-const paragraphs = computed(() =>
-  data.value?.layout === 'highlights' ? data.value.paragraphs.map(paragraph => parseSummary(paragraph)) : [],
-)
+// When an agent last published. Client-only: the server's time zone may
+// differ from the frame's, and a mismatch would stick after hydration.
+const updatedAt = computed(() => (data.value?.generatedAt ? `Updated ${shortTime(new Date(data.value.generatedAt))}` : ''))
 </script>
 
 <template>
@@ -15,7 +12,10 @@ const paragraphs = computed(() =>
     <div class="divider-label">
       <AppIcon name="document-text" :size="13" />
       Latest Updates
-      <!-- Dummy-data scenario switcher; remove once an agent supplies the summary -->
+      <ClientOnly>
+        <span v-if="updatedAt" class="updated-at">{{ updatedAt }}</span>
+      </ClientOnly>
+      <!-- Dummy-data scenario switcher; shown only while no agent summary is published -->
       <PillButton
         v-if="data?.scenario"
         class="scenario-switch"
@@ -29,28 +29,19 @@ const paragraphs = computed(() =>
     <!-- Keep the previous summary up while a new scenario loads -->
     <p v-if="pending && !data">Loading…</p>
     <p v-else-if="error || !data">Failed to load updates.</p>
-    <SummaryList v-else-if="data.layout === 'list'" :lead="data.lead" :items="data.items" />
-    <!-- Highlights: inline emphasis; only items the author marked important become chips -->
-    <div v-else class="summary-paragraphs">
-      <p v-for="(segments, p) in paragraphs" :key="p" class="summary-text">
-        <template v-for="(seg, i) in segments" :key="i">
-          <template v-if="seg.type === 'text'">{{ seg.content }}</template>
-          <SummaryChip v-else-if="seg.important" :segment="seg" />
-          <SummaryHighlight v-else :segment="seg" />
-        </template>
-      </p>
-    </div>
+    <SummaryParagraph v-else :summary="data" />
   </div>
 </template>
 
 <style scoped>
+.updated-at,
 .scenario-switch {
   margin-left: auto;
 }
 
-.summary-paragraphs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+.updated-at {
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-60);
 }
 </style>

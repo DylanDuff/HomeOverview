@@ -52,10 +52,13 @@ async function findTodoList(name: string): Promise<TodoList | null> {
 }
 
 const SUMMARY_INPUT = {
-  layout: z.enum(['highlights', 'list']).describe('highlights: topic paragraphs of prose. list: a lead plus one row per item.'),
-  paragraphs: z.array(z.string()).optional().describe('highlights only: one paragraph per topic, with inline tags.'),
-  lead: z.string().optional().describe('list only: one or two short plain sentences, no tags.'),
-  items: z.array(z.string()).optional().describe('list only: exactly one tag per item.'),
+  text: z.string().describe('One paragraph, 60 words at most. Wrap each priority phrase in <em id="…">phrase</em>. No other markup.'),
+  priorities: z.record(z.string(), z.object({
+    title: z.string().describe('What it is, 1 to 4 words.'),
+    when: z.string().optional().describe('YYYY-MM-DD, or YYYY-MM-DDTHH:mm local time when it has a time.'),
+    context: z.string().describe('Shown when the phrase is tapped. 25 words at most.'),
+    source: z.string().optional().describe('Where it came from, e.g. "Family calendar".'),
+  })).describe('Context per priority id used in text. At most 3. Empty object when nothing needs flagging.'),
 }
 
 export async function createMcpServer(): Promise<McpServer> {
@@ -124,12 +127,10 @@ export async function createMcpServer(): Promise<McpServer> {
 
   server.registerTool('set_summary', {
     title: 'Publish the dashboard summary',
-    description: `Publish the "Latest Updates" summary shown on the household dashboard. It replaces the current one and appears on screen immediately. First call general_context (and home_context if devices are relevant) and write only from what they return. Never invent items. If this returns errors, fix them and call it again. Style issues are returned as warnings but still published. Follow this spec exactly:\n\n${summaryGuide}`,
+    description: `Publish the "Latest Updates" summary shown on the household dashboard. It replaces the current one and appears on screen immediately. First call general_context (and home_context if devices are relevant) and write only from what they return. Never invent items. It is rejected with errors if it breaks the limits below. Fix them and call it again. Style issues are returned as warnings but still published. Follow this spec exactly:\n\n${summaryGuide}`,
     inputSchema: SUMMARY_INPUT,
-  }, async ({ layout, paragraphs, lead, items }) => {
-    const summary: Summary = layout === 'highlights'
-      ? { layout, paragraphs: paragraphs ?? [] }
-      : { layout, items: items ?? [], ...(lead ? { lead } : {}) }
+  }, async ({ text: paragraph, priorities }) => {
+    const summary: Summary = { text: paragraph.trim(), priorities }
     const { errors, warnings } = checkSummary(summary)
     if (errors.length) return failure(`Not published. Fix these and call set_summary again:\n- ${errors.join('\n- ')}`)
     const published = await publishSummary(summary)
