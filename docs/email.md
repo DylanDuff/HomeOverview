@@ -8,7 +8,7 @@ Settings > Email and shared by every screen.
 
 Only the IMAP accounts. `server/utils/emailFeed.ts` `currentEmailFeed()`
 merges every account's messages (`server/utils/imapSync.ts`), drops hidden
-senders, sorts newest first and keeps 30. With no accounts the feed is
+senders, merges copies of one message (below), sorts newest first and keeps 30. With no accounts the feed is
 empty with `configured: false`, and the Email page says to add one.
 
 Email is deliberately not on the MCP server: the old `set_emails` tool and
@@ -89,10 +89,24 @@ or stops just that one.
 ## Display
 
 - Each `Email` has `id` (`<account id>:<UIDVALIDITY>:<UID>`), `account`
-  (the name given in Settings) and `unread`. The account name is shown only
-  when more than one account contributes.
-- Read messages ("Latest" accounts) render dimmed and aren't counted in the
-  header.
+  (the name given in Settings) and `unread`.
+- One message delivered to several accounts (same `Message-ID`) is one
+  entry: `currentEmailFeed()` (`mergeCopies`) keeps it under the first of
+  those accounts in Settings order and lists the others in `copies`
+  (`{ id, account, unread }`). `unread` is true if any copy is unread, so
+  the header counts it once. Messages without a `Message-ID` never merge.
+- The feed also carries `accounts`: the account names in Settings order.
+- `EmailSection.vue` groups by account when there are two or more: a
+  header per account (name, a `--calendar-N` mark by position, "N new"),
+  then its rows, or "Nothing new". One account renders a plain list.
+- Each row is `EmailItem.vue`: initials avatar (`senderInitials()`),
+  sender with an unread dot and compact time (`timeAgo(…, { compact: true })`),
+  subject, a one-line preview, and "Also to <accounts>" for merged copies.
+  Unread rows are full weight; read rows ("Latest" accounts) are dimmed and
+  aren't counted in the header or group.
+- Prototypes of the layouts considered (G was picked):
+  `/mnt/project-files/email/prototypes/email-cards.html` in the project
+  files.
 
 ## Long press actions
 
@@ -103,7 +117,8 @@ on the handle strip, or with page swipes and scrolling (a press that moves
 over 10px is cancelled).
 
 - **Mark as read** (unread messages only): `POST /api/email/read { id }` →
-  `markEmailRead()`. Logs in on its own short connection, `SELECT`s the
+  `markEmailRead()`, once per unread copy so a merged message is read on
+  every account. Logs in on its own short connection, `SELECT`s the
   folder read-write, checks UIDVALIDITY still matches the id, adds `\Seen`
   to that UID and logs out. The account's IDLE reports the change, and a
   refresh is queued anyway. The page marks it read straight away; the next

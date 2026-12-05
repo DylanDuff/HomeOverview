@@ -187,7 +187,11 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   is deliberately not on the MCP server (no `set_emails`, not in context).
 - `server/utils/imapSync.ts`: one imapflow connection per account, mailbox
   opened read-only (EXAMINE), IDLE events + 5 min poll, then a
-  `{ kind: 'emails' }` HomeUpdate when the merged list changes. The only
+  `{ kind: 'emails' }` HomeUpdate when the merged list changes.
+- One message sent to several accounts (same Message-ID) is one entry with
+  `copies`; Mark as read marks every copy. The page groups rows by account
+  (feed `accounts`, Settings order) when there are two or more
+  (`EmailSection` / `EmailItem`). The only
   write is long press > Mark as read (`markEmailRead`, its own short
   read-write connection, UIDVALIDITY checked).
 - Long press > Hide this sender adds to a household-wide list
