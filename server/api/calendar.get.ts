@@ -3,7 +3,7 @@ import type { HaCalendar } from '../utils/calendarConfig'
 
 // Events from the shown Home Assistant calendars (Settings > Calendars,
 // server/utils/calendarConfig.ts), merged and sorted. Covers the
-// whole current month (for the month overview) and at least DAYS_AHEAD days
+// whole current month (for agents' context) and at least DAYS_AHEAD days
 // (for the agenda). Calendar events don't arrive on the live stream, so the
 // client polls this. HA fetches are cached for a minute; the hidden list is
 // applied after the cache so a Settings change shows at once.
