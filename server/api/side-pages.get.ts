@@ -1,4 +1,4 @@
-import type { SidePageKey } from '#shared/utils/sidePages'
+import type { SidePages } from '#shared/utils/sidePages'
 
-// The side panel's pages, in display order
-export default defineEventHandler(async (): Promise<SidePageKey[]> => await getPageOrder())
+// The side panel's pages in display order, and which are hidden for now
+export default defineEventHandler(async (): Promise<SidePages> => await getSidePages())

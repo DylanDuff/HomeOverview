@@ -53,11 +53,12 @@ Their order is household-wide, set in Settings > Panel pages
 (`components/settings/PanelPages.vue`, up/down buttons like Home panel):
 
 - Stored in the `config` mount (`server/utils/sidePageConfig.ts`) behind
-  `GET/PUT /api/side-pages` (`{ order: SidePageKey[] }`).
+  `GET/PUT /api/side-pages`. PUT takes `{ order: SidePageKey[] }`; both
+  return `SidePages` (`{ order, unavailable }`).
 - `completePageOrder()` normalises every order, saved or submitted:
   unknown and repeated keys are dropped and missing pages go on the end, so
   every page always shows and a page added later appears without a save.
-- A save broadcasts `{ kind: 'pages', order }`; the stream's snapshot sends
+- A save broadcasts `{ kind: 'pages', order, unavailable }`; the stream's snapshot sends
   it too, so a frame that slept catches up. `stores/sidePages.ts` is awaited
   in `app.vue`, so SSR renders the panel in order.
 - The dashboard opens on the first page. If the order changes while it's
@@ -66,6 +67,27 @@ Their order is household-wide, set in Settings > Panel pages
 Pages: Home, Lists, Email, Calendar and Requests ([seerr.md](seerr.md)).
 Row actions on Email and Requests use a long press (`useLongPress`) that
 opens a `ControlOverlay` menu.
+
+### Integration pages (hidden until set up)
+
+A page backed by an integration (Requests needs Seerr) isn't shown until
+that integration is configured, rather than sitting there empty.
+
+- `PAGE_REQUIREMENTS` in `server/utils/sidePageConfig.ts` maps a page key to
+  an async check (e.g. "a Seerr config is saved"). Pages whose check fails
+  are listed in `unavailable`.
+- `stores/sidePages.ts` exposes `order` (every page) and `visibleOrder`
+  (minus `unavailable`). The panel and its dots use `visibleOrder`; if the
+  page in view disappears, the panel moves to the first page.
+- Hidden pages keep their place in the saved order. Settings > Panel pages
+  still lists them, subtitled "Hidden until X is set up" with a Set up
+  button to the section named by `setup` in `SIDE_PAGE_DETAILS`.
+- The integration's save and remove call `publishSidePages()`, so every
+  dashboard shows or hides the page straight away.
+
+To gate a new page: add its check to `PAGE_REQUIREMENTS`, `setup` to its
+`SIDE_PAGE_DETAILS` entry, and call `publishSidePages()` wherever its
+settings are saved or removed.
 
 ### Adding a page
 

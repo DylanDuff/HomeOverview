@@ -198,7 +198,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 ## Seerr requests
 
-- Side panel page `requests` lists Seerr's pending requests with Approve /
+- Side panel page `requests` (hidden until Seerr is set up) lists Seerr's pending requests with Approve /
   Decline (Decline needs a second tap) and a long-press menu. Server-side
   only: `server/utils/seerr.ts` polls every 60s and broadcasts
   `{ kind: 'seerr', feed }`; approve/decline go through
@@ -244,6 +244,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - Side panel page order is household-wide: `SIDE_PAGE_KEYS`
   (`shared/utils/sidePages.ts`), `GET/PUT /api/side-pages`, live
   `{ kind: 'pages' }` update, `stores/sidePages.ts`, Settings > Panel pages.
+  Integration pages (Requests/Seerr) stay hidden until set up: a check in
+  `PAGE_REQUIREMENTS` (`server/utils/sidePageConfig.ts`), `setup` in
+  `SIDE_PAGE_DETAILS`, and `publishSidePages()` on save/remove.
   Details: `docs/side-panel.md`.
 - Side panel: pinned open (no handle) at `>= 64rem` unless `data-frame`;
   otherwise tucked off the right edge with a 1rem handle strip in its own

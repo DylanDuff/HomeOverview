@@ -1,25 +1,30 @@
-import { completePageOrder, type SidePageKey } from '#shared/utils/sidePages'
+import { completePageOrder, type SidePageKey, type SidePages } from '#shared/utils/sidePages'
 
-// The order of the side panel's pages, shared by the household
-// (server/utils/sidePageConfig.ts). Fetched during SSR so the panel renders
-// in order; live changes arrive via applyOrder().
+// The side panel's pages, shared by the household
+// (server/utils/sidePageConfig.ts): their order, and which are hidden until
+// the integration behind them is set up. Fetched during SSR so the panel
+// renders in order; live changes arrive via applyPages().
 export const useSidePagesStore = defineStore('sidePages', () => {
-  const request = useFetch<SidePageKey[]>('/api/side-pages', { key: 'side-pages' })
+  const request = useFetch<SidePages>('/api/side-pages', { key: 'side-pages' })
   const { data } = request
 
-  const order = computed(() => completePageOrder(data.value))
+  // Every page, hidden ones included (Settings > Panel pages)
+  const order = computed(() => completePageOrder(data.value?.order))
+  const unavailable = computed(() => data.value?.unavailable ?? [])
+  // What the panel and its dots show
+  const visibleOrder = computed(() => order.value.filter(key => !unavailable.value.includes(key)))
 
   // A change that already happened on the server (live stream)
-  function applyOrder(next: SidePageKey[]) {
+  function applyPages(next: SidePages) {
     data.value = next
   }
 
   // Applies here at once; reverts and rethrows if the save fails
   async function save(next: SidePageKey[]) {
     const previous = data.value
-    data.value = next
+    data.value = { order: next, unavailable: unavailable.value }
     try {
-      data.value = await $fetch<SidePageKey[]>('/api/side-pages', { method: 'PUT', body: { order: next } })
+      data.value = await $fetch<SidePages>('/api/side-pages', { method: 'PUT', body: { order: next } })
     }
     catch (failure) {
       data.value = previous
@@ -27,5 +32,5 @@ export const useSidePagesStore = defineStore('sidePages', () => {
     }
   }
 
-  return { order, applyOrder, save, ready: () => request }
+  return { order, unavailable, visibleOrder, applyPages, save, ready: () => request }
 })

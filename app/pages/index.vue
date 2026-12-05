@@ -2,12 +2,17 @@
 import type { SidePage } from "~/components/SidePager.vue";
 import type { SidePageKey } from "#shared/utils/sidePages";
 
-// Page order is household-wide, set in Settings > Panel pages
-const { order: pageOrder } = storeToRefs(useSidePagesStore())
+// Page order is household-wide, set in Settings > Panel pages. Pages whose
+// integration isn't set up yet (Seerr…) are left out entirely.
+const { visibleOrder: pageOrder } = storeToRefs(useSidePagesStore())
 const pages = computed<SidePage<SidePageKey>[]>(() => pageOrder.value.map(key => ({ key, ...SIDE_PAGE_DETAILS[key] })))
 
-// Opens on the first page
+// Opens on the first page. If the page in view is hidden (its integration
+// was removed), fall back to the first.
 const activePanel = ref<SidePageKey>(pageOrder.value[0]!)
+watch(pageOrder, (keys) => {
+  if (!keys.includes(activePanel.value)) activePanel.value = keys[0]!
+})
 
 // Side panel starts tucked off the right edge with only a strip showing;
 // tapping that strip slides it in, tapping again hides it. How it makes
