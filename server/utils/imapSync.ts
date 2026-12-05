@@ -2,6 +2,12 @@ import { ImapFlow } from 'imapflow'
 import type { FetchMessageObject, MessageStructureObject } from 'imapflow'
 import type { Email, EmailAccountStatus } from '#shared/types/email'
 
+// An inbox message plus its Message-ID, which emailFeed.ts uses to merge
+// copies of one message delivered to several accounts
+export interface ImapEmail extends Email {
+  messageId?: string
+}
+
 // Live IMAP sync for the household's email accounts (emailAccounts.ts). One
 // connection per account, with the mailbox opened read-only (EXAMINE), so
 // the dashboard never marks anything as read. IMAP IDLE (imapflow's
@@ -24,7 +30,7 @@ interface Session {
   account: StoredEmailAccount
   client: ImapFlow | null
   status: EmailAccountStatus
-  emails: Email[]
+  emails: ImapEmail[]
   stopped: boolean
   retryMs: number
   retryTimer?: ReturnType<typeof setTimeout>
@@ -86,7 +92,7 @@ export function emailAccountStatus(id: string): EmailAccountStatus {
 }
 
 // Every account's messages, or null when no accounts are set up
-export async function getImapEmails({ wait = true } = {}): Promise<Email[] | null> {
+export async function getImapEmails({ wait = true } = {}): Promise<ImapEmail[] | null> {
   await started
   if (sessions.size === 0) return null
   if (wait) {
@@ -262,7 +268,7 @@ async function readMailbox(session: Session): Promise<void> {
     : []
   const validity = client.mailbox ? String(client.mailbox.uidValidity) : '0'
 
-  const emails: Email[] = []
+  const emails: ImapEmail[] = []
   for (const message of messages) emails.push(await toEmail(client, session, validity, message))
   if (session.stopped) return
 
@@ -272,7 +278,7 @@ async function readMailbox(session: Session): Promise<void> {
   await publishEmailFeed()
 }
 
-async function toEmail(client: ImapFlow, session: Session, validity: string, message: FetchMessageObject): Promise<Email> {
+async function toEmail(client: ImapFlow, session: Session, validity: string, message: FetchMessageObject): Promise<ImapEmail> {
   const id = `${session.account.id}:${validity}:${message.uid}`
   let summary = previews.get(id)
   if (summary === undefined) {
@@ -290,6 +296,7 @@ async function toEmail(client: ImapFlow, session: Session, validity: string, mes
     receivedAt: date ? new Date(date).toISOString() : undefined,
     account: session.account.label,
     unread: !message.flags?.has('\\Seen'),
+    messageId: message.envelope?.messageId || undefined,
   }
 }
 
