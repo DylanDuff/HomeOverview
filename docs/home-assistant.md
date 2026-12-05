@@ -87,3 +87,28 @@ Live updates: lights arrive as `{ kind: 'light' }`, everything in
   are the light's output (kelvin → RGB, hue → RGB), so they're data rather
   than theme colours.
 - `components/settings/HomePanel.vue`: the Settings > Home panel section.
+
+## Calendars
+
+The dashboard calendar (`CalendarAgenda`, `MiniMonth`) shows events from
+Home Assistant's calendar entities, so any calendar HA has works: the local
+calendar, iCloud through the CalDAV integration, Google and so on.
+
+- `GET /api/calendar` asks HA for `/api/calendars`, then each calendar's
+  events for the current month and at least the next 14 days. The HA fetch
+  is cached for a minute (keyed by path, so Refresh data's `?_v=` bypasses
+  it). The client polls every 5 minutes, since calendar changes aren't on
+  the live stream.
+- Synced integrations add their own lag: CalDAV polls its server about
+  every 15 minutes, so a new iCloud event can take that long to appear.
+- Which calendars show is household-wide (`server/utils/calendarConfig.ts`,
+  Settings > Calendars). It stores the hidden entity ids in the `config`
+  mount (`hidden-calendars`), so a calendar added to HA later shows by
+  default. The hidden list is applied after the cache, and saving
+  broadcasts `{ kind: 'calendar' }` so open dashboards refetch at once.
+- `GET /api/calendars` lists HA's calendars with `shown`;
+  `PUT /api/calendars` takes `{ hidden: string[] }` and drops ids HA
+  doesn't know.
+- MCP `general_context` reads `/api/calendar`, so agents see only the shown
+  calendars. `add_calendar_event` can still write to any HA calendar that
+  supports creating events.
