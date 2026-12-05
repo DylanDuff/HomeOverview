@@ -56,7 +56,7 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3">
+  <div class="control-grid grid grid-cols-2 gap-3">
     <template v-if="!entities || !lights">
       <div class="control-item-complex control-skeleton" />
       <div v-for="n in 4" :key="n" class="control-item-simple control-skeleton" />
@@ -118,6 +118,15 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
 </template>
 
 <style scoped>
+/* At least as tall as the page's visible area, so "Edit devices" always
+   sits below the fold and only appears once the list is scrolled. Rows
+   keep their own height (no stretching into the extra space). */
+.control-grid {
+  flex-shrink: 0;
+  min-height: 100%;
+  align-content: start;
+}
+
 .control-skeleton {
   animation: pulse 1.5s ease-in-out infinite;
 }

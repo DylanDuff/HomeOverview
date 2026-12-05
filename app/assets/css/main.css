@@ -186,7 +186,10 @@ main {
   backdrop-filter: var(--glass-blur);
   border-inline: 0.5px solid var(--glass-edge);
   border-block: 1px solid var(--glass-edge);
-  padding: 1rem;
+  /* No top padding: SidePager's pages scroll right to the top edge and put
+     it back inside the scroll (--panel-inset-top) */
+  --panel-inset-top: 1rem;
+  padding: 0 1rem 1rem;
   color: var(--ink-100);
   flex: 1;
   min-height: 0;

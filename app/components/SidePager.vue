@@ -105,7 +105,9 @@ watch(() => props.pages.map(page => page.key).join(), jumpToActive, { flush: 'po
   flex-direction: column;
   gap: 1.25rem;
   min-width: 0;
-  padding: 0 1rem;
+  /* The panel's top inset lives inside the scroll, so content runs right
+     up to the panel's edge instead of clipping short of it */
+  padding: var(--panel-inset-top, 1rem) 1rem 0;
   overflow-y: auto;
   scroll-snap-align: start;
   scroll-snap-stop: always;
