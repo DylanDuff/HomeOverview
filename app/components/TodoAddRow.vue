@@ -62,7 +62,6 @@ function submit() {
   font: inherit;
   font-size: var(--text-base);
   color: var(--ink-100);
-  user-select: text;
 
   &::placeholder {
     color: var(--ink-40);

@@ -148,9 +148,12 @@ body {
   color-scheme: var(--color-scheme);
 }
 
-/* Wall-mounted touchscreen: stop taps and drags from selecting text or
-   opening the long-press callout, and disable double-tap zoom so taps fire
-   without the browser's double-tap wait. Text fields stay selectable. */
+/* Wall-mounted touchscreen and phones: stop taps, drags and long presses
+   from selecting text or opening the iOS callout, and disable double-tap
+   zoom so taps fire without the browser's double-tap wait. Both properties
+   inherit, so this one rule covers every component: don't repeat it per
+   component. Text fields opt back in below. iOS needs -webkit-user-select,
+   which Lightning CSS only keeps because nuxt.config targets Safari too. */
 html {
   -webkit-user-select: none;
   user-select: none;

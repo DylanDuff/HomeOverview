@@ -16,6 +16,11 @@ const piniaEsmEntry = resolveModule('pinia', { url: new URL(`file://${piniaNuxtE
 // both dev and build, so nested rules in SFC styles aren't silently dropped.
 const FRAME_CHROME_VERSION = 106
 
+// Phones and tablets (iOS WebKit) are targeted too, so Lightning CSS keeps
+// the -webkit- prefixes they still need. With Chrome alone it strips
+// -webkit-user-select, and long presses on iOS select text again.
+const IOS_SAFARI_VERSION = 16
+
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   modules: ['@pinia/nuxt', '@nuxt/icon'],
@@ -111,11 +116,17 @@ export default defineNuxtConfig({
     css: {
       transformer: 'lightningcss',
       lightningcss: {
-        targets: { chrome: FRAME_CHROME_VERSION << 16 },
+        targets: {
+          chrome: FRAME_CHROME_VERSION << 16,
+          safari: IOS_SAFARI_VERSION << 16,
+          ios_saf: IOS_SAFARI_VERSION << 16,
+        },
       },
     },
     build: {
       target: [`chrome${FRAME_CHROME_VERSION}`],
+      // The CSS minifier takes its targets from here, not css.lightningcss
+      cssTarget: [`chrome${FRAME_CHROME_VERSION}`, `safari${IOS_SAFARI_VERSION}`, `ios${IOS_SAFARI_VERSION}`],
       cssMinify: 'lightningcss',
     },
   },

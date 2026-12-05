@@ -29,9 +29,6 @@ const alsoTo = computed(() => props.email.copies?.map(copy => copy.account).join
 
 <style scoped>
 .email-item {
-  /* Long press is ours; no text selection or callout */
-  -webkit-touch-callout: none;
-  user-select: none;
   display: flex;
   gap: 0.7rem;
   padding: 0.65rem 0.15rem;

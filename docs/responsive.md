@@ -51,3 +51,27 @@ On the frame, `LinkPopover` offers a QR code to open the page on a phone.
 Without the kiosk bridge (`useKiosk().available` is false, e.g. on a phone)
 that button is replaced by an "Open in browser" link (`data-no-popover`,
 new tab), and the fallback mode says to open it in the browser.
+
+## Text selection and long presses
+
+Long presses (dim on the time, email / reminder / Seerr menus, light tiles)
+must not select text or open the iOS callout. One rule in `main.css` on
+`html` does it for the whole app: `user-select: none`,
+`-webkit-touch-callout: none`, `-webkit-tap-highlight-color: transparent`.
+Both selection properties inherit, so components don't repeat them.
+`input`, `textarea` and `[contenteditable]` opt back in with
+`user-select: text`. The reader iframe (`utils/readerDocument.ts`) is a
+separate document, so it carries its own copy.
+
+iOS WebKit only honours `-webkit-user-select`. Lightning CSS drops vendor
+prefixes its targets don't need, so `nuxt.config.ts` targets iOS Safari
+(`IOS_SAFARI_VERSION`) alongside the frame's Chrome in both places it reads
+targets:
+
+- `vite.css.lightningcss.targets` (SFC styles, dev and build)
+- `vite.build.cssTarget` (the production CSS minifier, which ignores the
+  above and otherwise falls back to `build.target`, Chrome only)
+
+With Chrome alone the build ships `user-select: none` without the prefix and
+iOS selects text again (it also lost `-webkit-backdrop-filter`). To check a
+build: `grep -o 'webkit-user-select' .output/public/_nuxt/entry*.css`.

@@ -113,7 +113,11 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 ## Kiosk / Touch
 
 - Runs on a wall-mounted touchscreen: global `user-select: none`,
-  `touch-action: manipulation` etc. in `main.css`.
+  `-webkit-touch-callout: none`, `touch-action: manipulation` etc. on `html`
+  in `main.css` (inputs opt back in). Don't repeat them per component. iOS
+  needs `-webkit-user-select`, which survives only because `nuxt.config`
+  targets iOS Safari in both `css.lightningcss.targets` and
+  `build.cssTarget`. Details: `docs/responsive.md`.
 - `plugins/linkPopover.client.ts` intercepts every external `<a>` click
   (capture phase) and opens `LinkPopover` instead of navigating. Opt out per
   link with `data-no-popover`.

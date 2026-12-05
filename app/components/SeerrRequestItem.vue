@@ -61,9 +61,6 @@ onBeforeUnmount(() => { if (disarmTimer) clearTimeout(disarmTimer) })
 
 <style scoped>
 .request-item {
-  /* Long press is ours; no text selection or callout */
-  -webkit-touch-callout: none;
-  user-select: none;
   display: flex;
   gap: 0.65rem;
   padding: 0.55rem;
