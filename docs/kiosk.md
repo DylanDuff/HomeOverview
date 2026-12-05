@@ -56,5 +56,6 @@ applies them a moment later.
   brightness setting, so they persist and are reported back.
 - `composables/useSkyRenderer.ts`: the WebGL sky stops while the screen isn't
   awake.
-- Settings (per device, localStorage): Settings sheet > Frame. Only shown when
-  the bridge exists.
+- Settings (per device, localStorage): Settings > Screen. Only shown when
+  the bridge exists (`useOnFrame()`). On the frame the settings page returns
+  to the dashboard after 5 minutes untouched.

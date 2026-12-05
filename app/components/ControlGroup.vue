@@ -6,7 +6,6 @@ import type { LightSwatch } from '~/utils/lightColor'
 // The side panel's Home page: the household's chosen HA entities in their
 // saved order (stores/homePanel.ts, edited in Settings). An entity HA
 // doesn't currently report (removed, or not loaded yet) is skipped.
-const settings = useSettingsStore()
 const { entities } = storeToRefs(useHomePanelStore())
 const lightsStore = useLightsStore()
 const { lights } = storeToRefs(lightsStore)
@@ -89,10 +88,10 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
     </template>
   </div>
 
-  <button class="control-edit" @click="settings.open()">
+  <NuxtLink class="control-edit" to="/settings/home-panel">
     <AppIcon name="tuning-2" :size="18" />
     Edit devices
-  </button>
+  </NuxtLink>
 
   <!-- Teleported so the overlay isn't clipped by the sidebar -->
   <Teleport to="body">
@@ -142,6 +141,7 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
   font: inherit;
   font-size: var(--text-sm);
   color: var(--ink-50);
+  text-decoration: none;
   cursor: pointer;
 
   &:active {

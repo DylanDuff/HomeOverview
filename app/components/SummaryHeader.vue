@@ -4,8 +4,7 @@ import { summaryTokens } from '~/composables/useSummaryParser'
 const { hour, formattedTime, formattedDate } = useDateTime()
 
 // Long-press the time to open settings
-const settings = useSettingsStore()
-const timePress = useLongPress({ onTap: () => {}, onLongPress: () => settings.open() })
+const timePress = useLongPress({ onTap: () => {}, onLongPress: () => navigateTo('/settings') })
 
 const { emails } = storeToRefs(useEmailStore())
 const { data: updatesData } = storeToRefs(useUpdatesStore())

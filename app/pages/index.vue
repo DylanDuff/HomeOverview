@@ -22,11 +22,11 @@ const activePanel = ref<SidePanelKey>("home")
 const settings = useSettingsStore()
 const { panelMode, panelOpen } = storeToRefs(settings)
 
-// Transitions switch on only after saved settings are applied, so a panel
-// left open last visit is simply there on load instead of sliding in
+// Transitions switch on only after saved settings are applied (app.vue loads
+// them right after this mounts), so a panel left open last visit is simply
+// there on load instead of sliding in
 const animated = ref(false)
 onMounted(() => {
-  settings.load()
   requestAnimationFrame(() => requestAnimationFrame(() => { animated.value = true }))
 })
 </script>
