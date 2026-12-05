@@ -75,6 +75,16 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
         },
       ],
+      // Flags the wall frame for CSS before first paint, so frame-only
+      // fallbacks (no backdrop blur) never flash. The kiosk injects
+      // window.HomeHQ before page scripts run. Its user agent is a generic
+      // Android WebView one, so the bridge is the reliable signal.
+      script: [
+        {
+          key: 'frame-flag',
+          innerHTML: "if(window.HomeHQ)document.documentElement.setAttribute('data-frame','')",
+        },
+      ],
     },
   },
   // Themes override main.css tokens, so they load after it

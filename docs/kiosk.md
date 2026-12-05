@@ -38,6 +38,22 @@ applies them a moment later.
 - **No presence hardware on the frame.** Presence comes from Home Assistant.
 - **Iframes can see the bridge.** Don't embed untrusted frames.
 
+## Detecting the frame
+
+The kiosk's user agent is a generic Android WebView one (Chrome 106 with
+`wv`), shared with any other WebView app, so the app keys off the bridge
+instead:
+
+- **CSS:** a head script in `nuxt.config` (`app.head.script`, key
+  `frame-flag`) sets `data-frame` on `<html>` when `window.HomeHQ` exists.
+  The kiosk injects the bridge before page scripts run, so this lands before
+  first paint and nothing flashes. Use `:root[data-frame]` for frame-only
+  fallbacks. Effects the frame can't afford are tokens in `main.css` that
+  this selector turns off: `--glass-blur` (side panel, settings cards) and
+  `--scrim-blur` (link popover, control overlay).
+- **Templates:** `useOnFrame()` (false during SSR and hydration).
+- **Logic:** `useKiosk().available`.
+
 ## How the app uses it
 
 - `composables/useKiosk.ts`: typed, feature-checked wrapper. Reactive
