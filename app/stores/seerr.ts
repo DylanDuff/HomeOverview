@@ -1,7 +1,7 @@
 import type { SeerrDecision, SeerrFeed, SeerrRequest } from '#shared/types/seerr'
 
-// Pending Seerr requests (server/utils/seerr.ts), for the side panel's
-// Requests page. Live changes arrive via applyFeed().
+// Pending Seerr requests (server/utils/seerr.ts), for the Media page's
+// Requests section. Live changes arrive via applyFeed().
 export const useSeerrStore = defineStore('seerr', () => {
   const app = useAppStore()
   const request = useFetch<SeerrFeed>(() => `/api/seerr?_v=${app.bust}`, { key: 'seerr' })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SeerrRequest } from '#shared/types/seerr'
 
-// One pending Seerr request on the Requests page: poster, title, who asked,
+// One pending Seerr request in the Media page's Requests section: poster, title, who asked,
 // and Approve / Decline right there. Decline takes a second tap (it can't
 // be undone from here). Long press opens SeerrRequestActions (the parent
 // binds the handlers on this root).
@@ -30,7 +30,7 @@ onBeforeUnmount(() => { if (disarmTimer) clearTimeout(disarmTimer) })
 
 <template>
   <li class="request-item">
-    <SeerrPoster class="request-item__poster" :src="request.posterUrl" :title="request.title" />
+    <MediaPoster class="request-item__poster" :src="request.posterUrl" :title="request.title" />
     <div class="request-item__body">
       <span class="request-item__title">
         {{ request.title }}<span v-if="request.year" class="request-item__year">{{ request.year }}</span>

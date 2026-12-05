@@ -1,19 +1,20 @@
 <script setup lang="ts">
-// A title's poster, or a plain placeholder when TMDB has none or it can't
-// load (the frame may be offline). Sized by the parent via width.
+// A title's poster (Seerr, Sonarr, Radarr), or a plain placeholder when
+// there's none or it can't load (the frame may be offline). Sized by the
+// parent via width.
 defineProps<{ src: string | null, title: string }>()
 const failed = ref(false)
 </script>
 
 <template>
-  <img v-if="src && !failed" class="seerr-poster" :src="src" :alt="`${title} poster`" loading="lazy" @error="failed = true">
-  <span v-else class="seerr-poster seerr-poster--empty" aria-hidden="true">
+  <img v-if="src && !failed" class="media-poster" :src="src" :alt="`${title} poster`" loading="lazy" @error="failed = true">
+  <span v-else class="media-poster media-poster--empty" aria-hidden="true">
     <AppIcon name="clapperboard-play" :size="20" />
   </span>
 </template>
 
 <style scoped>
-.seerr-poster {
+.media-poster {
   flex-shrink: 0;
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-sm);
@@ -21,7 +22,7 @@ const failed = ref(false)
   background: var(--ink-10);
 }
 
-.seerr-poster--empty {
+.media-poster--empty {
   display: flex;
   align-items: center;
   justify-content: center;

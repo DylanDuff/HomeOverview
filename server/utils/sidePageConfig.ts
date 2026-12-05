@@ -1,3 +1,4 @@
+import { ARR_SERVICES } from '#shared/types/arr'
 import { completePageOrder, type SidePageKey, type SidePages } from '#shared/utils/sidePages'
 
 // The order of the side panel's pages, shared by every device (like the
@@ -11,7 +12,8 @@ const STORAGE_KEY = 'side-pages'
 // lists them, marked). To gate a new page: add its check here and call
 // publishSidePages() whenever that integration is added or removed.
 const PAGE_REQUIREMENTS: Partial<Record<SidePageKey, () => Promise<boolean>>> = {
-  requests: async () => (await getSeerrConfig()) !== null,
+  // Any of Seerr, Sonarr or Radarr
+  media: async () => (await Promise.all([getSeerrConfig(), ...ARR_SERVICES.map(getArrConfig)])).some(config => config !== null),
 }
 
 async function unavailablePages(): Promise<SidePageKey[]> {

@@ -31,7 +31,7 @@ with no touch, so the wall never sits on settings.
 | `panel-pages` | `settings/PanelPages.vue`    | Household (`/api/side-pages`), see [side-panel.md](side-panel.md#pages) |
 | `calendars`  | `settings/Calendars.vue`      | Household (`/api/calendars`) |
 | `email`      | `settings/Email.vue`          | Household (`/api/email/accounts`), see [email.md](email.md) |
-| `seerr`      | `settings/Seerr.vue`          | Household (`/api/seerr/config`), see [seerr.md](seerr.md) |
+| `media`      | `settings/Media.vue`          | Household (`/api/seerr/config`, `/api/arr/:service/config`), see [arr.md](arr.md) |
 | `news`       | `settings/NewsFeeds.vue`      | Household (`/api/feeds`)  |
 | `screen`     | `settings/Screen.vue`         | This screen; frame only   |
 | `advanced`   | `settings/Advanced.vue`       | Refresh data, reload (frame), scene debug panel |
@@ -50,7 +50,7 @@ Each group says who it applies to ("Shared by every screen in the house" or
 3. Household-wide settings follow the feeds pattern: a Nitro `config` mount
    value behind `GET/PUT /api/<thing>`, validated server-side, then a live
    update broadcast. Secrets (an IMAP password) stay server-side: never send
-   them back to the page, only whether one is set. Email and Seerr do this
+   them back to the page, only whether one is set. Email, Seerr, Sonarr and Radarr do this
    with `server/utils/secretBox.ts`.
 
 ## Building blocks

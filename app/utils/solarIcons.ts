@@ -50,6 +50,7 @@ export type SolarIconName =
   | 'temperature'
   | 'tuning-2'
   | 'tv'
+  | 'videocamera-record'
   | 'volume-cross'
   | 'volume-loud'
   | 'waterdrop'
