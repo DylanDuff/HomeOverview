@@ -1,17 +1,17 @@
 import { ImapFlow } from 'imapflow'
 import type { FetchMessageObject, MessageStructureObject } from 'imapflow'
-import type { Email, EmailAccountStatus, EmailFeed } from '#shared/types/email'
+import type { Email, EmailAccountStatus } from '#shared/types/email'
 
 // Live IMAP sync for the household's email accounts (emailAccounts.ts). One
 // connection per account, with the mailbox opened read-only (EXAMINE), so
 // the dashboard never marks anything as read. IMAP IDLE (imapflow's
 // auto-idle) reports new, removed and re-flagged messages; each re-reads the
 // account and, if the merged list changed, pushes it to every dashboard as
-// an `emails` HomeUpdate. A 5 minute poll covers anything IDLE misses.
+// an `emails` HomeUpdate (emailFeed.ts). A 5 minute poll covers anything
+// IDLE misses. Marking read is the one write, on its own short connection.
 // Dropped connections reconnect with 5s → 5min backoff. Docs: docs/email.md.
 
 const PER_ACCOUNT = 20
-const MAX_EMAILS = 30
 const RETRY_MIN_MS = 5_000
 const RETRY_MAX_MS = 5 * 60_000
 const POLL_MS = 5 * 60_000
@@ -40,7 +40,6 @@ const sessions = new Map<string, Session>()
 // (key: account, UIDVALIDITY, UID)
 const previews = new Map<string, string>()
 let started: Promise<void> = Promise.resolve()
-let lastBroadcast = ''
 
 export function startEmailSync(): void {
   started = getEmailAccounts().then(accounts => accounts.forEach(startEmailAccountSync))
@@ -79,38 +78,55 @@ export async function stopEmailAccountSync(id: string): Promise<void> {
   if (!session) return
   closeSession(session)
   sessions.delete(id)
-  await broadcast()
+  await publishEmailFeed()
 }
 
 export function emailAccountStatus(id: string): EmailAccountStatus {
   return sessions.get(id)?.status ?? { state: 'connecting' }
 }
 
-// The merged inbox, newest first, or null when no accounts are set up.
-// Waits briefly for first syncs so a fresh server doesn't render it empty.
-export async function getImapFeed(): Promise<EmailFeed | null> {
+// Every account's messages, or null when no accounts are set up
+export async function getImapEmails({ wait = true } = {}): Promise<Email[] | null> {
   await started
   if (sessions.size === 0) return null
-  const firstSyncs = Promise.all([...sessions.values()].map(session => session.firstSync))
-  await Promise.race([firstSyncs, new Promise(resolve => setTimeout(resolve, FIRST_SYNC_WAIT_MS))])
-  return buildFeed()
+  if (wait) {
+    const firstSyncs = Promise.all([...sessions.values()].map(session => session.firstSync))
+    await Promise.race([firstSyncs, new Promise(resolve => setTimeout(resolve, FIRST_SYNC_WAIT_MS))])
+  }
+  return [...sessions.values()].flatMap(session => session.emails)
 }
 
-function buildFeed(): EmailFeed {
-  const emails = [...sessions.values()]
-    .flatMap(session => session.emails)
-    .sort((a, b) => (b.receivedAt ?? '').localeCompare(a.receivedAt ?? ''))
-    .slice(0, MAX_EMAILS)
-  return { emails, generatedAt: new Date().toISOString() }
-}
-
-// Skips the push when nothing visible changed (e.g. a poll with no news)
-async function broadcast(): Promise<void> {
-  const feed = sessions.size ? buildFeed() : await currentEmailFeed()
-  const fingerprint = JSON.stringify(feed.emails)
-  if (fingerprint === lastBroadcast) return
-  lastBroadcast = fingerprint
-  publishHomeUpdate({ kind: 'emails', feed })
+// Sets \\Seen on one message (long press > Mark as read). The sync
+// connection stays read-only, so this logs in separately, opens the folder
+// read-write and checks UIDVALIDITY so a stale id can't flag the wrong
+// message. The account's IDLE then reports the change; a refresh is queued
+// too in case it doesn't.
+export async function markEmailRead(id: string): Promise<void> {
+  const [accountId, validity, uid] = id.split(':')
+  const session = accountId ? sessions.get(accountId) : undefined
+  if (!session || !uid || !/^\d+$/.test(uid)) throw createError({ statusCode: 404, message: 'That email isn\'t in the inbox any more.' })
+  let password: string
+  try {
+    password = unseal(session.account.password)
+  }
+  catch {
+    throw createError({ statusCode: 409, message: 'The saved password can\'t be read. Enter it again in Settings.' })
+  }
+  const client = createImapClient(session.account, password)
+  client.on('error', () => {})
+  try {
+    await client.connect()
+    const mailbox = await client.mailboxOpen(session.account.mailbox)
+    if (String(mailbox.uidValidity) !== validity) throw createError({ statusCode: 409, message: 'The folder changed. Try again in a moment.' })
+    await client.messageFlagsAdd(uid, ['\\Seen'], { uid: true })
+    await client.logout()
+  }
+  catch (error) {
+    client.close()
+    if ((error as { statusCode?: number }).statusCode) throw error
+    throw createError({ statusCode: 502, message: describeImapError(error) })
+  }
+  queueRefresh(session)
 }
 
 function createImapClient(account: StoredEmailAccount, password: string): ImapFlow {
@@ -253,7 +269,7 @@ async function readMailbox(session: Session): Promise<void> {
   session.emails = emails
   session.status = { state: 'connected', syncedAt: new Date().toISOString() }
   session.settleFirstSync()
-  await broadcast()
+  await publishEmailFeed()
 }
 
 async function toEmail(client: ImapFlow, session: Session, validity: string, message: FetchMessageObject): Promise<Email> {

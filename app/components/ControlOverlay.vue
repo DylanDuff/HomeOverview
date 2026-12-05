@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Full-screen dimmed overlay for adjusting one control (brightness, climate).
 // Shows the control's name and current value above the slot; tapping the
-// backdrop closes it. ControlGroup animates `.control-overlay__content`.
+// backdrop closes it. Wrap it in <Transition name="control-overlay"> to
+// fade it in and pop its content (styles below).
 defineProps<{ name: string, value: string }>()
 const emit = defineEmits<{ close: [] }>()
 </script>
@@ -36,6 +37,8 @@ const emit = defineEmits<{ close: [] }>()
   display: flex;
   flex-direction: column;
   align-items: center;
+  max-width: calc(100vw - 2rem);
+  text-align: center;
   gap: 0.15rem;
   pointer-events: none;
 }
@@ -57,5 +60,26 @@ const emit = defineEmits<{ close: [] }>()
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
+}
+</style>
+
+<!-- Unscoped: the Transition classes land on this root from the parent -->
+<style>
+.control-overlay-enter-active,
+.control-overlay-leave-active {
+  transition: opacity 0.2s ease;
+
+  .control-overlay__content {
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+}
+
+.control-overlay-enter-from,
+.control-overlay-leave-to {
+  opacity: 0;
+
+  .control-overlay__content {
+    transform: scale(0.85);
+  }
 }
 </style>

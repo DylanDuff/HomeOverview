@@ -1,22 +1,22 @@
-// The inbox shown on the dashboard's Email page and counted in its header.
-// It comes from the household's IMAP accounts (Settings > Email) when any
-// are set up; otherwise an agent publishes a list via MCP set_emails.
+// The inbox shown on the dashboard's Email page and counted in its header,
+// synced from the household's IMAP accounts (Settings > Email).
 export interface Email {
+  // `<account id>:<UIDVALIDITY>:<UID>`, used to mark it read
+  id: string
   subject: string
-  from: string
-  // IMAP: the start of the message. Agent: one short sentence on why it matters.
+  from: string // "Name <address>" or just the address
+  // The start of the message, one line
   summary: string
   receivedAt?: string // ISO 8601
-  // IMAP only: a stable key, the account's name, and whether it's unread
-  id?: string
-  account?: string
-  unread?: boolean
+  account: string // The account's name from Settings
+  unread: boolean
 }
 
-// generatedAt is when the list was built or published (absent for dummy data)
 export interface EmailFeed {
   emails: Email[]
-  generatedAt?: string
+  // False until an account is added, so the page can say how to start
+  configured: boolean
+  generatedAt: string
 }
 
 // IMAP over TLS from the start (usually port 993), or upgraded with STARTTLS (143)

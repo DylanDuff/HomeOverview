@@ -64,15 +64,14 @@ export async function createMcpServer(): Promise<McpServer> {
 
   server.registerTool('general_context', {
     title: 'Get general context',
-    description: 'Current local time, weather (now and per day), upcoming calendar events, open todo items, and when the summary and email list were last published. Call this before writing a summary.',
+    description: 'Current local time, weather (now and per day), upcoming calendar events, open todo items, and when the summary was last published. Call this before writing a summary.',
     annotations: { readOnlyHint: true },
   }, async () => {
-    const [weather, events, todos, summary, emails] = await Promise.all([
+    const [weather, events, todos, summary] = await Promise.all([
       $fetch<{ list: WeatherEntry[] }>('/api/weather'),
       $fetch<CalendarEvent[]>('/api/calendar'),
       $fetch<TodoList[]>('/api/todos'),
       getPublishedSummary(),
-      getPublishedEmails(),
     ])
     const now = new Date()
     return text({
@@ -85,7 +84,7 @@ export async function createMcpServer(): Promise<McpServer> {
       weather: compactWeather(weather.list),
       calendar: events.map(({ title, start, end, allDay, location, calendarName }) => ({ title, start, end, allDay, location, calendar: calendarName })),
       todos: todos.map(list => ({ list: list.name, open: list.items.filter(item => item.status === 'needs_action').map(item => item.summary) })),
-      lastPublished: { summary: summary?.generatedAt ?? null, emails: emails?.generatedAt ?? null },
+      lastPublished: { summary: summary?.generatedAt ?? null },
     })
   })
 
@@ -121,24 +120,6 @@ export async function createMcpServer(): Promise<McpServer> {
       frame: getFrameStatus(),
       presence: haPresence().map(({ name, present }) => ({ name, present })),
     })
-  })
-
-  server.registerTool('set_emails', {
-    title: 'Publish emails needing attention',
-    description: 'Only when no email accounts are set up in Settings > Email (otherwise the inbox syncs over IMAP and this is refused). Replace the list of emails shown on the dashboard\'s Email page and counted in its header ("You have N emails"). You decide which emails deserve the household\'s attention; only send those. Pass an empty list to clear it. Each summary is one short sentence on why it matters. Use short sentences and no em dashes or semicolons.',
-    inputSchema: {
-      emails: z.array(z.object({
-        subject: z.string(),
-        from: z.string().describe('Sender, e.g. "Energy Co <billing@example.com>" or just a name.'),
-        summary: z.string().max(200).describe('One short sentence on why it matters.'),
-        receivedAt: z.string().optional().describe('ISO 8601.'),
-      })).max(10),
-    },
-  }, async ({ emails }) => {
-    // With IMAP accounts set up, the inbox is the real one: nothing to publish
-    if ((await getEmailAccounts()).length) return failure('Not published. The dashboard\'s inbox syncs from the household\'s email accounts (Settings > Email), so set_emails isn\'t used.')
-    const feed = await publishEmails(emails)
-    return text(`Published ${emails.length} email${emails.length === 1 ? '' : 's'} at ${feed.generatedAt}.`)
   })
 
   server.registerTool('set_summary', {
