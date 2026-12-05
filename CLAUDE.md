@@ -138,7 +138,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   the page becomes visible. REST routes remain for
   SSR and the manual refresh. Failure modes per hop: `docs/live-sync.md`.
 - To-do edits address items by uid (`POST /api/todos` `{ action, entityId,
-  item }`), then re-read the lists so they converge without the stream.
+  item, rename? }`), then re-read the lists so they converge without the
+  stream. Lists page UI (tap to tick with a 1.5s undo, long press for
+  rename/delete via `useLongPressMenu`): `docs/reminders.md`.
 - Raw HA → dashboard mapping lives once in `server/utils/haEntities.ts`; use
   it from both REST and live code.
 - HA reports device state regardless of who changed it (Apple Home via

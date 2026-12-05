@@ -1,16 +1,17 @@
 // Day labels relative to today, shared by the calendar and the summary
 
-// Whole days from today to a YYYY-MM-DD date (negative = past)
-export function daysUntil(date: string): number {
+// Whole days from today to a YYYY-MM-DD date (negative = past). Pass
+// `useDateTime().now` as `from` when the label is SSR-rendered.
+export function daysUntil(date: string, from: Date | number = Date.now()): number {
   const target = new Date(`${date}T00:00:00`)
-  const today = new Date()
+  const today = new Date(from)
   today.setHours(0, 0, 0, 0)
   return Math.round((target.getTime() - today.getTime()) / 86_400_000)
 }
 
 // today / tomorrow / Thu (within the week) / 2 Nov
-export function relativeDayLabel(date: string): string {
-  const diff = daysUntil(date)
+export function relativeDayLabel(date: string, from?: Date | number): string {
+  const diff = daysUntil(date, from)
   const target = new Date(`${date}T00:00:00`)
   if (diff === 0) return 'today'
   if (diff === 1) return 'tomorrow'

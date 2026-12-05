@@ -19,10 +19,10 @@ export const useTodosStore = defineStore('todos', () => {
   // Optimistic edit, then the HA call, then a re-read so the list converges
   // (real uids for new items, a rollback if the call failed) even when the
   // live stream is down. Normally the stream has already delivered it.
-  async function change(entityId: string, optimistic: (list: TodoList) => TodoList, action: 'add' | 'complete' | 'remove', item: string) {
+  async function change(entityId: string, optimistic: (list: TodoList) => TodoList, action: 'add' | 'complete' | 'rename' | 'remove', item: string, rename?: string) {
     updateLists(entityId, optimistic)
     try {
-      await $fetch('/api/todos', { method: 'POST', body: { action, entityId, item } })
+      await $fetch('/api/todos', { method: 'POST', body: { action, entityId, item, rename } })
     } finally {
       lists.value = await $fetch<TodoList[]>('/api/todos')
     }
@@ -37,6 +37,12 @@ export const useTodosStore = defineStore('todos', () => {
     if (!findItem(entityId, uid)) return
     const complete = (i: TodoItem) => i.uid === uid ? { ...i, status: 'completed' as const } : i
     return change(entityId, l => ({ ...l, items: l.items.map(complete) }), 'complete', uid)
+  }
+
+  async function renameItem(entityId: string, uid: string, summary: string) {
+    if (!findItem(entityId, uid)) return
+    const rename = (i: TodoItem) => i.uid === uid ? { ...i, summary } : i
+    return change(entityId, l => ({ ...l, items: l.items.map(rename) }), 'rename', uid, summary)
   }
 
   async function removeItem(entityId: string, uid: string) {
@@ -57,6 +63,7 @@ export const useTodosStore = defineStore('todos', () => {
     pending: computed(() => status.value === 'pending'),
     addItem,
     completeItem,
+    renameItem,
     removeItem,
   }
 })

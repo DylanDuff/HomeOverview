@@ -1,97 +1,102 @@
 <script setup lang="ts">
 import type { TodoList } from '~/stores/todos'
 
+// The side panel's Lists page: every HA to-do list as a headed checklist.
+// Tap a row to tick it (it strikes through and leaves after a moment; a
+// second tap in that time undoes it). Long press for Rename / Delete
+// (TodoActions). Each list ends in its own add row.
 const todosStore = useTodosStore()
 const { lists, pending } = storeToRefs(todosStore)
-const { addItem, completeItem, removeItem } = todosStore
+const { addItem, completeItem } = todosStore
+const { now } = useDateTime()
 
-const expanded = ref(new Set<string>())
-const newItemText = ref<Record<string, string>>({})
-const addingTo = ref<string | null>(null)
+const LEAVE_DELAY_MS = 1500
 
-watch(lists, val => val?.forEach(l => expanded.value.add(l.entityId)), { immediate: true })
+// uid → pending completion; the item stays (struck) until it fires
+const leaving = ref(new Map<string, { entityId: string, timer: ReturnType<typeof setTimeout> }>())
 
-function toggle(entityId: string) {
-  expanded.value.has(entityId) ? expanded.value.delete(entityId) : expanded.value.add(entityId)
-  expanded.value = new Set(expanded.value)
+function complete(uid: string) {
+  const entry = leaving.value.get(uid)
+  if (!entry) return
+  clearTimeout(entry.timer)
+  leaving.value.delete(uid)
+  completeItem(entry.entityId, uid)
 }
 
-function activeItems(list: TodoList) {
-  return list.items.filter(i => i.status === 'needs_action')
-}
-
-async function handleAdd(entityId: string) {
-  const text = newItemText.value[entityId]?.trim()
-  if (!text) return
-  newItemText.value[entityId] = ''
-  addingTo.value = null
-  await addItem(entityId, text)
-}
-
-function onAddKeydown(e: KeyboardEvent, entityId: string) {
-  if (e.key === 'Enter') handleAdd(entityId)
-  if (e.key === 'Escape') {
-    addingTo.value = null
-    newItemText.value[entityId] = ''
+function toggleTick(entityId: string, uid: string) {
+  const entry = leaving.value.get(uid)
+  if (entry) {
+    clearTimeout(entry.timer)
+    leaving.value.delete(uid)
+    return
   }
+  leaving.value.set(uid, { entityId, timer: setTimeout(() => complete(uid), LEAVE_DELAY_MS) })
 }
+
+// Leaving the page (or a reload) mustn't drop a tick
+onBeforeUnmount(() => [...leaving.value.keys()].forEach(complete))
+
+function openItems(list: TodoList) {
+  return byDueDate(list.items.filter(item => item.status === 'needs_action'))
+}
+
+function openCount(list: TodoList) {
+  return list.items.filter(item => item.status === 'needs_action' && !leaving.value.has(item.uid)).length
+}
+
+// Menu keys are "entityId uid": entity ids never hold a space
+const { openKey, press } = useLongPressMenu<string>((key) => {
+  const [entityId, uid] = key.split(' ') as [string, string]
+  toggleTick(entityId, uid)
+})
+const menu = computed(() => {
+  if (!openKey.value) return null
+  const [entityId, uid] = openKey.value.split(' ')
+  const list = lists.value?.find(l => l.entityId === entityId)
+  const item = list?.items.find(i => i.uid === uid && i.status === 'needs_action')
+  return list && item ? { list, item } : null
+})
 </script>
 
 <template>
   <div class="todo-lists">
-    <template v-if="pending && !lists">
-      <div class="todo-skeleton" />
-    </template>
+    <div v-if="pending && !lists" class="todo-skeleton" />
 
     <template v-else-if="lists">
-      <div v-for="list in lists" :key="list.entityId" class="todo-list">
-        <button class="todo-list__header" @click="toggle(list.entityId)">
-          <AppIcon :name="expanded.has(list.entityId) ? 'alt-arrow-down' : 'alt-arrow-right'" :size="16" class="todo-list__caret" />
+      <section v-for="list in lists" :key="list.entityId" class="todo-list">
+        <h3 class="todo-list__header">
           <span class="todo-list__name">{{ list.name }}</span>
-          <span class="todo-list__count">{{ activeItems(list).length }}</span>
-        </button>
-
-        <div v-if="expanded.has(list.entityId)" class="todo-list__body">
-          <ul class="todo-items">
-            <li v-for="item in activeItems(list)" :key="item.uid" class="todo-item">
-              <button class="todo-item__check" @click="completeItem(list.entityId, item.uid)">
-                <AppIcon name="record" :size="22" />
-              </button>
-              <span class="todo-item__summary">{{ item.summary }}</span>
-              <button class="todo-item__remove" @click="removeItem(list.entityId, item.uid)">
-                <AppIcon name="close" :size="18" />
-              </button>
-            </li>
-          </ul>
-
-          <div v-if="addingTo === list.entityId" class="todo-add">
-            <input
-              v-model="newItemText[list.entityId]"
-              class="todo-add__input"
-              placeholder="New item…"
-              autofocus
-              @keydown="onAddKeydown($event, list.entityId)"
-            />
-            <button class="todo-add__submit" @click="handleAdd(list.entityId)">
-              <AppIcon name="add" :size="20" />
-            </button>
-          </div>
-
-          <button v-else class="todo-add-trigger" @click="addingTo = list.entityId">
-            <AppIcon name="add" :size="18" />
-            Add item
-          </button>
-        </div>
-      </div>
+          <span class="todo-list__count">{{ openCount(list) }}</span>
+        </h3>
+        <ul class="todo-list__items">
+          <TodoRow
+            v-for="item in openItems(list)"
+            :key="item.uid"
+            :item="item"
+            :now="now"
+            :ticked="leaving.has(item.uid)"
+            v-on="press(`${list.entityId} ${item.uid}`)"
+          />
+        </ul>
+        <TodoAddRow :list-name="list.name" @add="addItem(list.entityId, $event)" />
+      </section>
+      <p class="todo-lists__hint">Long press an item to rename or delete it</p>
     </template>
   </div>
+
+  <!-- Teleported so the overlay isn't clipped by the side panel -->
+  <Teleport to="body">
+    <Transition name="control-overlay">
+      <TodoActions v-if="menu" :list="menu.list" :item="menu.item" @close="openKey = null" />
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
 .todo-lists {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.4rem;
 }
 
 .todo-skeleton {
@@ -109,157 +114,42 @@ function onAddKeydown(e: KeyboardEvent, entityId: string) {
 .todo-list {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
 }
 
 .todo-list__header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
-  background: none;
-  border: none;
-  padding: 0.4rem 0;
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-}
-
-.todo-list__caret {
-  color: var(--ink-40);
-  flex-shrink: 0;
+  margin: 0;
+  padding: 0.25rem 0.1rem 0.5rem;
+  border-bottom: 1px solid var(--ink-10);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .todo-list__name {
-  font-size: var(--text-base);
-  color: var(--ink-70);
-  font-weight: 500;
-  letter-spacing: 0.3px;
   flex: 1;
+  color: var(--ink-80);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .todo-list__count {
-  font-size: var(--text-sm);
-  color: var(--ink-30);
+  color: var(--ink-40);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-.todo-list__body {
-  display: flex;
-  flex-direction: column;
-  margin-left: 0.45rem;
-  padding-left: 1rem;
-  border-left: 1px solid var(--ink-10);
-}
-
-.todo-items {
+.todo-list__items {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: flex;
-  flex-direction: column;
 }
 
-.todo-item {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--ink-10);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.todo-item__check {
-  background: none;
-  border: none;
-  padding: 0;
-  display: flex;
-  cursor: pointer;
-  color: var(--ink-30);
-  flex-shrink: 0;
-  transition: color 0.15s;
-
-  &:hover {
-    color: var(--ink-70);
-  }
-}
-
-.todo-item__summary {
-  flex: 1;
-  font-size: var(--text-base);
-  color: var(--ink-70);
-  line-height: 1.3;
-}
-
-.todo-item__remove {
-  background: none;
-  border: none;
-  padding: 0;
-  display: flex;
-  cursor: pointer;
-  /* Always faintly visible: the frame is touch-only, so a hover reveal
-     would hide it entirely */
-  color: var(--ink-20);
-  flex-shrink: 0;
-  transition: color 0.15s;
-
-  &:hover {
-    color: var(--ink-70) !important;
-  }
-}
-
-.todo-add-trigger {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  background: none;
-  border: none;
-  padding: 0.55rem 0;
-  cursor: pointer;
-  font-size: var(--text-sm);
-  color: var(--ink-30);
-  transition: color 0.15s;
-
-  &:hover {
-    color: var(--ink-60);
-  }
-}
-
-.todo-add {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0;
-}
-
-.todo-add__input {
-  flex: 1;
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--ink-20);
-  padding: 0.2rem 0;
-  font-size: var(--text-base);
-  color: var(--ink-100);
-  outline: none;
-  font-family: inherit;
-
-  &::placeholder {
-    color: var(--ink-30);
-  }
-}
-
-.todo-add__submit {
-  background: none;
-  border: none;
-  padding: 0;
-  display: flex;
-  cursor: pointer;
+.todo-lists__hint {
+  margin: -0.4rem 0 0;
+  font-size: var(--text-xs);
   color: var(--ink-40);
-  transition: color 0.15s;
-
-  &:hover {
-    color: var(--ink-80);
-  }
+  text-align: center;
 }
 </style>
