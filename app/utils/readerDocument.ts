@@ -51,6 +51,7 @@ const READER_STYLES = `
     padding: 2rem 2rem 4rem;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;
   }
   article { max-width: 44rem; margin: 0 auto; }
   h1 { font-size: 2.2rem; line-height: 1.2; font-weight: 600; color: rgb(var(--ink-rgb)); margin: 0 0 0.5rem; }

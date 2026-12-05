@@ -24,9 +24,6 @@ const due = computed(() => props.item.due ? dueLabel(props.item.due, props.now) 
 
 <style scoped>
 .todo-row {
-  /* Long press is ours; no text selection or callout */
-  -webkit-touch-callout: none;
-  user-select: none;
   display: flex;
   align-items: center;
   gap: 0.75rem;

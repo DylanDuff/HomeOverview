@@ -42,9 +42,6 @@ const press = useLongPress({
   cursor: pointer;
   transition: background 0.2s;
   text-align: left;
-  /* Long press is ours; no text selection or callout */
-  -webkit-touch-callout: none;
-  user-select: none;
 }
 
 .light-control--on {

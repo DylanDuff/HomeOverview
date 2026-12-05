@@ -127,7 +127,6 @@ async function screenAction(action: 'dim' | 'sleep') {
     font: inherit;
     font-size: var(--text-base);
     color: var(--ink-100);
-    user-select: text;
   }
 }
 
