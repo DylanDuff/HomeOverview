@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { PanelMode } from '~/stores/settings'
+import type { EffectsMode } from '#shared/utils/effects'
 import { THEMES, type ThemeId } from '#shared/types/theme'
 import { THEME_DETAILS } from '~/utils/themes'
 
 // Settings page section: theme (household-wide), the background photo for
-// themes that show one, and how the side panel opens (this screen only).
-const { panelMode } = storeToRefs(useSettingsStore())
+// themes that show one, and how the side panel opens and how much it
+// renders (this screen only).
+const { panelMode, effects } = storeToRefs(useSettingsStore())
 
 const themeStore = useThemeStore()
 const { theme, details: themeDetails, backdrop } = storeToRefs(themeStore)
@@ -19,7 +21,18 @@ const PANEL_OPTIONS: { value: PanelMode, label: string, hint: string }[] = [
   { value: 'overlay', label: 'Overlay', hint: 'Slides over the page. Smoothest on the frame.' },
   { value: 'resize', label: 'Resize', hint: 'The page narrows to make room.' },
 ]
-const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === panelMode.value)?.hint)
+const EFFECTS_OPTIONS: { value: EffectsMode, label: string, hint: string }[] = [
+  { value: 'off', label: 'Off', hint: 'Every effect, including frosted glass on the wall frame.' },
+  { value: 'auto', label: 'Auto', hint: 'Frosted glass everywhere except the wall frame.' },
+  { value: 'fast', label: 'Fast', hint: 'Plain tints instead of frosted glass. Lightest on the GPU.' },
+]
+
+// The hint for whichever option is selected
+function hintFor<T>(options: { value: T, hint: string }[], value: T) {
+  return options.find(option => option.value === value)?.hint
+}
+const panelHint = computed(() => hintFor(PANEL_OPTIONS, panelMode.value))
+const effectsHint = computed(() => hintFor(EFFECTS_OPTIONS, effects.value))
 </script>
 
 <template>
@@ -35,6 +48,12 @@ const panelHint = computed(() => PANEL_OPTIONS.find(option => option.value === p
   <SettingsGroup title="Side panel" description="This screen only.">
     <SettingsRow label="Reveal" :hint="panelHint">
       <SegmentedControl v-model="panelMode" :options="PANEL_OPTIONS" label="Side panel reveal" />
+    </SettingsRow>
+  </SettingsGroup>
+
+  <SettingsGroup title="Performance" description="This screen only.">
+    <SettingsRow label="Performance mode" :hint="effectsHint">
+      <SegmentedControl v-model="effects" :options="EFFECTS_OPTIONS" label="Performance mode" />
     </SettingsRow>
   </SettingsGroup>
 </template>

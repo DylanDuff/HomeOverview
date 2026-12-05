@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import { resolveModule } from 'nuxt/kit'
 import { THEMES } from './shared/types/theme'
+import { liteEffects, SETTINGS_STORAGE_KEY } from './shared/utils/effects'
 
 // Pinia's export map sends node + production to dist/pinia.prod.cjs. The SSR
 // build inlines that, Rollup turns its require('vue') into a default import
@@ -79,14 +80,22 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
         },
       ],
-      // Flags the wall frame for CSS before first paint, so frame-only
-      // fallbacks (no backdrop blur) never flash. The kiosk injects
-      // window.HomeHQ before page scripts run. Its user agent is a generic
-      // Android WebView one, so the bridge is the reliable signal.
+      // Flags the wall frame (data-frame, layout) and the lightweight
+      // effects path (data-lite, no backdrop blur) for CSS before first
+      // paint, so neither flashes. The kiosk injects window.HomeHQ before
+      // page scripts run. Its user agent is a generic Android WebView one,
+      // so the bridge is the reliable signal. data-lite follows this
+      // device's performance mode (shared/utils/effects.ts); app.vue keeps
+      // it in step when the setting changes.
       script: [
         {
           key: 'frame-flag',
-          innerHTML: "if(window.HomeHQ)document.documentElement.setAttribute('data-frame','')",
+          innerHTML: [
+            '(function(){var root=document.documentElement,frame=Boolean(window.HomeHQ),mode;',
+            `try{mode=JSON.parse(localStorage.getItem(${JSON.stringify(SETTINGS_STORAGE_KEY)})).effects}catch(e){}`,
+            "if(frame)root.setAttribute('data-frame','');",
+            `if((${liteEffects.toString()})(mode,frame))root.setAttribute('data-lite','')})()`,
+          ].join(''),
         },
       ],
     },

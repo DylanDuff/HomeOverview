@@ -3,6 +3,7 @@ import { defaultAnchors, type GradientAnchor } from '~/composables/useTimeGradie
 import { weatherPresets, presetForCondition, useWeatherPresets, type WeatherPresetKey } from '~/composables/useWeatherPresets'
 import { moonPhasePresets, moonPhaseForDate, useMoonPhase, type MoonPhaseKey } from '~/composables/useMoonPhase'
 import { localHourOf, toSolarHour } from '~/composables/useSolarHour'
+import { liteEffects } from '#shared/utils/effects'
 
 const { hour: realHour, formattedDate } = useDateTime()
 const { data: weather, current: currentWeather } = storeToRefs(useWeatherStore())
@@ -89,7 +90,7 @@ watch(formattedDate, () => {
 
 // Scene debug panel (Tweakpane): a per-device setting (Settings > Advanced)
 const settings = useSettingsStore()
-const { debugPanel } = storeToRefs(settings)
+const { debugPanel, effects } = storeToRefs(settings)
 
 async function openDebugPane() {
   if (pane) return
@@ -182,6 +183,12 @@ onMounted(() => {
   moonSettings.phase = moonPhaseForDate(new Date())
 
   watch(debugPanel, open => (open ? openDebugPane() : closeDebugPane()), { immediate: true })
+  // Performance mode. The head script (nuxt.config) set data-lite before
+  // first paint; this keeps it in step when the setting changes
+  const onFrame = useKiosk().available
+  watch(effects, (mode) => {
+    document.documentElement.toggleAttribute('data-lite', liteEffects(mode, onFrame))
+  }, { immediate: true })
 })
 
 onBeforeUnmount(() => {

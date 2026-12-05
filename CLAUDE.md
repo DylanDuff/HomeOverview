@@ -53,9 +53,13 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   stylesheets via `app.head.link` (Figtree is done this way).
 - Frame-only CSS: `<html data-frame>` is set before first paint by a head
   script (`nuxt.config` `app.head`) when `window.HomeHQ` exists. The frame's
-  UA is a generic Android WebView, so don't sniff it. Backdrop blur goes
-  through `--glass-blur` / `--scrim-blur`, which are `none` on the frame
-  (tint only); never a literal `backdrop-filter`. Details: `docs/kiosk.md`.
+  UA is a generic Android WebView, so don't sniff it. Use it for layout.
+- Effects: the same script sets `<html data-lite>` from the per-device
+  performance mode (`effects`: off / auto = frame only, the default / fast;
+  `liteEffects()` in `shared/utils/effects.ts`, Settings > Appearance).
+  Backdrop blur goes through `--glass-blur` / `--scrim-blur`, which are
+  `none` under `data-lite` (tint only); never a literal `backdrop-filter`.
+  Details: `docs/kiosk.md`.
 
 ## Scene Background
 
