@@ -1,0 +1,63 @@
+/* Linen: oat and sand on a woven texture, with sage for accents. Softer
+   contrast than Paper and a light-weight greeting. The weave is one small
+   pre-rendered tile (textures/linen.png) under the page, painted once:
+   nothing per frame. No sky. See docs/themes.md. */
+:root[data-theme="linen"] {
+  --ink-rgb: 84, 72, 60;
+  --inverse-rgb: 246, 241, 233;
+  --color-scheme: light;
+  --display-weight: 300;
+
+  --radius-sm: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
+  --radius-4xl: 22px;
+
+  --page-bg: rgb(235, 228, 216);
+  --surface: rgb(246, 241, 233);
+  --surface-popover: rgb(246, 241, 233);
+  --surface-edge: rgba(84, 72, 60, 0.12);
+  --scrim: rgba(120, 104, 84, 0.25);
+  --shadow-overlay: 0 24px 60px rgba(84, 72, 60, 0.16);
+  --shadow-panel: none;
+  --shadow-card: none;
+
+  --glass: rgba(250, 246, 239, 0.72);
+  --glass-edge: rgba(84, 72, 60, 0.1);
+  --glass-outline: transparent;
+  --tile: rgba(84, 72, 60, 0.05);
+  --tile-edge: rgba(84, 72, 60, 0.06);
+  --tile-on: rgb(217, 198, 165);
+  --tile-on-edge: transparent;
+  --tile-on-icon: rgb(107, 83, 50);
+  --tile-on-text: rgb(74, 58, 38);
+  --tile-on-detail: rgba(74, 58, 38, 0.7);
+  --media-rgb: 110, 124, 94;
+  --media-on: rgb(213, 217, 203);
+  --media-on-edge: transparent;
+  --selected: rgba(84, 72, 60, 0.12);
+  --on-selected: rgb(84, 72, 60);
+
+  --accent-rgb: 138, 154, 118;
+  --on-accent: rgb(255, 255, 255);
+  --control-accent: rgb(138, 149, 121);
+  --level-fill: rgb(217, 198, 165);
+  --on-level-fill: rgb(74, 58, 38);
+  --level-track: rgba(84, 72, 60, 0.1);
+  --danger-rgb: 176, 86, 64;
+  --rain: rgb(110, 132, 150);
+  --link: rgb(96, 112, 84);
+  --calendar-1: rgb(138, 154, 118);
+  --calendar-2: rgb(110, 132, 150);
+  --calendar-3: rgb(196, 150, 100);
+  --calendar-4: rgb(170, 120, 120);
+  --calendar-5: rgb(150, 136, 110);
+}
+
+/* A url() can't sit in a custom property (Lightning CSS can't tell where
+   it's relative to), so the weave is set on body directly */
+:root[data-theme="linen"] body {
+  background-image: url("../../textures/linen.png");
+}

@@ -276,9 +276,21 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `--surface`, `--tile-on`, `--tone-*`…). Don't add literal colours to
   components; add or reuse a token. Alpha variants use
   `rgba(var(--x-rgb), a)`: no `color-mix()` on Chrome 106.
-- A theme is `:root[data-theme="<id>"]` in `assets/css/themes/<id>.css`, its id
-  in `THEMES` (`shared/types/theme.ts`) and an entry in `THEME_DETAILS`
-  (`utils/themes.ts`, `sky: false` skips the WebGL scene entirely).
+- A theme is `:root[data-theme="<id>"]` in `assets/css/themes/<id>.css`
+  (loaded for every id in `THEMES`), its id in `THEMES` and
+  `THEME_BACKDROPS` (`shared/types/theme.ts`: `sky`, `photo` or `none`;
+  only `sky` runs WebGL) and an entry in `THEME_DETAILS` (`utils/themes.ts`,
+  `font` = a stylesheet loaded only while it's on).
+- Themes: Sky (`default`), Ink (was `paper` until Dec 2026; the stored
+  value moved to key `theme-id` with a one-time paper→ink migration),
+  Paper, Linen, Night, Bauhaus, Gallery.
+- Background photo: one household setting for every `photo` theme
+  (Gallery today). Upload, one Unsplash photo, or Unsplash search results
+  rotated on a timer (`server/utils/backdrop.ts`, only calls Unsplash
+  while a photo theme is on). Key sealed like Seerr's; live
+  `{ kind: 'backdrop' }` update; `PhotoBackdrop.vue` crossfades with
+  opacity only. Settings > Appearance shows it for photo themes. Details:
+  `docs/backdrop.md`.
 - Household-wide, not per device: Nitro `config` mount via
   `server/utils/themeConfig.ts` (`getTheme`/`setTheme`, used by MQTT too),
   `GET/PUT /api/theme`, live `{ kind: 'theme' }` update, `useThemeStore()`

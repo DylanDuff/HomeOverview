@@ -33,5 +33,7 @@ export async function getTheme(): Promise<ThemeId> {
 export async function setTheme(theme: ThemeId): Promise<ThemeId> {
   await useStorage('config').setItem(KEY, theme)
   publishHomeUpdate({ kind: 'theme', theme })
+  // Topic photos only rotate while a photo theme is on
+  restartBackdrop().catch(() => {})
   return theme
 }

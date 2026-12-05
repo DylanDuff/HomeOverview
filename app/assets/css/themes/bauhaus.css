@@ -1,0 +1,74 @@
+/* Bauhaus: flat red, yellow and blue on off-white, heavy black rules,
+   square corners with round buttons, and big geometric type (Jost, loaded
+   only while this theme is on: THEME_DETAILS.bauhaus.font). The tricolour
+   band along the top is a gradient on the page background: no extra
+   elements. Priority phrases get a yellow underline bar. See
+   docs/themes.md. */
+:root[data-theme="bauhaus"] {
+  --ink-rgb: 17, 17, 17;
+  --inverse-rgb: 255, 255, 255;
+  --color-scheme: light;
+
+  --font-body: "Jost", "Century Gothic", sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.02em;
+  --rule: rgb(17, 17, 17);
+  --rule-width: 3px;
+
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --radius-pill: 0;
+
+  --page-bg: rgb(239, 235, 227);
+  /* Red, yellow and blue band across the top edge */
+  --page-texture: linear-gradient(90deg, rgb(224, 48, 30) 0 46%, rgb(245, 190, 11) 46% 66%, rgb(31, 78, 158) 66% 100%);
+  --surface: rgb(255, 255, 255);
+  --surface-popover: rgb(255, 255, 255);
+  --surface-edge: rgb(17, 17, 17);
+  --scrim: rgba(17, 17, 17, 0.35);
+  --shadow-overlay: none;
+  --shadow-panel: none;
+  --shadow-card: none;
+
+  --glass: rgb(255, 255, 255);
+  --glass-edge: rgb(17, 17, 17);
+  --glass-outline: rgb(17, 17, 17);
+  --tile: rgb(255, 255, 255);
+  --tile-edge: rgb(17, 17, 17);
+  --tile-on: rgb(245, 190, 11);
+  --tile-on-edge: rgb(17, 17, 17);
+  --tile-on-icon: rgb(17, 17, 17);
+  --tile-on-text: rgb(17, 17, 17);
+  --tile-on-detail: rgb(17, 17, 17);
+  --media-rgb: 31, 78, 158;
+  --media-on: rgb(214, 224, 242);
+  --media-on-edge: rgb(17, 17, 17);
+  --selected: rgb(224, 48, 30);
+  --on-selected: rgb(255, 255, 255);
+
+  --accent-rgb: 224, 48, 30;
+  --on-accent: rgb(255, 255, 255);
+  --control-accent: rgb(31, 78, 158);
+  --level-fill: rgb(245, 190, 11);
+  --on-level-fill: rgb(17, 17, 17);
+  --level-track: rgba(17, 17, 17, 0.1);
+  --danger-rgb: 224, 48, 30;
+  --rain: rgb(31, 78, 158);
+  --link: rgb(31, 78, 158);
+  --calendar-1: rgb(224, 48, 30);
+  --calendar-2: rgb(31, 78, 158);
+  --calendar-3: rgb(245, 190, 11);
+  --calendar-4: rgb(17, 17, 17);
+  --calendar-5: rgb(120, 120, 120);
+
+  --priority-mark: linear-gradient(transparent 62%, rgb(245, 190, 11) 62%);
+}
+
+:root[data-theme="bauhaus"] body {
+  background-size: 100% 10px;
+  background-repeat: no-repeat;
+}

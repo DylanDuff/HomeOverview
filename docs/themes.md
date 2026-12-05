@@ -9,19 +9,29 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | --------- | ----- | ----------------------------------------------------------- |
 | `default` | Sky   | White ink over the live WebGL sky                           |
 | `ink`     | Ink   | Charcoal ink on warm off-white, soft grey rules, near-square corners, no sky, shadows or colour |
+| `paper`   | Paper | Warm paper, rounded white cards, butter lights, cornflower media, coral today, highlighted priorities |
+| `linen`   | Linen | Oat and sand on a woven texture (`textures/linen.png`), sage accents, light greeting |
+| `night`   | Night | Near-black, dim amber text, nothing brighter than about 80% |
+| `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
+| `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel, News hidden |
+
+The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
+in the project's shared files.
 
 ## Where things live
 
 | Piece                                   | File                                   |
 | --------------------------------------- | -------------------------------------- |
 | Theme ids, `ThemeId`, `isThemeId()`     | `shared/types/theme.ts`                |
-| Label, hint, `sky` flag per theme       | `app/utils/themes.ts` (`THEME_DETAILS`) |
+| Label, hint, extra font per theme       | `app/utils/themes.ts` (`THEME_DETAILS`) |
+| Backdrop per theme (`sky` / `photo` / `none`), `themeBackdrop()` | `shared/types/theme.ts` |
 | Default tokens                          | `app/assets/css/main.css` (`:root`)    |
 | Theme overrides                         | `app/assets/css/themes/<id>.css`       |
 | Stored value (Nitro `config` mount, key `theme-id`) | `server/utils/themeConfig.ts` |
 | HTTP API                                | `server/api/theme.get.ts`, `theme.put.ts` |
 | Client state                            | `app/stores/theme.ts` (`useThemeStore`) |
-| Applies `data-theme`, hides the sky     | `app/app.vue`                          |
+| Applies `data-theme`, draws the backdrop, loads the font | `app/app.vue`       |
+| Background photo (shared by photo themes) | `docs/backdrop.md`                   |
 | Picker                                  | `app/components/settings/Appearance.vue` |
 
 ## How a theme is applied
@@ -32,9 +42,17 @@ screen, changed from Settings or from Home Assistant (MQTT).
    matches `:root[data-theme="<id>"]`, the same element as `:root`, so
    tokens built from other tokens (the `--ink-N` scale) resolve with the
    theme's values.
-3. When `THEME_DETAILS[id].sky` is false, `SceneBackground` is not rendered:
-   no canvas, no WebGL context, no render loop. `body` shows `--page-bg`.
-4. Changes reach every open dashboard as a live update
+3. `themeBackdrop(id)` picks what's drawn behind the page. `sky` renders
+   `SceneBackground`; `photo` renders `PhotoBackdrop` (the household
+   background photo, see `docs/backdrop.md`); `none` renders neither: no
+   canvas, no WebGL context, no render loop, and `body` shows `--page-bg`
+   (plus `--page-texture`). Any new theme can opt into the photo by
+   returning `photo` there; it gets the same settings and photo as Gallery.
+   It lives in `shared/` because the server only rotates Unsplash photos
+   while a `photo` theme is on.
+4. `THEME_DETAILS[id].font`, when set, is a Google Fonts stylesheet that
+   `app.vue` adds to the head only while that theme is on (Bauhaus: Jost).
+5. Changes reach every open dashboard as a live update
    `{ kind: 'theme', theme }` on `/api/ha/stream`, which
    `plugins/haLive.client.ts` passes to `applyTheme()`. The stream's
    on-connect snapshot includes the theme, so a frame waking from sleep
@@ -90,6 +108,13 @@ QR code and the live-site iframe background stay white.
 | `--calendar-1`…`--calendar-5`           | Per-calendar bars when several calendars show          |
 | `--radius-sm`…`--radius-4xl`           | Tailwind's corner scale; themes may override it        |
 | `--radius-pill`, `--radius-round`       | Fully rounded ends (999px) and circles (50%)           |
+| `--media-on`, `--media-on-edge`         | Playing media tile's fill and edge (default: `--media-rgb` tint) |
+| `--font-body`, `--font-display`         | Body face (Figtree), and the header greeting's         |
+| `--display-weight`, `--display-tracking` | Greeting weight and letter spacing                    |
+| `--rule`, `--rule-width`                | Rule under section labels (Latest updates, News)       |
+| `--priority-mark`, `--priority-mark-pad` | Highlighter behind summary priority phrases (`none` = weight only) |
+| `--page-texture`                        | Image or gradient over `--page-bg` on `body` (Bauhaus's band) |
+| `--photo-scrim`, `--photo-scrim-narrow`, `--photo-text-shadow` | Photo themes: shade over the photo (wide / under 48rem) and text shadow |
 
 ### Frame constraints
 
@@ -103,6 +128,10 @@ The wall frame is Chrome 106 (Android 8.1 WebView):
   them to `none` too.
 - Hex with alpha (`#rrggbbaa`) is fine; Lightning CSS emits it.
 - Prefer a theme without the sky if it doesn't need it: it saves the GPU.
+- A `url()` can't go in a custom property (Lightning CSS can't tell what
+  it's relative to and fails the build). Set it on the real property, as
+  `linen.css` does for `body`. Textures are pre-rendered tiles, not SVG
+  filters, so they cost nothing per frame.
 
 ### Reader popover
 
@@ -115,11 +144,12 @@ iframe's styles.
 
 1. Add the id to `THEMES` in `shared/types/theme.ts`.
 2. Add its entry to `THEME_DETAILS` in `app/utils/themes.ts` (label, hint,
-   `sky`).
-3. Create `app/assets/css/themes/<id>.css` with a
-   `:root[data-theme="<id>"] { … }` block overriding the tokens it changes,
-   and add the file to `css` in `nuxt.config.ts` after `main.css`.
-4. Check it in a production build (`pnpm build && pnpm start`): Settings,
+   optional `font`).
+3. Add its backdrop to `THEME_BACKDROPS` in `shared/types/theme.ts`.
+4. Create `app/assets/css/themes/<id>.css` with a
+   `:root[data-theme="<id>"] { … }` block overriding the tokens it changes.
+   `nuxt.config.ts` loads `themes/<id>.css` for every id in `THEMES`.
+5. Check it in a production build (`pnpm build && pnpm start`): Settings,
    side panel (all four tabs, lights on and off), brightness slider and
    swatches, climate overlay, Settings > Home panel, link
    popover.
@@ -139,5 +169,5 @@ from `paper` to `ink` too, so automations that pick it need updating.
 - The sky's own colours (`defaultAnchors`, cloud ambient/light) aren't theme
   inputs. A future theme that keeps the sky but retints it would add those
   to `ThemeDetails`.
-- Ink keeps Figtree. A serif or a heavier weight would be a token
-  (`--font-body`) away.
+- Night is picked by hand. Switching to it automatically (sunset, presence)
+  was left out on purpose for now.

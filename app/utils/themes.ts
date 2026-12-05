@@ -3,12 +3,23 @@ import type { ThemeId } from '#shared/types/theme'
 export interface ThemeDetails {
   label: string
   hint: string
-  // Render the animated sky (WebGL). Off = flat --page-bg, and no GPU work
-  sky: boolean
+  // Google Fonts stylesheet beyond Figtree, loaded only while the theme is on
+  font?: string
 }
 
-// Display details per theme; colours live in CSS (app/assets/css/themes/)
+// Display details per theme; colours live in CSS (app/assets/css/themes/),
+// what's drawn behind the page in themeBackdrop() (shared/types/theme.ts)
 export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
-  default: { label: 'Sky', hint: 'Live sky that follows the time and weather.', sky: true },
-  ink: { label: 'Ink', hint: 'Soft charcoal ink on warm paper. No animation, lightest on the frame.', sky: false },
+  default: { label: 'Sky', hint: 'Live sky that follows the time and weather.' },
+  ink: { label: 'Ink', hint: 'Soft charcoal ink on warm paper. No animation, lightest on the frame.' },
+  paper: { label: 'Paper', hint: 'Warm paper with rounded cards and a little colour: butter for lights, cornflower for media, coral for today.' },
+  linen: { label: 'Linen', hint: 'Oat and sand on a woven texture, softer contrast. Calm and light on the frame.' },
+  night: { label: 'Night', hint: 'Near-black with dim amber text, so the screen doesn\'t light up the room.' },
+  bauhaus: {
+    label: 'Bauhaus',
+    hint: 'Flat red, yellow and blue, heavy black rules and big geometric type. Reads from across the room.',
+    font: 'https://fonts.googleapis.com/css2?family=Jost:wght@400..700&display=swap',
+  },
+  gallery: { label: 'Gallery', hint: 'Your background photo, full screen, with the dashboard laid over it.' },
 }
+

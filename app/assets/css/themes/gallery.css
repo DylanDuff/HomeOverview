@@ -1,0 +1,60 @@
+/* Gallery: the household background photo full screen
+   (themeBackdrop 'photo', PhotoBackdrop.vue), with white text over a dark
+   fade on the text side and a tinted side panel. Blur only through
+   --glass-blur, so the frame gets the tint alone. See docs/themes.md and
+   docs/backdrop.md. */
+:root[data-theme="gallery"] {
+  --ink-rgb: 255, 255, 255;
+  --inverse-rgb: 20, 22, 28;
+  --color-scheme: dark;
+
+  --radius-sm: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 22px;
+  --radius-4xl: 26px;
+
+  --page-bg: rgb(26, 28, 34);
+  --surface: rgb(22, 24, 30);
+  --surface-popover: rgba(18, 20, 26, 0.94);
+  --surface-edge: rgba(255, 255, 255, 0.12);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow-card: none;
+
+  --glass: rgba(14, 16, 22, 0.45);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-outline: transparent;
+  --tile: rgba(255, 255, 255, 0.1);
+  --tile-edge: rgba(255, 255, 255, 0.06);
+  /* On = a bright white tile with dark text */
+  --tile-on: rgba(255, 255, 255, 0.86);
+  --tile-on-edge: transparent;
+  --tile-on-icon: rgb(27, 29, 36);
+  --tile-on-text: rgb(27, 29, 36);
+  --tile-on-detail: rgba(27, 29, 36, 0.65);
+  --media-rgb: 255, 255, 255;
+  --selected: rgba(255, 255, 255, 0.2);
+  --on-selected: rgb(255, 255, 255);
+
+  --accent-rgb: 255, 255, 255;
+  --on-accent: rgb(27, 29, 36);
+  --control-accent: rgb(255, 255, 255);
+  --level-fill: rgb(255, 255, 255);
+  --on-level-fill: rgb(27, 29, 36);
+  --level-track: rgba(255, 255, 255, 0.2);
+
+  --photo-scrim: linear-gradient(90deg, rgba(8, 10, 14, 0.62) 0%, rgba(8, 10, 14, 0.4) 45%, rgba(8, 10, 14, 0.1) 75%);
+  --photo-scrim-narrow: rgba(8, 10, 14, 0.5);
+  --photo-text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Lifts text off busy parts of a photo */
+:root[data-theme="gallery"] main {
+  text-shadow: var(--photo-text-shadow);
+}
+
+/* News steps aside so the photo has room */
+:root[data-theme="gallery"] .news-section {
+  display: none;
+}

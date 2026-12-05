@@ -1,0 +1,55 @@
+/* Night: near-black with dim warm (amber) text, so the frame doesn't
+   light up a dark room. Nothing is drawn brighter than about 80%, and
+   colours are low-saturation ambers. No sky, no shadows. See
+   docs/themes.md. */
+:root[data-theme="night"] {
+  --ink-rgb: 222, 190, 150;
+  --inverse-rgb: 12, 10, 9;
+  --color-scheme: dark;
+  --display-weight: 300;
+
+  --radius-sm: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
+  --radius-4xl: 22px;
+
+  --page-bg: rgb(12, 10, 9);
+  --surface: rgb(18, 16, 14);
+  --surface-popover: rgb(18, 16, 14);
+  --surface-edge: rgba(222, 190, 150, 0.1);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-overlay: none;
+  --shadow-panel: none;
+  --shadow-card: none;
+
+  --glass: rgb(18, 16, 14);
+  --glass-edge: rgba(222, 190, 150, 0.08);
+  --glass-outline: transparent;
+  --tile: rgba(222, 190, 150, 0.04);
+  --tile-edge: transparent;
+  --tile-on: rgba(255, 160, 70, 0.12);
+  --tile-on-edge: rgba(255, 160, 70, 0.12);
+  --tile-on-icon: rgba(255, 170, 90, 0.75);
+  --tile-on-text: rgba(222, 190, 150, 0.8);
+  --tile-on-detail: rgba(255, 170, 90, 0.6);
+  --media-rgb: 200, 160, 120;
+  --selected: rgba(222, 190, 150, 0.1);
+  --on-selected: rgba(222, 190, 150, 0.85);
+
+  --accent-rgb: 214, 140, 70;
+  --on-accent: rgb(12, 10, 9);
+  --control-accent: rgb(190, 130, 70);
+  --level-fill: rgba(222, 190, 150, 0.5);
+  --on-level-fill: rgb(12, 10, 9);
+  --level-track: rgba(222, 190, 150, 0.1);
+  --danger-rgb: 210, 120, 100;
+  --rain: rgba(150, 160, 180, 0.7);
+  --link: rgb(220, 170, 110);
+  --calendar-1: rgb(214, 140, 70);
+  --calendar-2: rgb(150, 160, 180);
+  --calendar-3: rgb(190, 120, 110);
+  --calendar-4: rgb(140, 160, 120);
+  --calendar-5: rgb(200, 180, 110);
+}

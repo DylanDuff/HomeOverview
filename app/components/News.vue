@@ -11,7 +11,7 @@ const { now } = useDateTime();
 </script>
 
 <template>
-  <div class="overview-pane_group">
+  <div class="overview-pane_group news-section">
     <div class="divider-label">
       <AppIcon name="feed" :size="13" />
       News

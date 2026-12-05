@@ -1,0 +1,61 @@
+/* Paper: warm paper with rounded white cards and a little colour. Butter
+   for lights that are on, cornflower for media, coral for today, and a
+   soft highlighter on the summary's priority phrases. No sky
+   (themeBackdrop 'none'), one light shadow under cards. Ink is the
+   colourless, square sibling. See docs/themes.md. */
+:root[data-theme="paper"] {
+  --ink-rgb: 38, 40, 52;
+  --inverse-rgb: 255, 255, 255;
+  --color-scheme: light;
+
+  --radius-sm: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+  --radius-4xl: 32px;
+
+  --page-bg: rgb(246, 242, 234);
+  --surface: rgb(255, 253, 249);
+  --surface-popover: rgb(255, 253, 249);
+  --surface-edge: rgba(38, 40, 52, 0.08);
+  --scrim: rgba(60, 50, 30, 0.25);
+  --shadow-overlay: 0 24px 60px rgba(60, 50, 30, 0.18);
+  --shadow-panel: -16px 0 40px rgba(60, 50, 30, 0.12);
+  --shadow-card: 0 1px 2px rgba(60, 50, 30, 0.06), 0 8px 24px rgba(60, 50, 30, 0.06);
+
+  /* Side panel: a white card */
+  --glass: rgb(255, 253, 249);
+  --glass-edge: rgba(38, 40, 52, 0.06);
+  --glass-outline: transparent;
+  --tile: rgb(244, 239, 230);
+  --tile-edge: transparent;
+  --tile-on: rgb(255, 214, 102);
+  --tile-on-edge: transparent;
+  --tile-on-icon: rgb(90, 61, 0);
+  --tile-on-text: rgb(61, 42, 0);
+  --tile-on-detail: rgba(61, 42, 0, 0.7);
+  --media-rgb: 59, 99, 214;
+  --media-on: rgb(215, 228, 255);
+  --media-on-edge: transparent;
+  --selected: rgb(38, 40, 52);
+  --on-selected: rgb(255, 255, 255);
+
+  --accent-rgb: 239, 106, 76;
+  --on-accent: rgb(255, 255, 255);
+  --control-accent: rgb(59, 99, 214);
+  --level-fill: rgb(255, 214, 102);
+  --on-level-fill: rgb(90, 61, 0);
+  --level-track: rgba(38, 40, 52, 0.08);
+  --danger-rgb: 214, 69, 65;
+  --rain: rgb(59, 99, 214);
+  --link: rgb(59, 99, 214);
+  --calendar-1: rgb(239, 106, 76);
+  --calendar-2: rgb(59, 99, 214);
+  --calendar-3: rgb(240, 180, 40);
+  --calendar-4: rgb(76, 170, 120);
+  --calendar-5: rgb(160, 110, 210);
+
+  --priority-mark: rgb(255, 241, 194);
+  --priority-mark-pad: 0.2em;
+}
