@@ -2,6 +2,8 @@
 // localStorage. Loaded in app.vue's onMounted so SSR and hydration use the
 // defaults, whichever page the app starts on. Edited on /settings.
 
+import { EFFECTS_MODES, SETTINGS_STORAGE_KEY, type EffectsMode } from '#shared/utils/effects'
+
 export type PanelMode = 'overlay' | 'resize'
 
 export interface Settings {
@@ -10,6 +12,9 @@ export interface Settings {
   panelMode: PanelMode
   // Side panel stays open between visits until dismissed
   panelOpen: boolean
+  // Performance mode: backdrop blur everywhere (off), not on the frame
+  // (auto) or nowhere (fast). Applied as data-lite on <html>
+  effects: EffectsMode
   // Kiosk only (plugins/kiosk.client.ts):
   // Screen brightness 0–1; null follows the system setting
   brightness: number | null
@@ -27,6 +32,7 @@ export interface Settings {
 const DEFAULTS: Settings = {
   panelMode: 'resize',
   panelOpen: false,
+  effects: 'auto',
   brightness: null,
   sleepAt: null,
   wakeAt: '06:30',
@@ -35,13 +41,13 @@ const DEFAULTS: Settings = {
   debugPanel: false,
 }
 
-const STORAGE_KEY = 'home-overview:settings'
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 // Keep only values that are valid for each field, so bad storage can't break the page
 const VALID: { [K in keyof Settings]: (value: unknown) => boolean } = {
   panelMode: value => value === 'overlay' || value === 'resize',
   panelOpen: value => typeof value === 'boolean',
+  effects: value => (EFFECTS_MODES as readonly unknown[]).includes(value),
   brightness: value => value === null || (typeof value === 'number' && value >= 0 && value <= 1),
   sleepAt: value => value === null || (typeof value === 'string' && TIME_RE.test(value)),
   wakeAt: value => typeof value === 'string' && TIME_RE.test(value),
@@ -55,7 +61,7 @@ export const useSettingsStore = defineStore('settings', () => {
 
   function load() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Record<keyof Settings, unknown>>
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}') as Partial<Record<keyof Settings, unknown>>
       for (const key of Object.keys(DEFAULTS) as (keyof Settings)[]) {
         if (key in saved && VALID[key](saved[key])) Object.assign(settings, { [key]: saved[key] })
       }
@@ -67,7 +73,7 @@ export const useSettingsStore = defineStore('settings', () => {
 
   watch(settings, () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings))
     }
     catch {
       // Not persisted this time; the setting still applies for this session

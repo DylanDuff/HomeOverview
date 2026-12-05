@@ -48,11 +48,35 @@ instead:
   `frame-flag`) sets `data-frame` on `<html>` when `window.HomeHQ` exists.
   The kiosk injects the bridge before page scripts run, so this lands before
   first paint and nothing flashes. Use `:root[data-frame]` for frame-only
-  fallbacks. Effects the frame can't afford are tokens in `main.css` that
-  this selector turns off: `--glass-blur` (side panel, settings cards) and
-  `--scrim-blur` (link popover, control overlay).
+  layout. Effects go through `data-lite` instead (next section).
 - **Templates:** `useOnFrame()` (false during SSR and hydration).
 - **Logic:** `useKiosk().available`.
+
+## Performance mode (effects)
+
+Costly effects are tokens in `main.css` that `:root[data-lite]` turns off:
+`--glass-blur` (side panel, settings cards) and `--scrim-blur` (link
+popover, control overlay). Whether `data-lite` is set depends on the
+device's performance mode, Settings > Appearance > Performance
+(`effects` in `stores/settings.ts`, per device because it's about the
+hardware):
+
+| Mode   | `data-lite`                 |
+| ------ | --------------------------- |
+| `off`  | never: every effect, even on the frame |
+| `auto` | on the frame only (default) |
+| `fast` | on every device             |
+
+- The rule is `liteEffects(mode, onFrame)` in `shared/utils/effects.ts`.
+  Missing or unknown values count as `auto`.
+- The same head script that sets `data-frame` reads the mode from
+  localStorage (`SETTINGS_STORAGE_KEY`) and sets `data-lite` before first
+  paint. It inlines `liteEffects` as source (`toString()`), so keep that
+  function self-contained.
+- `app.vue` watches the setting after `settings.load()` and toggles the
+  attribute, so a change applies without a reload.
+- New effects the frame can't afford: add a token, set it to the cheap
+  value under `:root[data-lite]`, never gate on `data-frame`.
 
 ## How the app uses it
 

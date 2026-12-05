@@ -124,7 +124,8 @@ The wall frame is Chrome 106 (Android 8.1 WebView):
   `rgba(var(--something-rgb), 0.4)` over an `r, g, b` triplet token.
 - Backdrop blur only through `--glass-blur` / `--scrim-blur`
   (`backdrop-filter: var(--glass-blur)`). They are `none` under
-  `:root[data-frame]`, so the frame keeps the plain tint. A theme can set
+  `:root[data-lite]` (the frame by default; performance mode, see
+  `docs/kiosk.md`), so it keeps the plain tint. A theme can set
   them to `none` too.
 - Hex with alpha (`#rrggbbaa`) is fine; Lightning CSS emits it.
 - Prefer a theme without the sky if it doesn't need it: it saves the GPU.

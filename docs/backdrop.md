@@ -66,5 +66,5 @@ on-connect snapshot.
 - **Frame cost.** A new photo is decoded off screen, faded in with
   opacity only, and the old one is removed when the fade ends. Text sits on
   a `--photo-scrim` gradient (theme token); the side panel is a tint with
-  blur off on the frame (`--glass-blur`).
+  blur off on the lightweight path (`--glass-blur`, `data-lite`).
 - A photo that fails to load is hidden rather than shown broken.

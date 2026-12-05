@@ -50,7 +50,7 @@
   --glass-edge: rgba(255, 255, 255, 0.1);
   --glass-outline: rgba(15, 15, 15, 0.1);
   /* Frosted glass behind the side panel, settings cards and scrims. Off on
-     the frame (below) */
+     the lightweight path (below) */
   --glass-blur: blur(18px);
   --scrim-blur: blur(6px);
   /* Smart home tiles */
@@ -131,12 +131,13 @@
   --spacing-8xl: 6rem;
 }
 
-/* The wall frame. data-frame is set on <html> before first paint by a head
-   script when the kiosk bridge (window.HomeHQ) exists (nuxt.config app.head,
-   docs/kiosk.md). Its GPU can't afford backdrop blur: it re-renders the
-   whole sky behind the panel every frame. The tints read the same over the
-   smooth sky gradient. */
-:root[data-frame] {
+/* Lightweight effects. data-lite is set on <html> before first paint by a
+   head script (nuxt.config app.head) from this device's performance mode:
+   on the wall frame by default (Auto), everywhere (Fast) or nowhere (Off).
+   The frame's GPU can't afford backdrop blur: it re-renders the whole sky
+   behind the panel every frame. The tints read the same over the smooth
+   sky gradient. See docs/kiosk.md. */
+:root[data-lite] {
   --glass-blur: none;
   --scrim-blur: none;
 }
