@@ -210,5 +210,7 @@ onBeforeUnmount(() => {
   />
   <PhotoBackdrop v-if="backdrop === 'photo'" />
   <NuxtPage />
+  <EmailReader />
+  <!-- After EmailReader so a link tapped in an email opens on top -->
   <LinkPopover />
 </template>

@@ -1,6 +1,6 @@
 import { ImapFlow } from 'imapflow'
 import type { FetchMessageObject, MessageStructureObject } from 'imapflow'
-import type { Email, EmailAccountStatus } from '#shared/types/email'
+import type { Email, EmailAccountStatus, EmailBody, EmailEdit } from '#shared/types/email'
 
 // An inbox message plus its Message-ID, which emailFeed.ts uses to merge
 // copies of one message delivered to several accounts
@@ -10,11 +10,12 @@ export interface ImapEmail extends Email {
 
 // Live IMAP sync for the household's email accounts (emailAccounts.ts). One
 // connection per account, with the mailbox opened read-only (EXAMINE), so
-// the dashboard never marks anything as read. IMAP IDLE (imapflow's
+// syncing never marks anything as read. IMAP IDLE (imapflow's
 // auto-idle) reports new, removed and re-flagged messages; each re-reads the
 // account and, if the merged list changed, pushes it to every dashboard as
 // an `emails` HomeUpdate (emailFeed.ts). A 5 minute poll covers anything
-// IDLE misses. Marking read is the one write, on its own short connection.
+// IDLE misses. Edits (read, unread, archive) run on their own short
+// connection; the reader downloads bodies over the sync one (BODY.PEEK).
 // Dropped connections reconnect with 5s → 5min backoff. Docs: docs/email.md.
 
 const PER_ACCOUNT = 20
@@ -25,6 +26,9 @@ const REFRESH_DEBOUNCE_MS = 1_000
 const FIRST_SYNC_WAIT_MS = 5_000
 const PREVIEW_LENGTH = 200
 const MAX_PREVIEWS = 500
+// Reader bodies: plenty for a real message, bounded for a huge newsletter
+const BODY_BYTES = 256 * 1024
+const MAX_BODIES = 50
 
 interface Session {
   account: StoredEmailAccount
@@ -45,6 +49,7 @@ const sessions = new Map<string, Session>()
 // Message previews never change, so each is downloaded once
 // (key: account, UIDVALIDITY, UID)
 const previews = new Map<string, string>()
+const bodies = new Map<string, EmailBody>()
 let started: Promise<void> = Promise.resolve()
 
 export function startEmailSync(): void {
@@ -102,29 +107,26 @@ export async function getImapEmails({ wait = true } = {}): Promise<ImapEmail[] |
   return [...sessions.values()].flatMap(session => session.emails)
 }
 
-// Sets \\Seen on one message (long press > Mark as read). The sync
-// connection stays read-only, so this logs in separately, opens the folder
-// read-write and checks UIDVALIDITY so a stale id can't flag the wrong
-// message. The account's IDLE then reports the change; a refresh is queued
-// too in case it doesn't.
-export async function markEmailRead(id: string): Promise<void> {
-  const [accountId, validity, uid] = id.split(':')
-  const session = accountId ? sessions.get(accountId) : undefined
-  if (!session || !uid || !/^\d+$/.test(uid)) throw createError({ statusCode: 404, message: 'That email isn\'t in the inbox any more.' })
-  let password: string
-  try {
-    password = unseal(session.account.password)
-  }
-  catch {
-    throw createError({ statusCode: 409, message: 'The saved password can\'t be read. Enter it again in Settings.' })
-  }
-  const client = createImapClient(session.account, password)
+// Read / unread (opening a message, Mark unread, long press > Mark as read)
+// or archive (findArchive). The sync connection stays read-only, so each
+// edit logs in separately, opens the folder read-write and checks
+// UIDVALIDITY so a stale id can't touch the wrong message. The account's IDLE then reports the change; a
+// refresh is queued too in case it doesn't.
+export async function editEmail(id: string, edit: EmailEdit): Promise<void> {
+  const { session, validity, uid } = findMessage(id)
+  const client = createImapClient(session.account, readPassword(session))
   client.on('error', () => {})
   try {
     await client.connect()
     const mailbox = await client.mailboxOpen(session.account.mailbox)
     if (String(mailbox.uidValidity) !== validity) throw createError({ statusCode: 409, message: 'The folder changed. Try again in a moment.' })
-    await client.messageFlagsAdd(uid, ['\\Seen'], { uid: true })
+    if (edit === 'read') await client.messageFlagsAdd(uid, ['\\Seen'], { uid: true })
+    else if (edit === 'unread') await client.messageFlagsRemove(uid, ['\\Seen'], { uid: true })
+    else {
+      const archive = await findArchive(client, session.account.mailbox)
+      if (!archive) throw createError({ statusCode: 409, message: `${session.account.label} has no Archive folder.` })
+      if (!await client.messageMove(uid, archive, { uid: true })) throw createError({ statusCode: 502, message: 'The server wouldn\'t move it to Archive.' })
+    }
     await client.logout()
   }
   catch (error) {
@@ -133,6 +135,57 @@ export async function markEmailRead(id: string): Promise<void> {
     throw createError({ statusCode: 502, message: describeImapError(error) })
   }
   queueRefresh(session)
+}
+
+// Where Archive puts a message: the folder the server marks \\Archive
+// (iCloud, Fastmail, Yahoo), else Gmail's \\All ("All Mail": moving there
+// just drops the Inbox label, which is Gmail's archive), else one named
+// Archive. Never the folder the message is already in.
+async function findArchive(client: ImapFlow, current: string): Promise<string | undefined> {
+  const folders = (await client.list()).filter(folder => folder.path !== current)
+  return (folders.find(folder => folder.specialUse === '\\Archive')
+    ?? folders.find(folder => folder.specialUse === '\\All')
+    ?? folders.find(folder => /^archives?$/i.test(folder.name)))?.path
+}
+
+// The reader's view of one message: its text part (plain preferred, else
+// HTML) cleaned by emailBody.ts. Read over the account's sync connection
+// (BODY.PEEK, so reading it here doesn't mark it read) and cached, since a
+// message's body never changes.
+export async function readEmailBody(id: string): Promise<EmailBody> {
+  const cached = bodies.get(id)
+  if (cached) return cached
+  const { session, validity, uid } = findMessage(id)
+  const client = session.client
+  if (!client?.usable || String(client.mailbox && client.mailbox.uidValidity) !== validity) {
+    throw createError({ statusCode: 503, message: 'This account is reconnecting. Try again in a moment.' })
+  }
+  const message = await client.fetchOne(uid, { bodyStructure: true }, { uid: true })
+  if (!message) throw createError({ statusCode: 404, message: 'That email isn\'t in the inbox any more.' })
+  const plain = findPart(message.bodyStructure, 'text/plain')
+  const part = plain ?? findPart(message.bodyStructure, 'text/html')
+  const text = part ? await downloadPart(client, uid, part, BODY_BYTES) : ''
+  const body = plain ? plainToBody(text) : htmlToBody(text)
+  bodies.set(id, body)
+  if (bodies.size > MAX_BODIES) bodies.delete(bodies.keys().next().value!)
+  return body
+}
+
+// An id is `<account>:<UIDVALIDITY>:<UID>` (see Email.id)
+function findMessage(id: string): { session: Session, validity: string, uid: string } {
+  const [accountId, validity, uid] = id.split(':')
+  const session = accountId ? sessions.get(accountId) : undefined
+  if (!session || !validity || !uid || !/^\d+$/.test(uid)) throw createError({ statusCode: 404, message: 'That email isn\'t in the inbox any more.' })
+  return { session, validity, uid }
+}
+
+function readPassword(session: Session): string {
+  try {
+    return unseal(session.account.password)
+  }
+  catch {
+    throw createError({ statusCode: 409, message: 'The saved password can\'t be read. Enter it again in Settings.' })
+  }
 }
 
 function createImapClient(account: StoredEmailAccount, password: string): ImapFlow {
@@ -320,12 +373,17 @@ async function readPreview(client: ImapFlow, message: FetchMessageObject): Promi
   const part = plain ?? html
   if (!part) return ''
   // HTML often spends its first few KB on <head>, so read more of it
-  const download = await client.download(String(message.uid), part, { uid: true, maxBytes: plain ? 4096 : 16384 })
+  const text = await downloadPart(client, String(message.uid), part, plain ? 4096 : 16384)
+  return previewText(plain ? text : htmlToText(text))
+}
+
+// One body part, decoded (transfer encoding and charset) by imapflow
+async function downloadPart(client: ImapFlow, uid: string, part: string, maxBytes: number): Promise<string> {
+  const download = await client.download(uid, part, { uid: true, maxBytes })
   if (!download.content) return ''
   const chunks: Buffer[] = []
   for await (const chunk of download.content) chunks.push(Buffer.from(chunk))
-  const text = Buffer.concat(chunks).toString('utf8')
-  return previewText(plain ? text : htmlToText(text))
+  return Buffer.concat(chunks).toString('utf8')
 }
 
 function htmlToText(html: string): string {

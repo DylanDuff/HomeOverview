@@ -56,7 +56,8 @@ mail server or bridge is a normal setup.
   `EmailAccountView` (no password). Editing with a blank password keeps the
   saved one.
 - The sync connection opens mailboxes read-only (IMAP `EXAMINE`). The only
-  change the dashboard ever makes is Mark as read (below).
+  changes the dashboard makes are read / unread and Archive (below), each
+  on its own short read-write connection.
 - `security: 'starttls'` forces the upgrade (`doSTARTTLS: true`); it never
   falls back to plain text.
 
@@ -108,6 +109,55 @@ or stops just that one.
   `/mnt/project-files/email/prototypes/email-cards.html` in the project
   files.
 
+## Reading a message
+
+Tapping a row opens `EmailReader.vue` (in `app.vue`, beside `LinkPopover`),
+built on the same `ReaderDialog` shell as the news reader. It holds a copy
+of the message (`useEmailReader()`), because opening it marks it read and
+an "Unread" account then drops it from the list while it's on screen.
+
+- **Body**: `GET /api/email/body?id=` → `readEmailBody()` downloads the
+  `text/plain` part (else `text/html`) over the account's sync connection
+  with `BODY.PEEK`, so fetching alone never marks it read. Cached per id
+  (50 bodies), since a message never changes. Up to 256 KB is read.
+- **Cleaning** (`server/utils/emailBody.ts`): only what the sender wrote is
+  kept. HTML is walked with linkedom into lines (never sent to the page),
+  after removing quote and signature containers (`.gmail_quote`,
+  `blockquote[type=cite]`, `#divRplyFwdMsg`, `.moz-signature`…) and hidden
+  preheaders. Both paths then cut at the first reply header (`On … wrote:`
+  and a few other languages, `-----Original Message-----`, Outlook's
+  `From:` + `Sent:` block, forwarded headers, a long `____` rule) or
+  signature (`-- `, "Sent from my iPhone", "Get Outlook for…") that has text
+  above it, and drop `>` lines. Hard-wrapped plain text is rejoined. The
+  result is `EmailBody`: paragraphs of `{ text, href? }` spans (http(s)
+  links only, bare URLs linkified and shortened), `trimmed` and
+  `truncated` (over 12,000 characters).
+- **Layout**: the sender (avatar, name, address, date) then one chat
+  bubble per paragraph (`--bubble` / `--bubble-edge` tokens; Bauhaus
+  outlines them). Text is rendered as Vue text nodes, never `v-html`.
+  Links go through the link popover, which stacks above the email.
+- **Actions**: Archive and Mark unread (labelled on wider screens, icons on
+  phones) then close the dialog; Close or Escape just closes it. Both go
+  through `useEmailStore().edit()`, which applies to every copy of a merged
+  message.
+
+## Editing a message
+
+`POST /api/email/edit { id, edit }` → `editEmail()`, with `edit` one of
+`read`, `unread`, `archive`. Logs in on its own short connection, `SELECT`s
+the folder read-write, checks UIDVALIDITY still matches the id, then:
+
+- `read` / `unread`: adds or removes `\Seen` on that UID.
+- `archive`: moves it (`MOVE`, or copy + delete where unsupported) to the
+  folder the server marks `\Archive` (iCloud, Fastmail, Yahoo), else
+  Gmail's `\All` (All Mail: moving there only drops the Inbox label, which
+  is Gmail's archive), else a folder named Archive. imapflow also guesses
+  special-use from localised folder names. No such folder is a 409 that the
+  reader shows.
+
+The account's IDLE reports the change, and a refresh is queued anyway. The
+page updates optimistically; the next live update settles it.
+
 ## Long press actions
 
 Long-pressing a message in the side panel (`EmailSection.vue`, handlers
@@ -116,13 +166,8 @@ from `useLongPress`, kept per message id) opens `EmailActions.vue` in a
 on the handle strip, or with page swipes and scrolling (a press that moves
 over 10px is cancelled).
 
-- **Mark as read** (unread messages only): `POST /api/email/read { id }` →
-  `markEmailRead()`, once per unread copy so a merged message is read on
-  every account. Logs in on its own short connection, `SELECT`s the
-  folder read-write, checks UIDVALIDITY still matches the id, adds `\Seen`
-  to that UID and logs out. The account's IDLE reports the change, and a
-  refresh is queued anyway. The page marks it read straight away; the next
-  live update settles it (an "Unread" account drops it).
+- **Mark as read** (unread messages only): `edit: 'read'` (above), once per
+  unread copy so a merged message is read on every account.
 - **Hide this sender**: `POST /api/email/hidden { address, hidden: true }`.
   Addresses are stored lower case in `.data/config/email-hidden-senders`
   (`server/utils/emailSenders.ts`, max 200) and filtered out of the feed for
@@ -138,7 +183,8 @@ over 10px is cancelled).
 | `POST /api/email/accounts` | Add (`EmailAccountInput`, password required). Logs in first. Max 6. |
 | `PUT /api/email/accounts/:id` | Edit. Blank password keeps the saved one. Logs in first. |
 | `DELETE /api/email/accounts/:id` | Remove and drop its messages |
-| `POST /api/email/read` | `{ id }`: mark one message read on its server |
+| `GET /api/email/body?id=` | One message's cleaned text (`EmailBody`) for the reader |
+| `POST /api/email/edit` | `{ id, edit }`: `read`, `unread` or `archive` one message on its server |
 | `GET /api/email/hidden` | Hidden sender addresses |
 | `POST /api/email/hidden` | `{ address, hidden }`: hide or show a sender again |
 
@@ -148,4 +194,5 @@ Types: `shared/types/email.ts`.
 
 - OAuth (needed for Outlook.com, and an alternative to app passwords).
 - Self-signed certificates (Proton Bridge).
-- Opening a message from the dashboard.
+- Attachments and images in the reader (text only).
+- Full threads: the reader shows only the newest message's own text.

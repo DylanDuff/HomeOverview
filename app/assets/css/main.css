@@ -67,6 +67,10 @@
   --media-on: rgba(var(--media-rgb), 0.12);
   --media-on-edge: rgba(var(--media-rgb), 0.15);
 
+  /* Chat bubbles in the email reader: fill and outline */
+  --bubble: var(--ink-10);
+  --bubble-edge: transparent;
+
   /* Chosen option in a segmented control */
   --selected: var(--ink-20);
   --on-selected: var(--ink-100);
