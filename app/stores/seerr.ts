@@ -31,6 +31,8 @@ export const useSeerrStore = defineStore('seerr', () => {
     // Awaited once in app.vue so SSR renders with data
     ready: () => request,
     applyFeed,
+    // Pull to refresh: re-read Seerr now
+    refresh: () => fetchFresh(data, '/api/seerr'),
     decide,
     data,
     requests: computed(() => data.value?.requests ?? []),

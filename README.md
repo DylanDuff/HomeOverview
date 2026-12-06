@@ -23,7 +23,7 @@ pnpm build && pnpm start
 - [Themes](docs/themes.md): Sky, Ink, Paper, Linen, Night, Bauhaus and Gallery, colour tokens, adding a theme
 - [Background photo](docs/backdrop.md): the photo behind Gallery (upload, Unsplash pick or rotating Unsplash search)
 - [Live sync](docs/live-sync.md): how Home Assistant state reaches the frame and recovers from dropped connections
-- [Side panel](docs/side-panel.md): pinned on large screens, tap or drag the handle elsewhere, page order
+- [Side panel](docs/side-panel.md): pinned on large screens, tap or drag the handle elsewhere, page order, pull to refresh
 - [Responsive layout](docs/responsive.md): phones and tablets, viewport vs container breakpoints
 - [Wall frame kiosk](docs/kiosk.md): the frame's `window.HomeHQ` bridge
 - [MCP server](docs/mcp.md): agent access at `/mcp`

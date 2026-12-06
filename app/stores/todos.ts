@@ -59,6 +59,8 @@ export const useTodosStore = defineStore('todos', () => {
     ready: () => request,
     // Live updates from /api/ha/stream (plugins/haLive.client.ts)
     applyList,
+    // Pull to refresh (the route always reads Home Assistant)
+    refresh: () => fetchFresh(lists, '/api/todos'),
     lists,
     pending: computed(() => status.value === 'pending'),
     addItem,

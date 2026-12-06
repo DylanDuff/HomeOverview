@@ -102,6 +102,43 @@ Requests; `completePageOrder()` maps a saved `requests` key to `media`.
 Row actions on Email and Seerr requests use a long press (`useLongPress`) that
 opens a `ControlOverlay` menu.
 
+### Pull to refresh
+
+Lists, Email and Media refresh when pulled down from the top, like iOS:
+the content follows the finger with rubber-band friction, a refresh icon
+fades in and turns above it, and letting go past the threshold holds the
+content open with the icon spinning until the reload settles (at least
+500 ms), then it slides back. Short of the threshold it just springs back.
+A light vibration marks the threshold where the device supports it.
+
+- `PullToRefresh.vue` wraps a page's content in its slot in
+  `DashboardPage.vue` and takes a `refresh` function. The gesture is
+  `usePullToRefresh` (numbers at its top: about 140px of finger travel
+  arms it, the content rests 48px down while refreshing).
+- Each store has a `refresh()` that re-reads its route with `?fresh`
+  (`fetchFresh`, `app/utils/fetchFresh.ts`). The routes then ask the
+  source now instead of returning the last poll: `/api/arr` and
+  `/api/seerr` re-read their servers (`refreshArr` / `refreshSeerr`),
+  `/api/email` re-reads every mailbox and retries an account waiting out
+  its reconnect backoff (`refreshEmailAccounts`). `/api/todos` always
+  reads Home Assistant. Media refreshes Seerr and Sonarr / Radarr together.
+- Touch only (the frame and phones), on passive listeners attached to the
+  page's scroller, so it works below short content too. The gesture picks
+  a direction after 8px: down, mostly vertical and with the page at the top
+  is a pull; anything else (a scroll, a swipe to the next page) is left
+  alone for the rest of the touch. A pull's touch goes to the browser as a
+  pan, so `useLongPress` rows get `pointercancel` and neither tap nor long
+  press.
+- The page gets `overscroll-behavior-y: none`, which keeps the browser's
+  own bounce, glow and pull to refresh out of it; that's why nothing is
+  `preventDefault`ed and scrolling never waits on script.
+- Cost: layout (`scrollTop`) is read once per gesture after the finger has
+  moved, never on a tap. Moves write inline transforms only (content
+  `translate3d`, icon opacity and rotation), no Vue state; the content and
+  icon are layers only while moving, and the inline styles are cleared at
+  rest. Colours are `--ink-*` tokens, so it follows every theme; no blur,
+  so performance mode changes nothing.
+
 ### Integration pages (hidden until set up)
 
 A page backed by an integration (Media needs Seerr, Sonarr or Radarr) isn't shown until

@@ -100,6 +100,20 @@ export async function stopEmailAccountSync(id: string): Promise<void> {
   await publishEmailFeed()
 }
 
+// Pull to refresh: re-read every connected mailbox now, and retry an account
+// waiting out its reconnect backoff straight away. An account mid-connect is
+// left to finish; its first read is on the way anyway.
+export async function refreshEmailAccounts(): Promise<void> {
+  await started
+  await Promise.all([...sessions.values()].map((session) => {
+    if (session.client?.usable) return refresh(session)
+    if (!session.retryTimer) return
+    clearTimeout(session.retryTimer)
+    session.retryTimer = undefined
+    return connect(session)
+  }))
+}
+
 export function emailAccountStatus(id: string): EmailAccountStatus {
   return sessions.get(id)?.status ?? { state: 'connecting' }
 }

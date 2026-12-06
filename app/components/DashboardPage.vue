@@ -49,6 +49,14 @@ onMounted(() => {
   requestAnimationFrame(() => requestAnimationFrame(() => { animated.value = true }))
 })
 
+// Lists, Email and Media pull to refresh: each re-reads its source now
+// instead of waiting on the live stream. Docs: docs/side-panel.md#pull-to-refresh.
+const todos = useTodosStore()
+const email = useEmailStore()
+const arr = useArrStore()
+const seerr = useSeerrStore()
+const refreshMedia = () => Promise.all([arr.refresh(), seerr.refresh()])
+
 // Reset on the way out, before the hide renders: the page is still laid
 // out then, so these writes are cheap and nothing shows them
 const overview = ref<HTMLElement | null>(null)
@@ -102,10 +110,10 @@ watch(() => props.shown, (shown) => {
         <div class="action-items-sidebar">
           <SidePager ref="pager" v-model="activePanel" :pages="pages">
             <template #home><ControlGroup /></template>
-            <template #lists><TodoLists /></template>
-            <template #email><EmailSection /></template>
+            <template #lists><PullToRefresh :refresh="todos.refresh"><TodoLists /></PullToRefresh></template>
+            <template #email><PullToRefresh :refresh="email.refresh"><EmailSection /></PullToRefresh></template>
             <template #calendar><CalendarAgenda /></template>
-            <template #media><MediaPage /></template>
+            <template #media><PullToRefresh :refresh="refreshMedia"><MediaPage /></PullToRefresh></template>
           </SidePager>
           <!-- Phones only (CSS): tap or push up to put the shade away -->
           <button class="shade-grabber" aria-label="Hide controls" v-on="handleEvents">

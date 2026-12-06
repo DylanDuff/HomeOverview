@@ -315,6 +315,11 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `PAGE_REQUIREMENTS` (`server/utils/sidePageConfig.ts`), `setup` in
   `SIDE_PAGE_DETAILS`, and `publishSidePages()` on save/remove.
   Details: `docs/side-panel.md`.
+- Pull to refresh (Lists, Email, Media): wrap the page's slot content in
+  `PullToRefresh` with the store's `refresh()` (`fetchFresh` → the route
+  with `?fresh`, which reads the source now). Passive touch listeners plus
+  `overscroll-behavior-y: none`; transforms only. Details:
+  `docs/side-panel.md#pull-to-refresh`.
 - Side panel: pinned open (no handle) at `>= 64rem` unless `data-frame`;
   under 48rem (not the frame) a full-page shade pulled down from a top-right
   chevron (`usePanelDrag` axis `'y'`); otherwise tucked off the right edge with a 1rem handle strip in its own
