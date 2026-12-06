@@ -1,5 +1,5 @@
 import { parseHTML } from 'linkedom'
-import type { EmailBody, EmailSpan, EmailThreadMessage } from '#shared/types/email'
+import type { EmailBlock, EmailBody, EmailSpan, EmailThreadMessage } from '#shared/types/email'
 
 // Turns one email's text into the reader's chat: the newest message plus
 // the replies quoted under it, each as paragraphs of text and links. A
@@ -8,13 +8,27 @@ import type { EmailBody, EmailSpan, EmailThreadMessage } from '#shared/types/ema
 // are parsed the same way, so each level becomes one message. Signatures
 // are cut, and only the newest MAX_MESSAGES are kept. HTML is walked into
 // the same line model (never passed to the page), with blockquotes turned
-// back into `>` lines, so both paths share the parsing. Docs: docs/email.md.
+// back into `>` lines, so both paths share the parsing. Each message ends
+// as blocks: paragraphs, headings, lists, data tables and rules.
+// Docs: docs/email.md.
 
 const MAX_CHARS = 12_000
 const MAX_MESSAGES = 8
 const MAX_LINK_TEXT = 40
 
-type Line = EmailSpan[]
+// A span while parsing: HTML styling the line model carries along.
+// `heading` lines become headings; `cell` (column index) and `header`
+// mark the lines of a data table's rows (see walkTable).
+interface Piece extends EmailSpan {
+  heading?: true
+  cell?: number
+  header?: true
+}
+
+type Line = Piece[]
+
+// What walk() passes down to the text inside an element
+type Style = Omit<Piece, 'text' | 'label'>
 
 // Signature containers mail clients add to HTML
 const SIGNATURE_SELECTORS = [
@@ -44,6 +58,12 @@ const HEADER_FIELD = /^\*?(From|Sent|Date|To|Cc|Subject|Reply-To)\s*:\*?\s*(.*)$
 // A line drawn with characters: ------, ======, ******, ──────
 const RULE = /^\s*([-=_*~─━·•]\s?){5,}\s*$/
 
+// A list item: "- ", "• ", "* ", "1. ", "2) " (walk() writes <li> this way)
+const ITEM = /^([•●▪◦*–-]|\d{1,2}[.)])\s+(?=\S)/
+
+// An amount or count, for right-aligned table columns: $12.50, 1,200, 15%
+const NUMERIC = /^[-+(]?[A-Z]{0,3}\s?[$€£¥]?\s?\d[\d,. ]*%?\)?(\s?[A-Z]{3})?$/
+
 // "Qty: 1", "Order number: 123": a short field name leading a line (not
 // a time like "Meet at 7:30", nor a URL)
 const LABEL = /^([A-Z][\w &#.'()-]{0,28}[A-Za-z)]:)(?!\/\/)(\s*\S)/
@@ -55,7 +75,8 @@ const SIGNATURES = [
   /^Get Outlook for\b/i,
 ]
 
-const BLOCKS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'UL', 'OL', 'BLOCKQUOTE', 'PRE', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER'])
+const HEADINGS = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6'])
+const BLOCKS = new Set(['P', ...HEADINGS, 'TABLE', 'UL', 'OL', 'BLOCKQUOTE', 'PRE', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER'])
 const LINES = new Set(['DIV', 'TR', 'LI', 'CENTER', 'DT', 'DD'])
 const SKIP = new Set(['HEAD', 'STYLE', 'SCRIPT', 'TITLE', 'IMG', 'svg', 'SVG', 'NOSCRIPT', 'TEMPLATE', 'BUTTON', 'INPUT', 'SELECT'])
 
@@ -87,40 +108,125 @@ export function htmlToBody(html: string, own: string[] = []): EmailBody {
 
 // HTML → lines: block elements leave a blank line (a paragraph break),
 // div/tr/li/br start a new line, links keep their href, and text inside
-// blockquotes gets a `>` per level, like plain-text quoting
-function walk(node: Node, lines: Line[], depth: number, href?: string): void {
+// blockquotes gets a `>` per level, like plain-text quoting. Bold, italic
+// and headings ride along on the spans; list items get a "• " or "1. "
+// marker; data tables go through walkTable.
+function walk(node: Node, lines: Line[], depth: number, style: Style = {}): void {
+  const quote = depth ? `${'>'.repeat(depth)} ` : ''
   for (const child of Array.from(node.childNodes)) {
     if (child.nodeType === 3) {
       const text = (child.textContent ?? '').replace(/\s+/g, ' ')
       const line = lines.at(-1)!
       if (!text.trim() && !line.length) continue
-      if (!line.length && depth) line.push({ text: `${'>'.repeat(depth)} ` })
-      line.push(href ? { text, href } : { text })
+      if (!line.length && quote) line.push({ text: quote })
+      line.push({ ...style, text })
       continue
     }
     if (child.nodeType !== 1) continue
     const element = child as Element
-    if (SKIP.has(element.tagName) || isHidden(element)) continue
-    if (element.tagName === 'BR') {
+    const tag = element.tagName
+    if (SKIP.has(tag) || isHidden(element)) continue
+    if (tag === 'BR') {
       lines.push([])
       continue
     }
-    if (element.tagName === 'HR') {
+    if (tag === 'HR') {
       breakLine(lines, false)
-      lines.at(-1)!.push({ text: `${depth ? `${'>'.repeat(depth)} ` : ''}-----` })
+      lines.at(-1)!.push({ text: `${quote}-----` })
       lines.push([])
       continue
     }
-    const block = BLOCKS.has(element.tagName)
-    const line = block || LINES.has(element.tagName)
+    if (tag === 'TABLE') {
+      const table = dataTable(element)
+      if (table) {
+        walkTable(table, lines, quote, style)
+        continue
+      }
+    }
+    const block = BLOCKS.has(tag)
+    const line = block || LINES.has(tag)
     if (line) breakLine(lines, block)
-    if (element.tagName === 'LI') lines.at(-1)!.push({ text: `${depth ? `${'>'.repeat(depth)} ` : ''}• ` })
+    if (tag === 'LI') lines.at(-1)!.push({ text: `${quote}${listMarker(element)} ` })
     // Table cells on one row stay apart
-    if ((element.tagName === 'TD' || element.tagName === 'TH') && lines.at(-1)!.length) lines.at(-1)!.push({ text: '  ' })
-    const link = element.tagName === 'A' ? safeHref(element.getAttribute('href')) : undefined
-    walk(element, lines, depth + (element.tagName === 'BLOCKQUOTE' ? 1 : 0), link ?? href)
+    if ((tag === 'TD' || tag === 'TH') && lines.at(-1)!.length) lines.at(-1)!.push({ text: '  ' })
+    walk(element, lines, depth + (tag === 'BLOCKQUOTE' ? 1 : 0), { ...style, ...styleOf(element) })
     if (line) breakLine(lines, block)
   }
+}
+
+function styleOf(element: Element): Style {
+  const tag = element.tagName
+  if (tag === 'A') {
+    const href = safeHref(element.getAttribute('href'))
+    return href ? { href } : {}
+  }
+  if (tag === 'B' || tag === 'STRONG') return { strong: true }
+  if (tag === 'I' || tag === 'EM') return { em: true }
+  if (HEADINGS.has(tag)) return { heading: true }
+  return {}
+}
+
+// "• " in a <ul>, the item's number in an <ol>
+function listMarker(item: Element): string {
+  const list = item.parentElement
+  if (list?.tagName !== 'OL') return '•'
+  const start = Number.parseInt(list.getAttribute('start') ?? '', 10)
+  const index = Array.from(list.children).filter(sibling => sibling.tagName === 'LI').indexOf(item)
+  return `${(Number.isFinite(start) ? start : 1) + index}.`
+}
+
+// A table of data (an order's items, a receipt's totals) rather than one
+// that lays out the email: no nested tables, two or more rows, two to
+// six columns that hold text, and short cells. Returns its rows' cells by
+// column (colspan counted), only the columns that hold text: image and
+// spacer columns are dropped.
+function dataTable(table: Element): (Element | undefined)[][] | undefined {
+  if (table.getAttribute('role') === 'presentation' || table.querySelector('table')) return undefined
+  const rows = Array.from(table.querySelectorAll('tr'))
+    .filter(row => !isHidden(row))
+    .map(row => byColumn(Array.from(row.children).filter(cell => (cell.tagName === 'TD' || cell.tagName === 'TH') && !isHidden(cell))))
+  const texts = rows.map(row => Array.from(row, cell => (cell?.textContent ?? '').replace(/\s+/g, ' ').trim()))
+  const used = texts.filter(row => row.some(Boolean))
+  const columns = [...new Set(texts.flatMap(row => row.flatMap((text, index) => (text ? [index] : []))))].sort((a, b) => a - b)
+  if (used.length < 2 || columns.length < 2 || columns.length > 6) return undefined
+  if (texts.some(row => row.some(text => text.length > 160))) return undefined
+  if (used.filter(row => row.filter(Boolean).length >= 2).length < used.length / 2) return undefined
+  return rows.filter((_, index) => texts[index]!.some(Boolean)).map(row => columns.map(column => row[column]))
+}
+
+// A row's cells at the column each starts in (a colspan="2" cell takes
+// two columns, so the cells after it line up with the rows below)
+function byColumn(cells: Element[]): (Element | undefined)[] {
+  const row: (Element | undefined)[] = []
+  for (const cell of cells) {
+    row[row.length] = cell
+    const span = Math.min(Number.parseInt(cell.getAttribute('colspan') ?? '', 10) || 1, 12)
+    row.length += span - 1
+  }
+  return row
+}
+
+// One line per row; each cell's text keeps its column in `cell` (lines
+// inside a cell joined by line breaks) and a row of <th> is a `header`
+function walkTable(rows: (Element | undefined)[][], lines: Line[], quote: string, style: Style): void {
+  breakLine(lines, true)
+  for (const row of rows) {
+    const header = row.every(cell => !cell || cell.tagName === 'TH') ? { header: true as const } : {}
+    const line = lines.at(-1)!
+    if (quote) line.push({ text: quote })
+    row.forEach((cell, column) => {
+      line.push({ text: '', cell: column, ...header })
+      if (!cell) return
+      const cellLines: Line[] = [[]]
+      walk(cell, cellLines, 0, { ...style, cell: column, ...header })
+      cellLines.filter(cellLine => cellLine.length).forEach((cellLine, index) => {
+        if (index) line.push({ text: '\n', cell: column, ...header })
+        line.push(...cellLine)
+      })
+    })
+    lines.push([])
+  }
+  breakLine(lines, true)
 }
 
 function breakLine(lines: Line[], paragraph: boolean): void {
@@ -159,7 +265,7 @@ function unwrap(lines: Line[]): Line[] {
     const body = text.replace(/^[>\s]*/, '')
     const previousBody = previous.replace(/^[>\s]*/, '')
     const wrapped = previous.length >= 60 && previous.length <= 80 && !/[.!?:]$/.test(previous.trim())
-    if (wrapped && body.trim() && quoteLevel(previous) === level && !isHeaderText(previousBody) && !isHeaderText(body)) {
+    if (wrapped && body.trim() && !ITEM.test(body.trim()) && quoteLevel(previous) === level && !isHeaderText(previousBody) && !isHeaderText(body)) {
       result.at(-1)!.push({ text: ` ${body}` })
     }
     else {
@@ -183,8 +289,8 @@ function toThread(lines: Line[], own: string[]): EmailBody {
     }
     const reply = splitReply(current)
     trimmed ||= reply.cut
-    const paragraphs = toParagraphs(reply.body)
-    if (paragraphs.length) newestFirst.push({ ...author, mine: false, paragraphs })
+    const blocks = toBlocks(reply.body)
+    if (blocks.length) newestFirst.push({ ...author, mine: false, blocks })
     author = reply.author ?? {}
     current = reply.rest
   }
@@ -194,7 +300,7 @@ function toThread(lines: Line[], own: string[]): EmailBody {
   const messages: EmailThreadMessage[] = []
   let total = 0
   for (const message of newestFirst) {
-    const length = lengthOf(message.paragraphs.flat())
+    const length = blocksLength(message.blocks)
     if (messages.length && total + length > MAX_CHARS) {
       trimmed = true
       break
@@ -206,12 +312,12 @@ function toThread(lines: Line[], own: string[]): EmailBody {
   const newest = messages.at(-1)
   if (newest && total > MAX_CHARS) {
     let kept = 0
-    const paragraphs = newest.paragraphs.filter((paragraph) => {
-      kept += lengthOf(paragraph)
+    const blocks = newest.blocks.filter((block) => {
+      kept += blocksLength([block])
       return kept <= MAX_CHARS
     })
-    truncated = paragraphs.length < newest.paragraphs.length
-    newest.paragraphs = paragraphs.length ? paragraphs : newest.paragraphs.slice(0, 1)
+    truncated = blocks.length < newest.blocks.length
+    newest.blocks = blocks.length ? blocks : newest.blocks.slice(0, 1)
   }
   return { messages, trimmed, truncated }
 }
@@ -324,49 +430,173 @@ function stripQuote(line: Line): Line {
   return [{ ...first!, text: first!.text.replace(/^\s*>\s?/, '') }, ...rest]
 }
 
-// Paragraphs at blank lines; lines inside one joined by line breaks. A
-// drawn line becomes a rule paragraph (never first, last or doubled), and
-// a leading field name is marked as a label.
-function toParagraphs(lines: Line[]): EmailSpan[][] {
-  const paragraphs: EmailSpan[][] = []
-  let current: EmailSpan[] = []
-  const flush = () => {
-    if (current.length) paragraphs.push(current)
-    current = []
-  }
+// Blocks from lines: paragraphs at blank lines (lines inside one joined
+// by line breaks, a leading field name marked as a label), runs of list
+// items, runs of table rows, heading lines, and drawn lines as rules
+// (never first, last or doubled). A list item's indented next line
+// continues it, as plain-text lists wrap.
+function toBlocks(lines: Line[]): EmailBlock[] {
+  const blocks: EmailBlock[] = []
+  let open: EmailBlock | undefined
   for (const line of lines) {
-    const spans = tidy(line.map(span => ({ ...span, text: span.text.replace(/[\u200B-\u200D\u034F\uFEFF\u00AD]/g, '') })))
+    if (line.some(piece => piece.cell !== undefined)) {
+      const row = toRow(line)
+      if (!row) continue
+      if (open?.kind !== 'table') blocks.push(open = { kind: 'table', rows: [], numeric: [] })
+      if (row.header && !open.rows.length && !open.header) open.header = row.cells
+      else open.rows.push(row.cells)
+      continue
+    }
+    const spans = tidy(line.map(clean))
     if (!spans.length) {
-      flush()
+      open = undefined
       continue
     }
-    if (RULE.test(textOf(spans))) {
-      flush()
-      if (paragraphs.length && !paragraphs.at(-1)![0]?.rule) paragraphs.push([{ text: '', rule: true }])
+    const text = textOf(spans)
+    if (RULE.test(text)) {
+      open = undefined
+      if (blocks.length && blocks.at(-1)!.kind !== 'rule') blocks.push({ kind: 'rule' })
       continue
     }
-    if (current.length) current.push({ text: '\n' })
-    current.push(...labelled(spans))
+    if (spans.every(span => span.heading || !span.text.trim())) {
+      open = undefined
+      blocks.push({ kind: 'heading', spans })
+      continue
+    }
+    const item = text.match(ITEM)
+    if (item) {
+      const number = Number.parseInt(item[1]!, 10)
+      if (open?.kind !== 'list') {
+        blocks.push(open = { kind: 'list', ordered: Number.isFinite(number), items: [] })
+        if (number > 1) open.start = number
+      }
+      open.items.push(dropStart(spans, item[0].length))
+      continue
+    }
+    if (open?.kind === 'list' && /^\s{2,}\S/.test(textOf(line))) {
+      open.items.at(-1)!.push({ text: '\n' }, ...spans)
+      continue
+    }
+    if (open?.kind !== 'paragraph') blocks.push(open = { kind: 'paragraph', spans: [] })
+    else open.spans.push({ text: '\n' })
+    open.spans.push(...labelled(spans))
   }
-  flush()
-  while (paragraphs.at(-1)?.[0]?.rule) paragraphs.pop()
-  return paragraphs.map(paragraph => mergeSpans(paragraph.flatMap(linkify)))
+  while (blocks[0]?.kind === 'rule') blocks.shift()
+  while (blocks.at(-1)?.kind === 'rule') blocks.pop()
+  return blocks.map(finish)
+}
+
+// A table row's cells, by column; undefined if every cell is empty
+function toRow(line: Line): { cells: Piece[][], header: boolean } | undefined {
+  const cells: Piece[][] = []
+  for (const piece of line) {
+    if (piece.cell !== undefined) (cells[piece.cell] ??= []).push(piece)
+  }
+  const tidied = Array.from(cells, cell => tidy((cell ?? []).map(clean)))
+  if (!tidied.some(cell => cell.length)) return undefined
+  return { cells: tidied, header: line.some(piece => piece.header) }
+}
+
+// Links found, adjacent spans merged and parse-only fields dropped; a
+// table learns which columns hold amounts
+function finish(block: EmailBlock): EmailBlock {
+  const spans = (pieces: Piece[]): EmailSpan[] => mergeSpans(pieces.flatMap(linkify)).map(output)
+  switch (block.kind) {
+    case 'paragraph':
+    case 'heading':
+      return { ...block, spans: spans(block.spans) }
+    case 'list':
+      return { ...block, items: block.items.map(spans) }
+    case 'table': {
+      const { header, rows } = alignHeader(block.header?.map(spans), block.rows.map(row => row.map(spans)))
+      const numeric = Array.from({ length: Math.max(header?.length ?? 0, ...rows.map(row => row.length)) }, (_, column) => {
+        const values = rows.map(row => textOf(row[column] ?? []).trim()).filter(Boolean)
+        return values.length > 0 && values.every(value => NUMERIC.test(value))
+      })
+      return { kind: 'table', ...(header ? { header } : {}), rows, numeric }
+    }
+    default:
+      return block
+  }
+}
+
+// A heading over an empty column (<th colspan="2">Item</th> above an
+// image and a name) moves onto the column beside it, then columns empty
+// in every row go
+function alignHeader(header: EmailSpan[][] | undefined, rows: EmailSpan[][][]): { header?: EmailSpan[][], rows: EmailSpan[][][] } {
+  const filled = (cells: EmailSpan[][] | undefined, column: number) => !!cells?.[column]?.length
+  const columns = Math.max(header?.length ?? 0, ...rows.map(row => row.length))
+  const inBody = (column: number) => rows.some(row => filled(row, column))
+  const moved = header && Array.from({ length: columns }, (_, column) => header[column] ?? [])
+  if (moved) {
+    for (let column = 0; column < columns; column++) {
+      if (!moved[column]!.length || inBody(column)) continue
+      const beside = [column + 1, column - 1].find(other => other >= 0 && other < columns && inBody(other) && !moved[other]!.length)
+      if (beside === undefined) continue
+      moved[beside] = moved[column]!
+      moved[column] = []
+    }
+  }
+  const keep = Array.from({ length: columns }, (_, column) => column).filter(column => inBody(column) || filled(moved, column))
+  const pick = (cells: EmailSpan[][]) => keep.map(column => cells[column] ?? [])
+  return { header: moved && pick(moved), rows: rows.map(pick) }
+}
+
+function output(piece: Piece): EmailSpan {
+  const span: EmailSpan = { text: piece.text }
+  if (piece.href) span.href = piece.href
+  if (piece.label) span.label = true
+  if (piece.strong) span.strong = true
+  if (piece.em) span.em = true
+  return span
+}
+
+// Without the invisible characters mail uses to pad preheaders
+function clean(piece: Piece): Piece {
+  return { ...piece, text: piece.text.replace(/[\u200B-\u200D\u034F\uFEFF\u00AD]/g, '') }
+}
+
+// The spans after their first `count` characters (a list marker)
+function dropStart(spans: Piece[], count: number): Piece[] {
+  let left = count
+  const result: Piece[] = []
+  for (const span of spans) {
+    if (left >= span.text.length) {
+      left -= span.text.length
+      continue
+    }
+    result.push({ ...span, text: span.text.slice(left) })
+    left = 0
+  }
+  return result
 }
 
 // Splits a leading "Field:" off a line's first plain span
-function labelled(spans: EmailSpan[]): EmailSpan[] {
+function labelled(spans: Piece[]): Piece[] {
   const [first, ...rest] = spans
-  const match = !first!.href && first!.text.match(LABEL)
+  const match = !first!.href && !first!.strong && first!.text.match(LABEL)
   if (!match) return spans
-  return [{ text: match[1]!, label: true }, { text: first!.text.slice(match[1]!.length).trimStart() }, ...rest]
+  return [{ text: match[1]!, label: true }, { ...first!, text: first!.text.slice(match[1]!.length).trimStart() }, ...rest]
 }
 
-function textOf(line: Line): string {
+function textOf(line: EmailSpan[]): string {
   return line.map(span => span.text).join('')
 }
 
-function lengthOf(spans: EmailSpan[]): number {
-  return spans.reduce((sum, span) => sum + span.text.length, 0)
+function blocksLength(blocks: EmailBlock[]): number {
+  return textOf(blocks.flatMap((block) => {
+    switch (block.kind) {
+      case 'paragraph':
+      case 'heading':
+        return block.spans
+      case 'list':
+        return block.items.flat()
+      case 'table':
+        return [...(block.header ?? []), ...block.rows.flat()].flat()
+      default:
+        return []
+    }
+  })).length
 }
 
 function hasText(lines: Line[]): boolean {
@@ -374,7 +604,7 @@ function hasText(lines: Line[]): boolean {
 }
 
 // Collapses runs of spaces and trims the line's ends
-function tidy(line: Line): EmailSpan[] {
+function tidy(line: Line): Piece[] {
   const spans = mergeSpans(line.map(span => ({ ...span, text: span.text.replace(/[ \t ]+/g, ' ') })))
   if (!spans.length) return []
   spans[0]!.text = spans[0]!.text.trimStart()
@@ -382,33 +612,38 @@ function tidy(line: Line): EmailSpan[] {
   return spans.filter(span => span.text)
 }
 
-// Adjacent plain spans, or spans with the same link, become one
-function mergeSpans(spans: EmailSpan[]): EmailSpan[] {
-  const merged: EmailSpan[] = []
+// Adjacent spans styled alike (same link, weight, cell…) become one
+function mergeSpans(spans: Piece[]): Piece[] {
+  const merged: Piece[] = []
   for (const span of spans) {
     const last = merged.at(-1)
-    if (last && last.href === span.href && !last.label && !span.label && !last.rule && !span.rule) last.text += span.text
+    if (last && !last.label && !span.label && sameStyle(last, span)) last.text += span.text
     else merged.push({ ...span })
   }
   return merged
+}
+
+function sameStyle(a: Piece, b: Piece): boolean {
+  return a.href === b.href && a.strong === b.strong && a.em === b.em
+    && a.heading === b.heading && a.cell === b.cell && a.header === b.header
 }
 
 // Bare URLs in text become links (plain text mail, "View online: https://…").
 // Links whose text is the URL itself show a short host/path instead.
 const URL_PATTERN = /<?(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])>?/g
 
-function linkify(span: EmailSpan): EmailSpan[] {
-  if (span.label || span.rule) return [span]
+function linkify(span: Piece): Piece[] {
+  if (span.label) return [span]
   if (span.href) return [{ ...span, text: /^https?:\/\//.test(span.text.trim()) ? shortUrl(span.href) : span.text }]
-  const result: EmailSpan[] = []
+  const result: Piece[] = []
   let last = 0
   for (const match of span.text.matchAll(URL_PATTERN)) {
     const href = safeHref(match[1]!)
     if (!href) continue
-    result.push({ text: span.text.slice(last, match.index) }, { text: shortUrl(href), href })
+    result.push({ ...span, text: span.text.slice(last, match.index) }, { ...span, text: shortUrl(href), href })
     last = match.index! + match[0].length
   }
-  result.push({ text: span.text.slice(last) })
+  result.push({ ...span, text: span.text.slice(last) })
   return result.filter(item => item.text)
 }
 

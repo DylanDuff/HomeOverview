@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { EmailSpan } from '#shared/types/email'
+import type { EmailBlock } from '#shared/types/email'
 import type { SenderLogo } from '#shared/utils/senderLogos'
 
-// One message in the email reader's chat: one bubble, its paragraphs
-// spaced inside it. Drawn lines (-----, <hr>) come as rule paragraphs and
-// leading "Field:" names as labels (server/utils/emailBody.ts). Theirs sit on the left under an avatar, name and date; the
+// One message in the email reader's chat: one bubble, its blocks
+// (paragraphs, headings, lists, data tables, rules) spaced inside it, as
+// server/utils/emailBody.ts parsed them. Wide tables scroll sideways in
+// the bubble. Theirs sit on the left under an avatar, name and date; the
 // household's own replies (`mine`) sit on the right in the accent bubble,
 // labelled "You". Text renders as Vue text nodes, never v-html; links go
 // through the link popover.
@@ -13,7 +14,7 @@ defineProps<{
   meta?: string // address, date
   logo?: SenderLogo
   mine: boolean
-  paragraphs: EmailSpan[][]
+  blocks: EmailBlock[]
 }>()
 </script>
 
@@ -26,14 +27,41 @@ defineProps<{
         <span v-if="meta" class="email-message__meta">{{ meta }}</span>
       </div>
       <div class="email-message__bubble">
-        <template v-for="(paragraph, index) in paragraphs" :key="index">
-          <hr v-if="paragraph[0]?.rule" class="email-message__rule">
-          <p v-else class="email-message__paragraph">
-            <template v-for="(span, spanIndex) in paragraph" :key="spanIndex">
-              <a v-if="span.href" :href="span.href" class="email-message__link">{{ span.text }}</a>
-              <span v-else-if="span.label" class="email-message__label">{{ span.text }}</span>
-              <template v-else>{{ span.text }}</template>
-            </template>
+        <template v-for="(block, index) in blocks" :key="index">
+          <hr v-if="block.kind === 'rule'" class="email-message__rule">
+          <p v-else-if="block.kind === 'heading'" class="email-message__block email-message__heading">
+            <EmailText :spans="block.spans" />
+          </p>
+          <component
+            :is="block.ordered ? 'ol' : 'ul'"
+            v-else-if="block.kind === 'list'"
+            class="email-message__block email-message__list"
+            :start="block.start"
+          >
+            <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+              <EmailText :spans="item" />
+            </li>
+          </component>
+          <div v-else-if="block.kind === 'table'" class="email-message__block email-message__table-scroll">
+            <table class="email-message__table">
+              <thead v-if="block.header">
+                <tr>
+                  <th v-for="(cell, column) in block.header" :key="column" :class="{ 'email-message__cell--numeric': block.numeric[column] }">
+                    <EmailText :spans="cell" />
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, rowIndex) in block.rows" :key="rowIndex">
+                  <td v-for="(cell, column) in row" :key="column" :class="{ 'email-message__cell--numeric': block.numeric[column] }">
+                    <EmailText :spans="cell" />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p v-else class="email-message__block">
+            <EmailText :spans="block.spans" />
           </p>
         </template>
       </div>
@@ -111,7 +139,7 @@ defineProps<{
   color: var(--on-bubble-mine);
 }
 
-.email-message__paragraph {
+.email-message__block {
   margin: 0.7em 0 0;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -121,10 +149,83 @@ defineProps<{
   }
 }
 
-.email-message__label {
-  margin-right: 0.3em;
-  font-weight: 600;
-  opacity: 0.7;
+.email-message__heading {
+  margin-top: 0.9em;
+  font-size: var(--text-lg);
+  font-weight: 650;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.email-message__list {
+  padding-left: 1.4em;
+
+  & li + li {
+    margin-top: 0.25em;
+  }
+
+  & li::marker {
+    opacity: 0.6;
+  }
+}
+
+ul.email-message__list {
+  list-style: disc;
+}
+
+ol.email-message__list {
+  list-style: decimal;
+}
+
+/* Wide tables scroll inside the bubble instead of stretching it */
+.email-message__table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: normal;
+}
+
+.email-message__table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+
+  & th,
+  & td {
+    padding: 0.35em 0.75em;
+    text-align: left;
+    vertical-align: top;
+    white-space: pre-line;
+    overflow-wrap: normal;
+    border-top: 1px solid rgba(var(--ink-rgb), 0.1);
+  }
+
+  & th {
+    font-weight: 600;
+    border-top: none;
+  }
+
+  & th:first-child,
+  & td:first-child {
+    padding-left: 0;
+  }
+
+  & th:last-child,
+  & td:last-child {
+    padding-right: 0;
+  }
+
+  & tbody tr:first-child td {
+    border-top: none;
+  }
+
+  & thead + tbody tr:first-child td {
+    border-top: 1px solid rgba(var(--ink-rgb), 0.2);
+  }
+}
+
+.email-message__table .email-message__cell--numeric {
+  text-align: right;
+  white-space: nowrap;
 }
 
 .email-message__rule {
@@ -134,13 +235,7 @@ defineProps<{
   opacity: 0.2;
 }
 
-.email-message__link {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.email-message--mine .email-message__link {
+.email-message--mine :deep(.email-text__link) {
   color: inherit;
 }
 

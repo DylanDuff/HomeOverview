@@ -16,7 +16,7 @@ function loadBody(id: string): Promise<EmailBody> {
     body = $fetch<EmailBody>('/api/email/body', { query: { id } }).then((result) => {
       // A server still running an older build (rebuilt but not restarted)
       // sends another shape; say so rather than crash the reader
-      if (!Array.isArray(result?.messages)) throw { data: { message: 'The server is running an older version. Restart it to read emails here.' } }
+      if (!Array.isArray(result?.messages) || result.messages.some(message => !Array.isArray(message.blocks))) throw { data: { message: 'The server is running an older version. Restart it to read emails here.' } }
       return result
     })
     body.catch(() => bodies.delete(id))

@@ -157,17 +157,38 @@ an "Unread" account then drops it from the list while it's on screen.
   author and date; the lines after it, with one `>` level removed (Outlook
   pastes the original unquoted), are the next level. Signatures (`-- `,
   "Sent from my iPhone", "Get Outlook for…") and stray `>` lines are cut
-  from each level. Hard-wrapped plain text is rejoined. Paragraphs are
-  `{ text, href? }` spans (http(s) only, bare URLs linkified and
-  shortened). A line drawn with characters (`-----`, `=====`, `─────`) or
-  an `<hr>` becomes a rule paragraph (`{ rule: true }`, shown as a divider,
-  never first, last or doubled), and a short `Field:` leading a line
-  (`Qty: 1`, `Order number: …`, not times or URLs) is split off as
-  `{ label: true }`, shown in a lighter weight.
+  from each level. Hard-wrapped plain text is rejoined (not into a list
+  item). Each message is a list of `EmailBlock`s:
+  - `paragraph`: spans `{ text, href?, label?, strong?, em? }` (links
+    http(s) only, bare URLs linkified and shortened; `<b>`/`<strong>`
+    and `<i>`/`<em>` kept). A short `Field:` leading a line (`Qty: 1`,
+    `Order number: …`, not times or URLs) is split off as
+    `{ label: true }`, shown in a lighter weight.
+  - `heading`: a line from `<h1>`…`<h6>`.
+  - `list`: runs of items, from `<ul>`/`<ol>` (walk writes `• ` / `1. `
+    markers) or plain lines starting `- `, `* `, `• `, `1. `, `2) `.
+    `ordered` and `start` from the first marker. An indented next line
+    continues the item.
+  - `table`: a data table only (`dataTable()`): no `role="presentation"`,
+    no nested table, 2+ rows with text, 2 to 6 columns with text, cells
+    under 160 characters, and most rows using two columns. Columns are
+    placed by colspan, columns with no text (images, spacers) dropped, a
+    `<th>` heading over a dropped column moved beside it. A row of `<th>`
+    first is `header`. `numeric[column]` is true when every value looks
+    like an amount (`$149.00`, `1,200`, `15%`): right aligned. Layout
+    tables are still flattened into lines.
+  - `rule`: a line drawn with characters (`-----`, `=====`, `─────`) or
+    an `<hr>`; never first, last or doubled.
+
+  While parsing, spans carry `heading`, `cell` and `header` (`Piece`) so
+  the line model (quote levels, reply headers, signatures) stays the same
+  for every block; `finish()` drops them.
 - **Mine**: a quoted message whose address is one of the accounts'
   usernames is `mine`, as is a name-only Outlook header with a name seen
   on one of those. The newest message is the email's own sender.
-- **Layout**: `EmailChatMessage.vue`, one bubble per message. Theirs on the
+- **Layout**: `EmailChatMessage.vue`, one bubble per message, its blocks
+  as `<p>`, `<ul>`/`<ol>`, `<table>` (scrolls sideways when wide) and
+  `<hr>`; `EmailText.vue` renders a run of spans. Theirs on the
   left with avatar (logo or initials), name and date; mine on the right
   labelled You (`--bubble-mine`, `--bubble-mine-edge`,
   `--on-bubble-mine`). The dialog opens scrolled to the bottom (newest).

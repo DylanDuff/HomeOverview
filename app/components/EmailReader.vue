@@ -107,7 +107,7 @@ function messageOf(failure: unknown, fallback: string): string {
               :from="fromOf(message)"
               :meta="message.date"
               :mine="message.mine"
-              :paragraphs="message.paragraphs"
+              :blocks="message.blocks"
             />
             <EmailChatMessage
               v-else
@@ -115,7 +115,7 @@ function messageOf(failure: unknown, fallback: string): string {
               :logo="email.logo"
               :meta="[senderAddress(email.from), received].filter(Boolean).join(' · ')"
               :mine="false"
-              :paragraphs="message.paragraphs"
+              :blocks="message.blocks"
             />
           </template>
           <p v-if="!body.messages.length" class="email-reader__note">This email has no text.</p>
