@@ -3,15 +3,17 @@ import { addTemplate, defineNuxtModule, resolveModule } from 'nuxt/kit'
 import { SOLAR_ICONS } from '../app/utils/solarIcons'
 
 // Writes the CSS for every icon AppIcon can draw (SOLAR_ICONS, -linear and
-// -bold) into one stylesheet that ships with the page. @nuxt/icon's CSS
-// mode otherwise builds each icon's rule the first time it renders: fetch
-// the icon from /api/_nuxt_icon, then insert a <style> at the top of
-// <head>, which restyles the whole document. Opening Settings or a dialog
-// did that for every icon it hadn't shown yet. With the rules already in a
-// stylesheet, @nuxt/icon finds the selectors and does nothing.
+// -bold) into one stylesheet that ships with the page. AppIcon renders a
+// <span class="iconify i-solar:<name>-<style>"> and this CSS draws it (a
+// mask of the icon's SVG), so no icon is fetched, styled or resolved at
+// runtime. Fails the build on a name the Solar set doesn't have.
 //
-// The rules come from the same getIconCSS call and options @nuxt/icon uses
-// at runtime (:where() selector, compressed), so icons look the same.
+// This replaced @nuxt/icon (Dec 2026), whose CSS mode fetched each icon
+// the first time it rendered, inserted a <style> per icon (restyling the
+// page), and ran per-icon setup code. The rules come from the same
+// getIconCSS call and options it used (:where() selector, compressed), so
+// icons look the same. @iconify/utils is resolved through the @nuxt/icon
+// package, which stays installed for it. Docs: docs/performance.md.
 export default defineNuxtModule({
   meta: { name: 'solar-icon-css' },
   setup(_options, nuxt) {
@@ -30,17 +32,13 @@ export default defineNuxtModule({
         return classes.map((cls) => {
           const data = getIconData(set, cls.slice('i-solar:'.length))
           if (!data) throw new Error(`[solar-icon-css] ${cls} is not in the Solar set`)
-          // Same escaping as @nuxt/icon's escapeCssSelector
+          // Same escaping @nuxt/icon used (escapeCssSelector)
           const selector = `.${cls.replace(/([^\w-])/g, '\\$1')}`
           return getIconCSS(data, { iconSelector: `:where(${selector})`, format: 'compressed' })
         }).join('\n')
       },
     })
-    // First, like the <style> tags @nuxt/icon inserted at the top of <head>
+    // First, where @nuxt/icon's <style> tags used to go (top of <head>)
     nuxt.options.css.unshift('#build/solar-icons.css')
-    // The server doesn't inline these again for icons in the first render
-    nuxt.hook('icon:serverKnownCssClasses', (known) => {
-      known.push(...classes)
-    })
   },
 })

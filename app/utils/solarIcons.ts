@@ -68,10 +68,3 @@ export const SOLAR_ICONS = [
 ] as const
 
 export type SolarIconName = typeof SOLAR_ICONS[number]
-
-const SOLAR_ICON_SET = new Set<string>(SOLAR_ICONS)
-
-// Whether the name's CSS ships with the page (so AppIcon can skip <Icon>)
-export function isSolarIcon(name: string): name is SolarIconName {
-  return SOLAR_ICON_SET.has(name)
-}

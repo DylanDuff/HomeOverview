@@ -362,19 +362,19 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 ## Icons
 
-- Solar set via `@nuxt/icon` + local `@iconify-json/solar` (served by our own
-  server, no internet needed). Always use `<AppIcon name="…" />`, never `<Icon>`
-  directly: it appends `-linear`, or `-bold` when `bold` is set, and
-  renders listed icons as a plain span (no `<Icon>` runtime).
+- Solar set from the local `@iconify-json/solar` (no internet needed).
+  Always use `<AppIcon name="…" />`: it appends `-linear`, or `-bold` when
+  `bold` is set, and renders `<span class="iconify i-solar:…">`.
 - Linear is the default; `bold` is reserved for on/active states (active tab,
   light on).
 - New icons must be added to `SOLAR_ICONS` in `utils/solarIcons.ts` (both
-  `-linear` and `-bold` variants must exist). Browse names at
-  https://icon-sets.iconify.design/solar/. `modules/solarIconCss.ts` writes every
-  entry's CSS into the page stylesheet, so no icon is fetched from
-  `/api/_nuxt_icon` or styled at runtime (each runtime icon inserted a
-  `<style>` that restyled the page). An icon missing from the list still
-  works but costs a request and a restyle the first time it shows.
+  `-linear` and `-bold` variants must exist; the build fails otherwise).
+  Browse names at https://icon-sets.iconify.design/solar/.
+  `modules/solarIconCss.ts` writes every entry's CSS into the page
+  stylesheet; that CSS is what draws the icon, so an unlisted name draws
+  nothing. `@nuxt/icon` isn't a module any more (its runtime fetched and
+  styled icons on first render); the package stays installed only for
+  `@iconify/utils`.
 
 ## Conventions
 

@@ -38,14 +38,10 @@ const BUILD = { commit: buildCommit(), builtAt: new Date().toISOString() }
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
-  // solarIconCss (modules/): every icon's CSS in the page's stylesheet.
-  // Before @nuxt/icon, which reads its serverKnownCssClasses hook at setup
-  modules: ['@pinia/nuxt', '~~/modules/solarIconCss', '@nuxt/icon'],
-  icon: {
-    // Served from the locally installed @iconify-json/solar package, so the
-    // wall display never needs internet access for icons
-    serverBundle: { collections: ['solar'] },
-  },
+  // solarIconCss (modules/): every icon's CSS in the page's stylesheet,
+  // from the locally installed @iconify-json/solar (no internet needed).
+  // AppIcon draws from it, so @nuxt/icon's runtime isn't installed.
+  modules: ['@pinia/nuxt', '~~/modules/solarIconCss'],
   imports: {
     dirs: ['app/stores'],
   },
