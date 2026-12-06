@@ -49,7 +49,7 @@ Each group says who it applies to ("Shared by every screen in the house" or
    out in the page's column with a consistent gap.
 2. Add an entry to `SECTIONS` in `pages/settings/[[section]].vue`:
    `{ key, label, icon, description, component: resolveComponent('Settings<Name>') }`.
-   The icon must be in `SolarIconName` (`utils/solarIcons.ts`).
+   The icon must be in `SOLAR_ICONS` (`utils/solarIcons.ts`).
 3. Household-wide settings follow the feeds pattern: a Nitro `config` mount
    value behind `GET/PUT /api/<thing>`, validated server-side, then a live
    update broadcast. Secrets (an IMAP password) stay server-side: never send
