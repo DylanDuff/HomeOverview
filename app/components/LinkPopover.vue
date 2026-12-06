@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { LinkPreview } from '#shared/types/linkPreview'
 
-const { url, close } = useLinkPopover()
+const { url, close, loadPreview } = useLinkPopover()
 // Off the frame (e.g. on a phone) "scan to open on your phone" is pointless:
 // offer the page in the browser instead
 const { available: onFrame } = useKiosk()
@@ -23,7 +23,7 @@ watch(url, async (href) => {
 
   loading.value = true
   try {
-    const result = await $fetch<LinkPreview>('/api/preview', { query: { url: href } })
+    const result = await loadPreview(href)
     // Ignore a slow response for a link the user has since closed or replaced
     if (href === url.value) preview.value = result
   } catch {
