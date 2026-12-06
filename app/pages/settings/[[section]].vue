@@ -97,6 +97,7 @@ onBeforeUnmount(() => {
         <component :is="active.component" />
       </div>
     </div>
+    <BuildStamp />
   </main>
 </template>
 

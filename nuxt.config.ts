@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import tailwindcss from '@tailwindcss/vite'
 import { resolveModule } from 'nuxt/kit'
 import { THEMES } from './shared/types/theme'
@@ -20,6 +21,20 @@ const FRAME_CHROME_VERSION = 106
 // the -webkit- prefixes they still need. With Chrome alone it strips
 // -webkit-user-select, and long presses on iOS select text again.
 const IOS_SAFARI_VERSION = 16
+
+// Which build this is, shown in Settings (BuildStamp). Coolify passes the
+// commit as SOURCE_COMMIT; elsewhere it comes from git, if there is one.
+function buildCommit(): string {
+  const fromEnv = process.env.SOURCE_COMMIT || process.env.GIT_COMMIT
+  if (fromEnv) return fromEnv.slice(0, 7)
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  }
+  catch {
+    return 'unknown'
+  }
+}
+const BUILD = { commit: buildCommit(), builtAt: new Date().toISOString() }
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
@@ -54,6 +69,11 @@ export default defineNuxtConfig({
       password: '',
       discoveryPrefix: 'homeassistant',
       baseTopic: 'homeview',
+    },
+    public: {
+      // The server's build: sent to the page in the payload, so the page can
+      // tell when it's older than the server (BuildStamp)
+      build: BUILD,
     },
   },
   nitro: {
@@ -113,6 +133,10 @@ export default defineNuxtConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // The page's own build, baked into the bundle (BuildStamp)
+    define: {
+      __PAGE_BUILD__: JSON.stringify(BUILD.commit),
+    },
     css: {
       transformer: 'lightningcss',
       lightningcss: {

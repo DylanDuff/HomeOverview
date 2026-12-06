@@ -73,6 +73,22 @@ theme picks them up.
 - `SettingsIconButton` (`icon`, `label`): round icon-only button.
 - `SegmentedControl` (shared with the rest of the app) for choices.
 
+## Build stamp
+
+`BuildStamp.vue` sits in the page's bottom-right corner: `Build <commit> ·
+<built at>`, so a screen can be checked against the latest deploy.
+
+- `nuxt.config.ts` works out the commit at build time (`SOURCE_COMMIT`,
+  which Coolify passes, else `GIT_COMMIT`, else `git rev-parse`, else
+  `unknown`) and the build time.
+- The server's build goes in `runtimeConfig.public.build` (sent in the
+  payload); the page's own commit is baked into the bundle as
+  `__PAGE_BUILD__` (`vite.define`, typed in `shared/types/build.d.ts`).
+- If they differ, the screen is running a page older than the server (the
+  frame doesn't reload itself after a deploy) and the stamp turns red:
+  "Page … is older than server …: reload".
+- Rendered after mount, so the time is in the screen's time zone.
+
 ## SSR
 
 The page is server-rendered like the dashboard. Per-device values come from
