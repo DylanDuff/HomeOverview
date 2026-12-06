@@ -45,13 +45,16 @@ function jumpToActive() {
 }
 
 onMounted(jumpToActive)
-// Inside the kept-alive dashboard: coming back from Settings shows the
-// model's page (reset by the dashboard) with every page scrolled to the
-// top, as a fresh mount would
-onActivated(() => nextTick(() => {
-  for (const page of pager.value?.children ?? []) page.scrollTop = 0
-  jumpToActive()
-}))
+// The dashboard calls this as it hides behind Settings, so coming back
+// shows the first page with every page scrolled to the top, as a fresh
+// mount would (the dashboard also sets the model to the first page)
+function reset() {
+  const el = pager.value
+  if (!el) return
+  for (const page of el.children) page.scrollTop = 0
+  el.scrollLeft = 0
+}
+defineExpose({ reset })
 watch(() => props.pages.map(page => page.key).join(), jumpToActive, { flush: 'post' })
 </script>
 
