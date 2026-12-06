@@ -280,6 +280,10 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - Per-device settings live in `stores/settings.ts` (localStorage key
   `home-overview:settings`), loaded in `app.vue` `onMounted` (any route) so
   SSR and hydration use defaults. Add a setting there plus a `SettingsRow`.
+- `BuildStamp` (bottom right of Settings) shows the build's commit and
+  time, and turns red when the page's bundle (`__PAGE_BUILD__`) is older
+  than the server's (`runtimeConfig.public.build`). Details:
+  `docs/settings.md`.
 - The settings page is SSR'd: branch templates on `useOnFrame()`, never
   `useKiosk().available` (server and frame would render different DOM).
 - Side panel page order is household-wide: `SIDE_PAGE_KEYS`
