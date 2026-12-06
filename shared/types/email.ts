@@ -17,6 +17,10 @@ export interface Email {
   copies?: EmailCopy[]
 }
 
+// What the dashboard can change on a message (POST /api/email/edit):
+// read / unread flip \Seen, archive moves it to the account's archive folder
+export type EmailEdit = 'read' | 'unread' | 'archive'
+
 export interface EmailCopy {
   id: string
   account: string
@@ -67,4 +71,21 @@ export interface EmailAccountsResponse {
   // False until NUXT_EMAIL_KEY is set; accounts can't be saved without it
   keyConfigured: boolean
   accounts: EmailAccountView[]
+}
+
+// A message's text for the reader (GET /api/email/body), as paragraphs of
+// plain text and links. Built server-side from the text/plain part (or the
+// HTML one) so the page never renders mail HTML. Newlines inside a span are
+// line breaks.
+export interface EmailBody {
+  paragraphs: EmailSpan[][]
+  // Quoted replies, a forwarded header or a signature were cut off
+  trimmed: boolean
+  // Too long: only the start is shown
+  truncated: boolean
+}
+
+export interface EmailSpan {
+  text: string
+  href?: string // http(s) only
 }

@@ -13,7 +13,7 @@ const alsoTo = computed(() => props.email.copies?.map(copy => copy.account).join
 
 <template>
   <li class="email-item" :class="{ 'email-item--read': !email.unread }">
-    <span class="email-item__avatar" aria-hidden="true">{{ senderInitials(email.from) }}</span>
+    <EmailAvatar :from="email.from" />
     <div class="email-item__body">
       <div class="email-item__top">
         <span class="email-item__sender">{{ senderName(email.from) }}</span>
@@ -34,24 +34,11 @@ const alsoTo = computed(() => props.email.copies?.map(copy => copy.account).join
   padding: 0.65rem 0.15rem;
   /* A hairline even where a theme's --rule is heavy (Bauhaus) */
   border-bottom: 1px solid var(--ink-10);
+  cursor: pointer;
 
   &:last-child {
     border-bottom: none;
   }
-}
-
-.email-item__avatar {
-  flex: none;
-  width: 2.375rem;
-  height: 2.375rem;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-round);
-  background: var(--ink-10);
-  color: var(--ink-80);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 .email-item__body {

@@ -3,8 +3,8 @@ import type { Email } from '#shared/types/email'
 
 // The household's inbox, live from its IMAP accounts (Settings > Email).
 // With more than one account, grouped under each account's name in
-// Settings order. Long press a message for Mark as read / Hide sender
-// (EmailActions).
+// Settings order. Tap a message to read it (EmailReader); long press for
+// Mark as read / Hide sender (EmailActions).
 const { data: email, emails, accounts, configured, pending, error } = storeToRefs(useEmailStore())
 
 // One account needs no headers: a single untitled group
@@ -16,8 +16,13 @@ const groups = computed(() => {
   })
 })
 
-// Long press a row for its menu (keyed by id, see useLongPressMenu)
-const { openKey: actionsId, press } = useLongPressMenu<Email['id']>()
+// Tap a row to read it (EmailReader), long press for its menu (keyed by
+// id, see useLongPressMenu)
+const reader = useEmailReader()
+const { openKey: actionsId, press } = useLongPressMenu<Email['id']>((id) => {
+  const email = emails.value.find(item => item.id === id)
+  if (email) reader.open(email)
+})
 const actionsFor = computed(() => emails.value.find(item => item.id === actionsId.value))
 </script>
 

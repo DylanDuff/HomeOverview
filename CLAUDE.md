@@ -199,11 +199,16 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   opened read-only (EXAMINE), IDLE events + 5 min poll, then a
   `{ kind: 'emails' }` HomeUpdate when the merged list changes.
 - One message sent to several accounts (same Message-ID) is one entry with
-  `copies`; Mark as read marks every copy. The page groups rows by account
+  `copies`; read / unread / archive act on every copy. The page groups rows by account
   (feed `accounts`, Settings order) when there are two or more
-  (`EmailSection` / `EmailItem`). The only
-  write is long press > Mark as read (`markEmailRead`, its own short
-  read-write connection, UIDVALIDITY checked).
+  (`EmailSection` / `EmailItem`). Writes are read / unread / archive
+  (`editEmail`, `POST /api/email/edit`, its own short read-write
+  connection, UIDVALIDITY checked).
+- Tap a row: `EmailReader` (shares `ReaderDialog` with `LinkPopover`),
+  opening marks it read; Archive / Mark unread / Close. The body comes
+  from `GET /api/email/body`, cut down to the sender's own text by
+  `server/utils/emailBody.ts` (no quotes, signatures or mail HTML) and
+  shown as chat bubbles. Never render mail HTML on the page.
 - Long press > Hide this sender adds to a household-wide list
   (`server/utils/emailSenders.ts`); dashboard only, undone in Settings.
 - Passwords are sealed with AES-256-GCM keyed from `NUXT_EMAIL_KEY`

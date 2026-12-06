@@ -39,6 +39,8 @@
   --glass-outline: rgb(17, 17, 17);
   --tile: rgb(255, 255, 255);
   --tile-edge: rgb(17, 17, 17);
+  --bubble: rgb(239, 235, 227);
+  --bubble-edge: rgb(17, 17, 17);
   --tile-on: rgb(245, 190, 11);
   --tile-on-edge: rgb(17, 17, 17);
   --tile-on-icon: rgb(17, 17, 17);
