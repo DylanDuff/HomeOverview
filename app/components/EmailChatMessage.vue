@@ -3,7 +3,8 @@ import type { EmailSpan } from '#shared/types/email'
 import type { SenderLogo } from '#shared/utils/senderLogos'
 
 // One message in the email reader's chat: one bubble, its paragraphs
-// spaced inside it. Theirs sit on the left under an avatar, name and date; the
+// spaced inside it. Drawn lines (-----, <hr>) come as rule paragraphs and
+// leading "Field:" names as labels (server/utils/emailBody.ts). Theirs sit on the left under an avatar, name and date; the
 // household's own replies (`mine`) sit on the right in the accent bubble,
 // labelled "You". Text renders as Vue text nodes, never v-html; links go
 // through the link popover.
@@ -25,12 +26,16 @@ defineProps<{
         <span v-if="meta" class="email-message__meta">{{ meta }}</span>
       </div>
       <div class="email-message__bubble">
-        <p v-for="(paragraph, index) in paragraphs" :key="index" class="email-message__paragraph">
-          <template v-for="(span, spanIndex) in paragraph" :key="spanIndex">
-            <a v-if="span.href" :href="span.href" class="email-message__link">{{ span.text }}</a>
-            <template v-else>{{ span.text }}</template>
-          </template>
-        </p>
+        <template v-for="(paragraph, index) in paragraphs" :key="index">
+          <hr v-if="paragraph[0]?.rule" class="email-message__rule">
+          <p v-else class="email-message__paragraph">
+            <template v-for="(span, spanIndex) in paragraph" :key="spanIndex">
+              <a v-if="span.href" :href="span.href" class="email-message__link">{{ span.text }}</a>
+              <span v-else-if="span.label" class="email-message__label">{{ span.text }}</span>
+              <template v-else>{{ span.text }}</template>
+            </template>
+          </p>
+        </template>
       </div>
     </div>
   </div>
@@ -107,13 +112,26 @@ defineProps<{
 }
 
 .email-message__paragraph {
-  margin: 0;
+  margin: 0.7em 0 0;
   white-space: pre-line;
   overflow-wrap: anywhere;
 
-  & + & {
-    margin-top: 0.7em;
+  &:first-child {
+    margin-top: 0;
   }
+}
+
+.email-message__label {
+  margin-right: 0.3em;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.email-message__rule {
+  margin: 0.85em 0 0;
+  border: none;
+  border-top: 1px solid currentColor;
+  opacity: 0.2;
 }
 
 .email-message__link {

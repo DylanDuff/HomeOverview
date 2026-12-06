@@ -159,7 +159,11 @@ an "Unread" account then drops it from the list while it's on screen.
   "Sent from my iPhone", "Get Outlook for…") and stray `>` lines are cut
   from each level. Hard-wrapped plain text is rejoined. Paragraphs are
   `{ text, href? }` spans (http(s) only, bare URLs linkified and
-  shortened).
+  shortened). A line drawn with characters (`-----`, `=====`, `─────`) or
+  an `<hr>` becomes a rule paragraph (`{ rule: true }`, shown as a divider,
+  never first, last or doubled), and a short `Field:` leading a line
+  (`Qty: 1`, `Order number: …`, not times or URLs) is split off as
+  `{ label: true }`, shown in a lighter weight.
 - **Mine**: a quoted message whose address is one of the accounts'
   usernames is `mine`, as is a name-only Outlook header with a name seen
   on one of those. The newest message is the email's own sender.

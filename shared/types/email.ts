@@ -105,4 +105,8 @@ export interface EmailThreadMessage {
 export interface EmailSpan {
   text: string
   href?: string // http(s) only
+  // A field name at the start of a line ("Qty:", "Order number:")
+  label?: true
+  // Alone in its paragraph: a divider (<hr>, or a line of ----- / =====)
+  rule?: true
 }
