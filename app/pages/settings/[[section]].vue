@@ -32,12 +32,14 @@ const active = computed(() => SECTIONS.find(section => section.key === route.par
 useHead({ title: () => `${active.value.label} · Settings` })
 
 // On phones the section list is a sideways row of pills: keep the active
-// one in view (a deep link to a late section would otherwise hide it)
+// one in view (a deep link to a late section would otherwise hide it).
+// After paint: scrollIntoView during the tap forced a full style and
+// layout before the section could show
 const links = ref<HTMLElement | null>(null)
 function revealActiveLink() {
-  links.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  afterPaint(() => links.value?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
 }
-watch(() => active.value.key, () => nextTick(revealActiveLink))
+watch(() => active.value.key, revealActiveLink)
 
 // On the frame, drift back to the dashboard if settings are left open, so
 // the wall never sits on this page. Any touch restarts the countdown.
