@@ -2,13 +2,24 @@
 // The full-height reading dialog shared by the link reader (LinkPopover)
 // and the email reader (EmailReader): a header with a small kicker line, a
 // title and round action buttons (ReaderDialogButton), then the body.
-// Tapping the scrim or pressing Escape closes it. Phones get the whole
+// Tapping the scrim (a press that starts on it) or pressing Escape closes
+// it. Phones get the whole
 // screen. Rendered at the app root, outside .dashboard__main, so the main
 // column's container containment can't trap it.
 const props = defineProps<{ open: boolean, kicker?: string, title?: string }>()
 const emit = defineEmits<{ close: [] }>()
 
 const root = ref<HTMLElement | null>(null)
+
+// Only a press that started on the scrim closes it. A touch tap that opens
+// the dialog (an email row opens on pointerup) is followed by a click that
+// Android aims at whatever is under the finger by then: the new scrim.
+const scrimPressed = ref(false)
+
+function onScrimClick() {
+  if (scrimPressed.value) emit('close')
+  scrimPressed.value = false
+}
 
 // Only the topmost dialog closes (a link opened from an email stacks above)
 function onKeydown(event: KeyboardEvent) {
@@ -23,7 +34,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <Transition name="reader-dialog">
-    <div v-if="open" ref="root" class="reader-dialog" @click.self="emit('close')">
+    <div
+      v-if="open"
+      ref="root"
+      class="reader-dialog"
+      @pointerdown.self="scrimPressed = true"
+      @click.self="onScrimClick"
+    >
       <div class="reader-dialog__panel" role="dialog" aria-modal="true" :aria-label="title">
         <header class="reader-dialog__header">
           <slot name="heading">
