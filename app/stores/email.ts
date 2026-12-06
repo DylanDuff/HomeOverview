@@ -16,11 +16,12 @@ export const useEmailStore = defineStore('email', () => {
     if (data.value) data.value = { ...data.value, emails: change(data.value.emails) }
   }
 
-  // Applied to every copy that needs it, so a message sent to two accounts
+  // Applied to every copy that needs it (read: the unread ones; unread: the
+  // read ones), so a message sent to two accounts
   // reads as read (or unread, or archived) on both
   async function edit(email: Email, change: EmailEdit) {
     const copies = [email, ...(email.copies ?? [])]
-    const ids = copies.filter(copy => change === 'archive' || copy.unread !== (change === 'read')).map(copy => copy.id)
+    const ids = copies.filter(copy => change === 'archive' || copy.unread === (change === 'read')).map(copy => copy.id)
     if (change === 'archive') {
       update(emails => emails.filter(item => item.id !== email.id))
     }

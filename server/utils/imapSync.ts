@@ -334,8 +334,27 @@ async function readMailbox(session: Session): Promise<void> {
     : []
   const validity = client.mailbox ? String(client.mailbox.uidValidity) : '0'
 
+  // A flag change made elsewhere (opening a message marks it read on
+  // another connection) can arrive as an unsolicited FETCH mid-read, and
+  // imapflow hands it back as a result with only flags. Keep one full
+  // result per UID; without one, keep what we had with the new flags.
+  const full = new Map<number, FetchMessageObject>()
+  const flags = new Map<number, Set<string>>()
+  for (const message of messages) {
+    if (message.envelope) full.set(message.uid, message)
+    else if (message.flags) flags.set(message.uid, message.flags)
+  }
   const emails: ImapEmail[] = []
-  for (const message of messages) emails.push(await toEmail(client, session, validity, message))
+  for (const uid of uids) {
+    const message = full.get(uid)
+    if (message) {
+      emails.push(await toEmail(client, session, validity, message))
+      continue
+    }
+    const previous = session.emails.find(email => email.id === `${session.account.id}:${validity}:${uid}`)
+    const seen = flags.get(uid)
+    if (previous) emails.push(seen ? { ...previous, unread: !seen.has('\\Seen') } : previous)
+  }
   if (session.stopped) return
 
   session.emails = emails

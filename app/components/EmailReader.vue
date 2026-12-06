@@ -35,8 +35,9 @@ watch(() => email.value?.id, async (id) => {
   if (!id) return
   const opened = email.value!
   if (opened.unread) {
-    opened.unread = false
-    store.edit(opened, 'read').catch(() => {})
+    store.edit({ ...opened }, 'read').catch(() => {})
+    // Every copy is read now, so Mark unread knows what to undo
+    email.value = { ...opened, unread: false, copies: opened.copies?.map(copy => ({ ...copy, unread: false })) }
   }
 
   loading.value = true
