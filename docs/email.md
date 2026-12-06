@@ -141,23 +141,37 @@ an "Unread" account then drops it from the list while it's on screen.
 - **Body**: `GET /api/email/body?id=` → `readEmailBody()` downloads the
   `text/plain` part (else `text/html`) over the account's sync connection
   with `BODY.PEEK`, so fetching alone never marks it read. Cached per id
-  (50 bodies), since a message never changes. Up to 256 KB is read.
-- **Cleaning** (`server/utils/emailBody.ts`): only what the sender wrote is
-  kept. HTML is walked with linkedom into lines (never sent to the page),
-  after removing quote and signature containers (`.gmail_quote`,
-  `blockquote[type=cite]`, `#divRplyFwdMsg`, `.moz-signature`…) and hidden
-  preheaders. Both paths then cut at the first reply header (`On … wrote:`
-  and a few other languages, `-----Original Message-----`, Outlook's
-  `From:` + `Sent:` block, forwarded headers, a long `____` rule) or
-  signature (`-- `, "Sent from my iPhone", "Get Outlook for…") that has text
-  above it, and drop `>` lines. Hard-wrapped plain text is rejoined. The
-  result is `EmailBody`: paragraphs of `{ text, href? }` spans (http(s)
-  links only, bare URLs linkified and shortened), `trimmed` and
-  `truncated` (over 12,000 characters).
-- **Layout**: the sender (avatar, name, address, date) then one chat
-  bubble per paragraph (`--bubble` / `--bubble-edge` tokens; Bauhaus
-  outlines them). Text is rendered as Vue text nodes, never `v-html`.
-  Links go through the link popover, which stacks above the email.
+  (50 bodies), since a message never changes. Up to 256 KB is read. The
+  household's addresses (account usernames) are passed in to spot its
+  own replies.
+- **Thread** (`server/utils/emailBody.ts`): the message and the replies it
+  quotes become a short chat (`EmailBody.messages`, oldest first, at most
+  8, 12,000 characters, oldest dropped first). HTML is walked with
+  linkedom into lines (never sent to the page), hidden preheaders and
+  signature containers (`.gmail_signature`, `.moz-signature`…) dropped,
+  and blockquotes written back as `>` lines so both formats parse the same
+  way. Each level splits at the first reply header: `On … X <a@b> wrote:`
+  (also wrapped over two lines, and a few other languages), Outlook's
+  `From:` + `Sent:` block, `-----Original Message-----`, forwarded
+  headers or a long `____` rule. The header gives the quoted message's
+  author and date; the lines after it, with one `>` level removed (Outlook
+  pastes the original unquoted), are the next level. Signatures (`-- `,
+  "Sent from my iPhone", "Get Outlook for…") and stray `>` lines are cut
+  from each level. Hard-wrapped plain text is rejoined. Paragraphs are
+  `{ text, href? }` spans (http(s) only, bare URLs linkified and
+  shortened).
+- **Mine**: a quoted message whose address is one of the accounts'
+  usernames is `mine`, as is a name-only Outlook header with a name seen
+  on one of those. The newest message is the email's own sender.
+- **Layout**: `EmailChatMessage.vue`, one bubble per message. Theirs on the
+  left with avatar (logo or initials), name and date; mine on the right
+  labelled You (`--bubble-mine`, `--bubble-mine-edge`,
+  `--on-bubble-mine`). The dialog opens scrolled to the bottom (newest).
+  Text is rendered as Vue text nodes, never `v-html`. Links go through the
+  link popover, which stacks above the email.
+- **Speed**: the sync remembers each listed message's text part, so a body
+  is one download; the page starts fetching on pointerdown on a row and
+  keeps bodies for the session (`useEmailReader().loadBody`).
 - **Actions**: Archive and Mark unread (labelled on wider screens, icons on
   phones) then close the dialog; Close or Escape just closes it. Both go
   through `useEmailStore().edit()`, which applies to every copy of a merged
@@ -217,4 +231,5 @@ Types: `shared/types/email.ts`.
 - OAuth (needed for Outlook.com, and an alternative to app passwords).
 - Self-signed certificates (Proton Bridge).
 - Attachments and images in the reader (text only).
-- Full threads: the reader shows only the newest message's own text.
+- Full threads: the reader shows what the newest message quotes, not
+  messages it doesn't (other folders, Sent).

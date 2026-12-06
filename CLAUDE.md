@@ -206,9 +206,11 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   connection, UIDVALIDITY checked).
 - Tap a row: `EmailReader` (shares `ReaderDialog` with `LinkPopover`),
   opening marks it read; Archive / Mark unread / Close. The body comes
-  from `GET /api/email/body`, cut down to the sender's own text by
-  `server/utils/emailBody.ts` (no quotes, signatures or mail HTML) and
-  shown as chat bubbles. Never render mail HTML on the page.
+  from `GET /api/email/body`, split by `server/utils/emailBody.ts` into
+  the message and the replies it quotes (signatures and mail HTML
+  dropped), shown as a chat (`EmailChatMessage`, one bubble per message,
+  household replies on the right) opened at the newest. Never render mail
+  HTML on the page.
 - Sender logos: bundled SVGs (`public/sender-logos/`, `SENDER_LOGOS` in
   `shared/utils/senderLogos.ts`), only for senders whose domain passed
   DMARC/DKIM per the topmost Authentication-Results

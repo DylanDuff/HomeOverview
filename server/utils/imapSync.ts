@@ -50,6 +50,14 @@ const sessions = new Map<string, Session>()
 // (key: account, UIDVALIDITY, UID)
 const previews = new Map<string, string>()
 const bodies = new Map<string, EmailBody>()
+// Which part holds each listed message's text, from the sync's body
+// structure, so opening one downloads it straight away
+const textParts = new Map<string, TextPart>()
+
+interface TextPart {
+  part: string
+  plain: boolean
+}
 let started: Promise<void> = Promise.resolve()
 
 export function startEmailSync(): void {
@@ -149,7 +157,8 @@ async function findArchive(client: ImapFlow, current: string): Promise<string | 
 }
 
 // The reader's view of one message: its text part (plain preferred, else
-// HTML) cleaned by emailBody.ts. Read over the account's sync connection
+// HTML) split into a short chat of it and the replies it quotes by
+// emailBody.ts. Read over the account's sync connection
 // (BODY.PEEK, so reading it here doesn't mark it read) and cached, since a
 // message's body never changes.
 export async function readEmailBody(id: string): Promise<EmailBody> {
@@ -160,12 +169,16 @@ export async function readEmailBody(id: string): Promise<EmailBody> {
   if (!client?.usable || String(client.mailbox && client.mailbox.uidValidity) !== validity) {
     throw createError({ statusCode: 503, message: 'This account is reconnecting. Try again in a moment.' })
   }
-  const message = await client.fetchOne(uid, { bodyStructure: true }, { uid: true })
-  if (!message) throw createError({ statusCode: 404, message: 'That email isn\'t in the inbox any more.' })
-  const plain = findPart(message.bodyStructure, 'text/plain')
-  const part = plain ?? findPart(message.bodyStructure, 'text/html')
-  const text = part ? await downloadPart(client, uid, part, BODY_BYTES) : ''
-  const body = plain ? plainToBody(text) : htmlToBody(text)
+  let text = textParts.get(id)
+  if (!text) {
+    const message = await client.fetchOne(uid, { bodyStructure: true }, { uid: true })
+    if (!message) throw createError({ statusCode: 404, message: 'That email isn\'t in the inbox any more.' })
+    text = textPartOf(message)
+  }
+  const content = text ? await downloadPart(client, uid, text.part, BODY_BYTES) : ''
+  // The household's own addresses, so its replies show as mine
+  const own = [...sessions.values()].map(item => item.account.username.toLowerCase()).filter(name => name.includes('@'))
+  const body = text?.plain === false ? htmlToBody(content, own) : plainToBody(content, own)
   bodies.set(id, body)
   if (bodies.size > MAX_BODIES) bodies.delete(bodies.keys().next().value!)
   return body
@@ -333,6 +346,9 @@ async function readMailbox(session: Session): Promise<void> {
 
 async function toEmail(client: ImapFlow, session: Session, validity: string, message: FetchMessageObject): Promise<ImapEmail> {
   const id = `${session.account.id}:${validity}:${message.uid}`
+  const text = textPartOf(message)
+  if (text) textParts.set(id, text)
+  if (textParts.size > MAX_PREVIEWS) textParts.delete(textParts.keys().next().value!)
   let summary = previews.get(id)
   if (summary === undefined) {
     summary = await readPreview(client, message).catch(() => '')
@@ -369,14 +385,19 @@ function findPart(node: MessageStructureObject | undefined, type: string): strin
   return node.type === type && node.disposition !== 'attachment' ? (node.part ?? '1') : undefined
 }
 
-async function readPreview(client: ImapFlow, message: FetchMessageObject): Promise<string> {
+// The part to read a message's text from: text/plain, else text/html
+function textPartOf(message: FetchMessageObject): TextPart | undefined {
   const plain = findPart(message.bodyStructure, 'text/plain')
-  const html = plain ? undefined : findPart(message.bodyStructure, 'text/html')
-  const part = plain ?? html
-  if (!part) return ''
+  const part = plain ?? findPart(message.bodyStructure, 'text/html')
+  return part ? { part, plain: !!plain } : undefined
+}
+
+async function readPreview(client: ImapFlow, message: FetchMessageObject): Promise<string> {
+  const text = textPartOf(message)
+  if (!text) return ''
   // HTML often spends its first few KB on <head>, so read more of it
-  const text = await downloadPart(client, String(message.uid), part, plain ? 4096 : 16384)
-  return previewText(plain ? text : htmlToText(text))
+  const content = await downloadPart(client, String(message.uid), text.part, text.plain ? 4096 : 16384)
+  return previewText(text.plain ? content : htmlToText(content))
 }
 
 // One body part, decoded (transfer encoding and charset) by imapflow

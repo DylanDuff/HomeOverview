@@ -1,46 +1,45 @@
 import { parseHTML } from 'linkedom'
-import type { EmailBody, EmailSpan } from '#shared/types/email'
+import type { EmailBody, EmailSpan, EmailThreadMessage } from '#shared/types/email'
 
-// Turns one email's text into what the reader shows: just what the sender
-// wrote, as paragraphs of text and links. Quoted replies ("On … wrote:",
-// Outlook's From/Sent block, `>` lines) and signatures are cut, so a reply
-// in a long thread reads as one chat bubble group rather than the thread.
-// HTML is walked into the same line model (never passed to the page), so
-// both paths share the cutting and cleanup. Docs: docs/email.md.
+// Turns one email's text into the reader's chat: the newest message plus
+// the replies quoted under it, each as paragraphs of text and links. A
+// quoted reply starts at a header ("On … X wrote:", Outlook's From/Sent
+// block, a forwarded header); the lines after it, one `>` level removed,
+// are parsed the same way, so each level becomes one message. Signatures
+// are cut, and only the newest MAX_MESSAGES are kept. HTML is walked into
+// the same line model (never passed to the page), with blockquotes turned
+// back into `>` lines, so both paths share the parsing. Docs: docs/email.md.
 
 const MAX_CHARS = 12_000
+const MAX_MESSAGES = 8
 const MAX_LINK_TEXT = 40
 
 type Line = EmailSpan[]
 
-// Elements mail clients wrap quotes and signatures in
-const QUOTE_SELECTORS = [
-  'blockquote[type="cite"]',
-  '.gmail_quote',
-  '.gmail_quote_container',
+// Signature containers mail clients add to HTML
+const SIGNATURE_SELECTORS = [
   '.gmail_signature',
   '[data-smartmail="gmail_signature"]',
-  '#appendonsend',
-  '#divRplyFwdMsg',
-  '.yahoo_quoted',
   '#ymail_android_signature',
-  '.moz-cite-prefix',
   '.moz-signature',
-  '.protonmail_quote',
   '.protonmail_signature_block',
-  '#mail-editor-reference-message-container',
   '#Signature',
 ]
 
-// Lines that start the quoted part of a reply
+// "On … wrote:" (and a few other languages): the line before a quote
+const WROTE = /^On\b.{0,300}\bwrote:?$/i
+
+// Lines that start a quoted or forwarded message
 const REPLY_HEADERS = [
-  /^On\b.{0,300}\bwrote:?$/i,
+  WROTE,
   /^(Le|Am|El|Il|Op)\b.{0,300}\b(a écrit|schrieb|escribió|ha scritto|schreef)\s*:?$/i,
-  /^-{2,}\s*Original Message\s*-{2,}$/i,
-  /^-{2,}\s*Forwarded message\s*-{2,}$/i,
+  /^-{2,}\s*(Original Message|Forwarded message)\s*-{2,}$/i,
   /^Begin forwarded message:?$/i,
   /^_{20,}$/,
 ]
+
+// Fields in an Outlook / forwarded header block
+const HEADER_FIELD = /^\*?(From|Sent|Date|To|Cc|Subject|Reply-To)\s*:\*?\s*(.*)$/i
 
 // Lines that start a signature
 const SIGNATURES = [
@@ -53,31 +52,43 @@ const BLOCKS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'UL', 
 const LINES = new Set(['DIV', 'TR', 'LI', 'CENTER', 'DT', 'DD'])
 const SKIP = new Set(['HEAD', 'STYLE', 'SCRIPT', 'TITLE', 'IMG', 'svg', 'SVG', 'NOSCRIPT', 'TEMPLATE', 'BUTTON', 'INPUT', 'SELECT'])
 
-export function plainToBody(text: string): EmailBody {
-  const lines: Line[] = text.split(/\r?\n/).map(line => (line.trim() ? [{ text: line }] : []))
-  return finish(unwrap(lines))
+interface Author {
+  name?: string
+  address?: string
+  date?: string
 }
 
-export function htmlToBody(html: string): EmailBody {
+// `own`: the household's addresses (account usernames), lower case, so
+// replies they sent are marked `mine`
+export function plainToBody(text: string, own: string[] = []): EmailBody {
+  const lines: Line[] = text.split(/\r?\n/).map(line => (line.trim() ? [{ text: line }] : []))
+  return toThread(unwrap(lines), own)
+}
+
+export function htmlToBody(html: string, own: string[] = []): EmailBody {
   const { document } = parseHTML(html.includes('<html') ? html : `<html><body>${html}</body></html>`)
   let trimmed = false
-  for (const element of document.querySelectorAll(QUOTE_SELECTORS.join(','))) {
+  for (const element of document.querySelectorAll(SIGNATURE_SELECTORS.join(','))) {
     element.remove()
     trimmed = true
   }
   const lines: Line[] = [[]]
-  walk(document.body ?? document.documentElement, lines)
-  const body = finish(lines)
+  walk(document.body ?? document.documentElement, lines, 0)
+  const body = toThread(lines, own)
   return { ...body, trimmed: body.trimmed || trimmed }
 }
 
 // HTML → lines: block elements leave a blank line (a paragraph break),
-// div/tr/li/br start a new line, links keep their href
-function walk(node: Node, lines: Line[], href?: string): void {
+// div/tr/li/br start a new line, links keep their href, and text inside
+// blockquotes gets a `>` per level, like plain-text quoting
+function walk(node: Node, lines: Line[], depth: number, href?: string): void {
   for (const child of Array.from(node.childNodes)) {
     if (child.nodeType === 3) {
       const text = (child.textContent ?? '').replace(/\s+/g, ' ')
-      if (text.trim() || lines.at(-1)!.length) lines.at(-1)!.push(href ? { text, href } : { text })
+      const line = lines.at(-1)!
+      if (!text.trim() && !line.length) continue
+      if (!line.length && depth) line.push({ text: `${'>'.repeat(depth)} ` })
+      line.push(href ? { text, href } : { text })
       continue
     }
     if (child.nodeType !== 1) continue
@@ -90,11 +101,11 @@ function walk(node: Node, lines: Line[], href?: string): void {
     const block = BLOCKS.has(element.tagName)
     const line = block || LINES.has(element.tagName)
     if (line) breakLine(lines, block)
-    if (element.tagName === 'LI') lines.at(-1)!.push({ text: '• ' })
+    if (element.tagName === 'LI') lines.at(-1)!.push({ text: `${depth ? `${'>'.repeat(depth)} ` : ''}• ` })
     // Table cells on one row stay apart
     if ((element.tagName === 'TD' || element.tagName === 'TH') && lines.at(-1)!.length) lines.at(-1)!.push({ text: '  ' })
     const link = element.tagName === 'A' ? safeHref(element.getAttribute('href')) : undefined
-    walk(element, lines, link ?? href)
+    walk(element, lines, depth + (element.tagName === 'BLOCKQUOTE' ? 1 : 0), link ?? href)
     if (line) breakLine(lines, block)
   }
 }
@@ -123,39 +134,189 @@ function safeHref(href: string | null): string | undefined {
 }
 
 // Plain text is often hard-wrapped near 72 columns: rejoin those lines so a
-// paragraph flows in its bubble, but keep short lines (lists, addresses)
-// and lines that end a sentence
+// paragraph flows in its bubble, but keep short lines (lists, addresses),
+// lines that end a sentence and reply headers. Quoted lines rejoin within
+// their own level.
 function unwrap(lines: Line[]): Line[] {
   const result: Line[] = []
   let previous = ''
   for (const line of lines) {
     const text = textOf(line)
+    const level = quoteLevel(text)
+    const body = text.replace(/^[>\s]*/, '')
+    const previousBody = previous.replace(/^[>\s]*/, '')
     const wrapped = previous.length >= 60 && previous.length <= 80 && !/[.!?:]$/.test(previous.trim())
-    if (wrapped && text.trim() && !isQuote(line) && !previous.trimStart().startsWith('>')) result.at(-1)!.push({ text: ' ' }, ...line)
-    else result.push([...line])
+    if (wrapped && body.trim() && quoteLevel(previous) === level && !isHeaderText(previousBody) && !isHeaderText(body)) {
+      result.at(-1)!.push({ text: ` ${body}` })
+    }
+    else {
+      result.push([...line])
+    }
     previous = text
   }
   return result
 }
 
-function finish(raw: Line[]): EmailBody {
-  const lines = raw.map(line => line.map(span => ({ ...span, text: span.text.replace(/[​-‍͏﻿­]/g, '') })))
+// Newest first while parsing; returned oldest first, as a chat reads
+function toThread(lines: Line[], own: string[]): EmailBody {
+  const newestFirst: EmailThreadMessage[] = []
   let trimmed = false
-
-  // Cut at the first reply header or signature that has something above it
-  const cut = lines.findIndex((line, index) => index > 0 && hasText(lines.slice(0, index)) && startsQuote(lines, index))
-  if (cut > 0) {
-    lines.length = cut
-    trimmed = true
+  let current: Line[] | undefined = lines
+  let author: Author = {}
+  while (current) {
+    if (newestFirst.length === MAX_MESSAGES) {
+      trimmed = true
+      break
+    }
+    const reply = splitReply(current)
+    trimmed ||= reply.cut
+    const paragraphs = toParagraphs(reply.body)
+    if (paragraphs.length) newestFirst.push({ ...author, mine: false, paragraphs })
+    author = reply.author ?? {}
+    current = reply.rest
   }
-  const kept = lines.filter(line => !isQuote(line))
-  if (kept.length !== lines.length) trimmed = true
+  markMine(newestFirst, own)
 
-  // Paragraphs at blank lines; lines inside one joined by line breaks
+  // Cap the length: drop the oldest messages, then cut the newest
+  const messages: EmailThreadMessage[] = []
+  let total = 0
+  for (const message of newestFirst) {
+    const length = lengthOf(message.paragraphs.flat())
+    if (messages.length && total + length > MAX_CHARS) {
+      trimmed = true
+      break
+    }
+    total += length
+    messages.unshift(message)
+  }
+  let truncated = false
+  const newest = messages.at(-1)
+  if (newest && total > MAX_CHARS) {
+    let kept = 0
+    const paragraphs = newest.paragraphs.filter((paragraph) => {
+      kept += lengthOf(paragraph)
+      return kept <= MAX_CHARS
+    })
+    truncated = paragraphs.length < newest.paragraphs.length
+    newest.paragraphs = paragraphs.length ? paragraphs : newest.paragraphs.slice(0, 1)
+  }
+  return { messages, trimmed, truncated }
+}
+
+// One level: what was written above the first reply header (signature and
+// stray `>` lines cut), who wrote the quoted part, and the quoted lines
+// with one `>` level removed
+function splitReply(lines: Line[]): { body: Line[], cut: boolean, author?: Author, rest?: Line[] } {
+  const header = lines.findIndex((_, index) => startsQuote(lines, index))
+  let body = header < 0 ? lines : lines.slice(0, header)
+  let cut = false
+
+  const signature = body.findIndex((line, index) => index > 0 && hasText(body.slice(0, index)) && SIGNATURES.some(pattern => pattern.test(textOf(line).trim())))
+  if (signature > 0) {
+    body = body.slice(0, signature)
+    cut = true
+  }
+  const unquoted = body.filter(line => !quoteLevel(textOf(line)))
+  if (unquoted.length !== body.length) cut = true
+  if (header < 0) return { body: unquoted, cut }
+
+  const { author, end } = readHeader(lines, header)
+  const rest = lines.slice(end)
+  const quoted = rest.filter(line => textOf(line).trim())
+  // "On … wrote:" quotes with `>`; Outlook pastes the original below as is
+  const unquote = quoted.length > 0 && quoted.every(line => quoteLevel(textOf(line)))
+  return { body: unquoted, cut, author, rest: unquote ? rest.map(stripQuote) : rest }
+}
+
+// The header at `index`: who wrote the quoted message, when, and the line
+// the quoted message starts on
+function readHeader(lines: Line[], index: number): { author: Author, end: number } {
+  const text = textOf(lines[index]!).trim()
+  const next = textOf(lines[index + 1] ?? []).trim()
+  const oneLine = WROTE.test(text)
+  if (oneLine || (/^On\b/i.test(text) && WROTE.test(`${text} ${next}`))) {
+    // "On Fri, 5 Dec 2026 at 7:12 pm, Dylan Duff <dylan@example.com> wrote:"
+    const match = (oneLine ? text : `${text} ${next}`).match(/^On\s+(.*),\s*([^,]*?)\s*(?:<([^>]+)>)?\s*wrote:?$/i)
+    return { author: { date: match?.[1]?.trim(), ...person(match?.[2], match?.[3]) }, end: index + (oneLine ? 1 : 2) }
+  }
+  // Marker line(s) then From:/Sent:/To:/Subject: fields (Outlook, forwards)
+  const author: Author = {}
+  let end = HEADER_FIELD.test(text) ? index : index + 1
+  for (; end < lines.length; end++) {
+    const line = textOf(lines[end]!).trim()
+    const field = line.match(HEADER_FIELD)
+    if (!field) {
+      if (!line && !author.name && !author.address) continue
+      break
+    }
+    const [, key, value = ''] = field
+    if (/^from$/i.test(key!)) {
+      const address = value.match(/<([^>]+)>|mailto:([^\]\s]+)/)?.slice(1).find(Boolean)
+      Object.assign(author, person(value.replace(/<[^>]*>|\[mailto:[^\]]*\]/g, ''), address))
+    }
+    else if (/^(sent|date)$/i.test(key!)) {
+      author.date = value
+    }
+  }
+  return { author, end }
+}
+
+function person(name?: string, address?: string): Author {
+  const cleanName = name?.replace(/^["'\s]+|["'\s]+$/g, '')
+  const cleanAddress = (address ?? (cleanName?.includes('@') ? cleanName : undefined))?.trim().toLowerCase()
+  return {
+    name: cleanName && !cleanName.includes('@') ? cleanName : undefined,
+    address: cleanAddress || undefined,
+  }
+}
+
+// Replies from the household's addresses are mine; a name-only header
+// (some Outlook quotes) is mine if that name was seen with one of them
+function markMine(messages: EmailThreadMessage[], own: string[]): void {
+  const names = new Set<string>()
+  for (const message of messages) {
+    if (message.address && own.includes(message.address)) {
+      message.mine = true
+      if (message.name) names.add(message.name.toLowerCase())
+    }
+  }
+  for (const message of messages) {
+    if (!message.address && message.name && names.has(message.name.toLowerCase())) message.mine = true
+  }
+}
+
+function startsQuote(lines: Line[], index: number): boolean {
+  const text = textOf(lines[index]!).trim()
+  if (!text) return false
+  const next = textOf(lines[index + 1] ?? []).trim()
+  // "On Mon, 1 Dec 2026 at 10:00, Someone <a@b.c>" + "wrote:" can wrap
+  if (isHeaderText(text) || (/^On\b/i.test(text) && WROTE.test(`${text} ${next}`))) return true
+  // Outlook: From: … then Sent:/Date:/To:/Subject: within a few lines
+  return /^\*?From:\*?\s/i.test(text)
+    && lines.slice(index + 1, index + 5).some(line => /^\*?(Sent|Date|To|Subject):\*?\s/i.test(textOf(line).trim()))
+}
+
+function isHeaderText(text: string): boolean {
+  return REPLY_HEADERS.some(pattern => pattern.test(text.trim()))
+}
+
+function quoteLevel(text: string): number {
+  return text.match(/^\s*((?:>\s?)+)/)?.[1]?.replace(/\s/g, '').length ?? 0
+}
+
+// Removes one `>` level from a line
+function stripQuote(line: Line): Line {
+  if (!line.length) return line
+  const [first, ...rest] = line
+  return [{ ...first!, text: first!.text.replace(/^\s*>\s?/, '') }, ...rest]
+}
+
+// Paragraphs at blank lines; lines inside one joined by line breaks
+function toParagraphs(lines: Line[]): EmailSpan[][] {
   const paragraphs: EmailSpan[][] = []
   let current: EmailSpan[] = []
-  for (const line of kept) {
-    const spans = tidy(line)
+  for (const line of lines) {
+    const spans = tidy(line.map(span => ({ ...span, text: span.text.replace(/[​-‍͏﻿­]/g, '') })))
     if (!spans.length) {
       if (current.length) paragraphs.push(current)
       current = []
@@ -165,37 +326,15 @@ function finish(raw: Line[]): EmailBody {
     current.push(...spans)
   }
   if (current.length) paragraphs.push(current)
-
-  // Cap the length, cutting between paragraphs
-  let total = 0
-  const shown = paragraphs.filter((paragraph) => {
-    total += paragraph.reduce((sum, span) => sum + span.text.length, 0)
-    return total <= MAX_CHARS
-  })
-  const truncated = shown.length < paragraphs.length
-  if (!shown.length && paragraphs.length) shown.push(paragraphs[0]!)
-
-  return { paragraphs: shown.map(paragraph => mergeSpans(paragraph.flatMap(linkify))), trimmed, truncated }
-}
-
-function startsQuote(lines: Line[], index: number): boolean {
-  const text = textOf(lines[index]!).trim()
-  if (!text) return false
-  if (SIGNATURES.some(pattern => pattern.test(text))) return true
-  // "On Mon, 1 Dec 2026 at 10:00, Someone <a@b.c>" + "wrote:" can wrap
-  const next = textOf(lines[index + 1] ?? []).trim()
-  if (REPLY_HEADERS.some(pattern => pattern.test(text) || (/^On\b/i.test(text) && pattern.test(`${text} ${next}`)))) return true
-  // Outlook: From: … then Sent:/Date:/To:/Subject: within a few lines
-  return /^\*?From:\*?\s/i.test(text)
-    && lines.slice(index + 1, index + 5).some(line => /^\*?(Sent|Date|To|Subject):\*?\s/i.test(textOf(line).trim()))
-}
-
-function isQuote(line: Line): boolean {
-  return textOf(line).trimStart().startsWith('>')
+  return paragraphs.map(paragraph => mergeSpans(paragraph.flatMap(linkify)))
 }
 
 function textOf(line: Line): string {
   return line.map(span => span.text).join('')
+}
+
+function lengthOf(spans: EmailSpan[]): number {
+  return spans.reduce((sum, span) => sum + span.text.length, 0)
 }
 
 function hasText(lines: Line[]): boolean {
