@@ -44,6 +44,8 @@ export const useEmailStore = defineStore('email', () => {
     // Awaited once in app.vue so SSR renders with data (see there)
     ready: () => request,
     applyEmails,
+    // Pull to refresh: re-read every mailbox now
+    refresh: () => fetchFresh(data, '/api/email'),
     edit,
     markRead: (email: Email) => edit(email, 'read'),
     hideSender,

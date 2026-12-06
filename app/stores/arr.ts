@@ -16,6 +16,8 @@ export const useArrStore = defineStore('arr', () => {
     // Awaited once in app.vue so SSR renders with data
     ready: () => request,
     applyFeed,
+    // Pull to refresh: re-read both servers now
+    refresh: () => fetchFresh(data, '/api/arr'),
     data,
     // Either server is saved
     configured: computed(() => ARR_SERVICES.some(service => data.value?.services[service].configured)),
