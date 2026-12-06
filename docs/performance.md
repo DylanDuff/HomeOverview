@@ -52,10 +52,17 @@ maths for layers whose weight is 0.
   still moon, canvas sized to the finest visible layer, zero-weight shader
   terms skipped. See CLAUDE.md, Scene Background.
 
+## Second round
+
+- **Dashboard kept laid out** (`docs/settings.md#kept-alive`): hidden with
+  `content-visibility: hidden` under Settings instead of detached by
+  `KeepAlive`. Back from Settings at 6x: about 120 ms → 57 ms.
+
 ## Rules
 
-- New page code with timers or listeners: `onActivated` /
-  `onDeactivated`, since pages are kept alive.
+- New Settings code with timers or listeners: `onActivated` /
+  `onDeactivated`, since it's kept alive. Dashboard code reacts to
+  `DashboardPage`'s `shown` instead (`docs/settings.md#kept-alive`).
 - New icons go in `SOLAR_ICONS`, or they cost a request and a restyle.
 - Nothing should run on a timer or animation frame while the page is idle
   on a non-sky theme. If something must poll, do it server-side and push

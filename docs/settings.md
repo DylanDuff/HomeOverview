@@ -28,26 +28,46 @@ with no touch, so the wall never sits on settings.
 ## Kept alive
 
 Going to Settings and back is the slowest tap on the frame if either page
-is rebuilt, so `app.vue` keeps both alive:
-`<NuxtPage :keepalive="{ include: ['index', '[[section]]'] }" />`. The names
-are the page components' file names. It's set on `NuxtPage` rather than in
-`definePageMeta`, because Nuxt reads `keepalive` from the page being
-entered, so a page without it would drop the cache. `app.vue` also calls
-`preloadRouteComponents` for both routes once the app is idle, so the first
-tap doesn't wait on loading and compiling a chunk.
+is rebuilt, so neither is.
 
-What that means for page code:
+**The dashboard** isn't rendered by its route at all. `app.vue` renders
+`DashboardPage` next to `NuxtPage` from the first time `/` is shown, and
+`pages/index.vue` is an empty placeholder (one hidden element, see issue
+#2). While another page is open the dashboard stays in the document with
+`.dashboard-page--hidden`: `position: fixed; inset: 0` (same box, out of
+the flow), `z-index: -1` (its empty box can't take taps) and
+`content-visibility: hidden`, so the browser skips its style, layout,
+paint and hit testing but keeps its layout. Coming back is one class
+change. A plain `KeepAlive` detaches the DOM instead, and re-inserting it
+costs a full style, layout and paint of every section and panel page.
+
+- Don't hide it with `visibility`, `pointer-events` or `display`: the
+  first two inherit (every child restyles on the way back), the last
+  throws the layout away.
+- The hidden dashboard's elements are still in the document, so a global
+  `document.querySelector` can find them. Scope queries to a component.
+- Its components never unmount or deactivate. React to `DashboardPage`'s
+  `shown` prop instead. Leaving resets what a fresh page would have (column
+  scrolled to the top, first panel page via `SidePager`'s exposed
+  `reset()`), done before the hide renders, while the page is still laid
+  out, so it's cheap and never seen.
+
+**Settings** is kept alive the usual way:
+`<NuxtPage :keepalive="{ include: ['[[section]]'] }" />`, the name being
+the page component's file name. It's set on `NuxtPage` rather than in
+`definePageMeta`, because Nuxt reads `keepalive` from the page being
+entered. `app.vue` preloads its chunk once the app is idle.
 
 - `onMounted` runs once. Work for every visit goes in `onActivated` (also
   runs on mount) and `onDeactivated` (also runs before unmount). The 5
   minute return timer and its `pointerdown` listener do this, as does the
   Email section's 10 s status poll.
-- Coming back must look like a fresh page, as before: the dashboard scrolls
-  its column to the top and shows the first panel page (`index.vue`,
-  `SidePager.vue` `onActivated`), and the Settings section remounts on
-  every visit (`:key="visit"`) so it fetches its data again.
-- Measured at 6x CPU slowdown with in-page taps (production build): back to
-  the dashboard 455 ms → 133 ms the first time, 273 ms → 115 ms after that.
+- The section remounts on every visit (`:key="visit"`) so it fetches its
+  data again.
+
+Measured at 6x CPU slowdown with in-page taps (production build), back to
+the dashboard: 455 ms when it was rebuilt, about 120 ms kept alive with
+`KeepAlive`, about 57 ms kept laid out.
 
 ## Sections
 

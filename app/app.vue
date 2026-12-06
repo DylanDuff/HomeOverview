@@ -39,6 +39,15 @@ useHead({
 const backdropStore = useBackdropStore()
 await backdropStore.ready()
 
+// The dashboard is rendered here rather than by the / page (see template),
+// from the first time it's shown
+const route = useRoute()
+const onDashboard = computed(() => route.path === '/')
+const dashboardSeen = ref(onDashboard.value)
+watch(onDashboard, (shown) => {
+  if (shown) dashboardSeen.value = true
+})
+
 // Clock hour remapped so the scene's 6:00/18:00 anchors land on real sunrise/sunset
 const solarHour = computed(() => {
   if (!weather.value) return realHour.value
@@ -183,11 +192,11 @@ onMounted(() => {
   moonSettings.phase = moonPhaseForDate(new Date())
 
   watch(debugPanel, open => (open ? openDebugPane() : closeDebugPane()), { immediate: true })
-  // Load and run both pages' code while idle, so the first tap into
-  // Settings (or back) doesn't wait on fetching and compiling its chunk
+  // Load and run Settings' code while idle, so the first tap into it
+  // doesn't wait on fetching and compiling its chunk (the dashboard ships
+  // with the app itself, above)
   onNuxtReady(() => {
     void preloadRouteComponents('/settings')
-    void preloadRouteComponents('/')
   })
   // Performance mode. The head script (nuxt.config) set data-lite before
   // first paint; this keeps it in step when the setting changes
@@ -215,11 +224,13 @@ onBeforeUnmount(() => {
     :moon-settings="moonSettings"
   />
   <PhotoBackdrop v-if="backdrop === 'photo'" />
-  <!-- The dashboard and Settings (component names "index" and
-       "[[section]]") stay alive while the other is shown: going back and
-       forth re-shows the page instead of rebuilding it. Set here, not in
+  <!-- The dashboard lives outside NuxtPage: once shown it stays rendered,
+       hidden (DashboardPage `shown`) while another page is open, so the
+       way back costs no rebuild or relayout. Settings (component name
+       "[[section]]") is kept alive the usual way. Set here, not in
        definePageMeta: Nuxt reads keepalive from the page being entered. -->
-  <NuxtPage :keepalive="{ include: ['index', '[[section]]'] }" />
+  <DashboardPage v-if="dashboardSeen" :shown="onDashboard" />
+  <NuxtPage :keepalive="{ include: ['[[section]]'] }" />
   <EmailReader />
   <!-- After EmailReader so a link tapped in an email opens on top -->
   <LinkPopover />

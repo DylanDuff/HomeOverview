@@ -294,13 +294,15 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `docs/settings.md`.
 - The settings page is SSR'd: branch templates on `useOnFrame()`, never
   `useKiosk().available` (server and frame would render different DOM).
-- The dashboard and Settings pages are kept alive (`app.vue` `NuxtPage`
-  `keepalive.include`), so switching between them re-shows the page instead
-  of rebuilding it; both chunks are preloaded on idle. Page code that sets
-  up timers or listeners uses `onActivated` / `onDeactivated`. Coming back
-  resets what a remount used to (dashboard scroll, first panel page, the
-  Settings section remounts via its `visit` key so it refetches).
-  Details: `docs/settings.md`.
+- The dashboard is rendered by `app.vue` (`DashboardPage`), not by its
+  route (`pages/index.vue` is a placeholder), and is only hidden while
+  Settings is open (`content-visibility: hidden`, out of the flow), so
+  coming back needs no rebuild or relayout. Its code reacts to the `shown`
+  prop, not `onActivated`; its elements stay in the document, so scope DOM
+  queries. Settings is kept alive (`NuxtPage` `keepalive.include`), with
+  timers and listeners in `onActivated` / `onDeactivated`, and its section
+  remounts per visit (`visit` key) so it refetches.
+  Details: `docs/settings.md#kept-alive`.
 - Side panel page order is household-wide: `SIDE_PAGE_KEYS`
   (`shared/utils/sidePages.ts`), `GET/PUT /api/side-pages`, live
   `{ kind: 'pages' }` update, `stores/sidePages.ts`, Settings > Panel pages.
