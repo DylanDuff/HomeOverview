@@ -58,7 +58,24 @@ const subscribedTodos = new Set<string>()
 // Replies and subscription events are routed back by message id
 const handlers = new Map<number, (message: HaMessage) => void>()
 
+// For the kinds kept here: the value an update carries and the one it
+// would replace (undefined when there's none yet)
+function versionsOf(update: HomeUpdate): [next: unknown, previous: unknown] | null {
+  if (update.kind === 'light') return [update.light, lights.get(update.light.entityId)]
+  if (update.kind === 'device') return [update.device, devices.get(update.device.entityId)]
+  if (update.kind === 'media') return [update.player, mediaPlayer ?? undefined]
+  if (update.kind === 'todo') return [update.list, todos.get(update.list.entityId)]
+  if (update.kind === 'presence') return [update.presence, presence.get(update.presence.entityId)]
+  return null
+}
+
 function emit(update: HomeUpdate) {
+  // HA sends state_changed for attribute churn the dashboard doesn't show
+  // (a TV's play position, a light's last-changed time…). Pass on only a
+  // change to what the page would draw, or every open screen re-renders
+  // for nothing. The mappers build fresh objects with stable key order.
+  const versions = versionsOf(update)
+  if (versions && versions[1] !== undefined && JSON.stringify(versions[0]) === JSON.stringify(versions[1])) return
   if (update.kind === 'light') lights.set(update.light.entityId, update.light)
   else if (update.kind === 'device') devices.set(update.device.entityId, update.device)
   else if (update.kind === 'media') mediaPlayer = update.player

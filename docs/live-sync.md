@@ -30,6 +30,17 @@ If a polled integration is added later (CalDAV for iCloud Reminders, Google
 Tasks, Todoist) its changes only reach HA on that integration's own poll,
 typically every 15 minutes. The frame can't be fresher than HA itself.
 
+## Only real changes
+
+HA sends `state_changed` for attribute churn the page never shows (a TV's
+play position, timestamps). `emit()` in `haLive.ts` compares the mapped
+value (`Light`, `Device`, `MediaPlayerState`, `TodoList`, `Presence`) with
+the one it already holds and drops an identical one, so open screens
+don't wake up and re-render for nothing. With a simulated TV sending one
+such change a second, the frame went from 22 updates in 20 s to none.
+Mappers must build their objects with a stable key order (they do: object
+literals), since the comparison is `JSON.stringify`.
+
 ## Keeping the pipe alive
 
 | Hop | Failure | Recovery |

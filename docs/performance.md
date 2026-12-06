@@ -88,6 +88,8 @@ maths for layers whose weight is 0.
   the click: the email reader (`useEmailReader().prefetch`) and the link
   reader (`useLinkPopover().prefetch`). A press lasts about 100 ms, all of
   it overlapping the server's fetch.
+- Live updates carry only real changes: `haLive.ts` drops a mapped
+  state identical to the last one (`docs/live-sync.md#only-real-changes`).
 - Sky layers: still layers use `fps: 0` with `inputs`; keep `visible` in
   step with the shader; put any uniform-weighted term behind
   `if (u_weight > 0.0)`.
