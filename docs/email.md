@@ -177,9 +177,11 @@ an "Unread" account then drops it from the list while it's on screen.
   is one download; the page starts fetching on pointerdown on a row and
   keeps bodies for the session (`useEmailReader().loadBody`).
 - **Actions**: Archive and Mark unread (labelled on wider screens, icons on
-  phones) then close the dialog; Close or Escape just closes it. Both go
-  through `useEmailStore().edit()`, which applies to every copy of a merged
-  message.
+  phones) close the dialog on the tap; Close or Escape just closes it.
+  Both go through `useEmailStore().edit()`, which updates the row
+  optimistically and applies to every copy of a merged message. A failed
+  edit re-reads the inbox (`refreshNuxtData()`) so the row shows the
+  server's state.
 
 ## Editing a message
 
