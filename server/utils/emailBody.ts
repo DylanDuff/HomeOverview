@@ -41,6 +41,13 @@ const REPLY_HEADERS = [
 // Fields in an Outlook / forwarded header block
 const HEADER_FIELD = /^\*?(From|Sent|Date|To|Cc|Subject|Reply-To)\s*:\*?\s*(.*)$/i
 
+// A line drawn with characters: ------, ======, ******, ──────
+const RULE = /^\s*([-=_*~─━·•]\s?){5,}\s*$/
+
+// "Qty: 1", "Order number: 123": a short field name leading a line (not
+// a time like "Meet at 7:30", nor a URL)
+const LABEL = /^([A-Z][\w &#.'()-]{0,28}[A-Za-z)]:)(?!\/\/)(\s*\S)/
+
 // Lines that start a signature
 const SIGNATURES = [
   /^--\s?$/,
@@ -95,6 +102,12 @@ function walk(node: Node, lines: Line[], depth: number, href?: string): void {
     const element = child as Element
     if (SKIP.has(element.tagName) || isHidden(element)) continue
     if (element.tagName === 'BR') {
+      lines.push([])
+      continue
+    }
+    if (element.tagName === 'HR') {
+      breakLine(lines, false)
+      lines.at(-1)!.push({ text: `${depth ? `${'>'.repeat(depth)} ` : ''}-----` })
       lines.push([])
       continue
     }
@@ -311,22 +324,41 @@ function stripQuote(line: Line): Line {
   return [{ ...first!, text: first!.text.replace(/^\s*>\s?/, '') }, ...rest]
 }
 
-// Paragraphs at blank lines; lines inside one joined by line breaks
+// Paragraphs at blank lines; lines inside one joined by line breaks. A
+// drawn line becomes a rule paragraph (never first, last or doubled), and
+// a leading field name is marked as a label.
 function toParagraphs(lines: Line[]): EmailSpan[][] {
   const paragraphs: EmailSpan[][] = []
   let current: EmailSpan[] = []
+  const flush = () => {
+    if (current.length) paragraphs.push(current)
+    current = []
+  }
   for (const line of lines) {
-    const spans = tidy(line.map(span => ({ ...span, text: span.text.replace(/[​-‍͏﻿­]/g, '') })))
+    const spans = tidy(line.map(span => ({ ...span, text: span.text.replace(/[\u200B-\u200D\u034F\uFEFF\u00AD]/g, '') })))
     if (!spans.length) {
-      if (current.length) paragraphs.push(current)
-      current = []
+      flush()
+      continue
+    }
+    if (RULE.test(textOf(spans))) {
+      flush()
+      if (paragraphs.length && !paragraphs.at(-1)![0]?.rule) paragraphs.push([{ text: '', rule: true }])
       continue
     }
     if (current.length) current.push({ text: '\n' })
-    current.push(...spans)
+    current.push(...labelled(spans))
   }
-  if (current.length) paragraphs.push(current)
+  flush()
+  while (paragraphs.at(-1)?.[0]?.rule) paragraphs.pop()
   return paragraphs.map(paragraph => mergeSpans(paragraph.flatMap(linkify)))
+}
+
+// Splits a leading "Field:" off a line's first plain span
+function labelled(spans: EmailSpan[]): EmailSpan[] {
+  const [first, ...rest] = spans
+  const match = !first!.href && first!.text.match(LABEL)
+  if (!match) return spans
+  return [{ text: match[1]!, label: true }, { text: first!.text.slice(match[1]!.length).trimStart() }, ...rest]
 }
 
 function textOf(line: Line): string {
@@ -350,12 +382,12 @@ function tidy(line: Line): EmailSpan[] {
   return spans.filter(span => span.text)
 }
 
-// Adjacent spans with the same link (or none) become one
+// Adjacent plain spans, or spans with the same link, become one
 function mergeSpans(spans: EmailSpan[]): EmailSpan[] {
   const merged: EmailSpan[] = []
   for (const span of spans) {
     const last = merged.at(-1)
-    if (last && last.href === span.href) last.text += span.text
+    if (last && last.href === span.href && !last.label && !span.label && !last.rule && !span.rule) last.text += span.text
     else merged.push({ ...span })
   }
   return merged
@@ -366,6 +398,7 @@ function mergeSpans(spans: EmailSpan[]): EmailSpan[] {
 const URL_PATTERN = /<?(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])>?/g
 
 function linkify(span: EmailSpan): EmailSpan[] {
+  if (span.label || span.rule) return [span]
   if (span.href) return [{ ...span, text: /^https?:\/\//.test(span.text.trim()) ? shortUrl(span.href) : span.text }]
   const result: EmailSpan[] = []
   let last = 0
