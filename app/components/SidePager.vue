@@ -47,11 +47,9 @@ function jumpToActive() {
 onMounted(jumpToActive)
 // Inside the kept-alive dashboard: coming back from Settings shows the
 // model's page (reset by the dashboard) with every page scrolled to the
-// top, as a fresh mount would. After paint, like the dashboard's own reset
-onActivated(() => afterPaint(() => {
-  for (const page of pager.value?.children ?? []) {
-    if (page.scrollTop) page.scrollTop = 0
-  }
+// top, as a fresh mount would
+onActivated(() => nextTick(() => {
+  for (const page of pager.value?.children ?? []) page.scrollTop = 0
   jumpToActive()
 }))
 watch(() => props.pages.map(page => page.key).join(), jumpToActive, { flush: 'post' })

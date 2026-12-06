@@ -55,12 +55,8 @@ onActivated(() => {
     shown = true
     return
   }
+  if (overview.value) overview.value.scrollTop = 0
   activePanel.value = pageOrder.value[0]!
-  // Chromium already drops the scroll of a detached element; this covers
-  // browsers that keep it. After paint, so the tap doesn't wait on layout.
-  afterPaint(() => {
-    if (overview.value?.scrollTop) overview.value.scrollTop = 0
-  })
 })
 </script>
 
