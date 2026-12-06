@@ -60,6 +60,11 @@ maths for layers whose weight is 0.
 - Nothing should run on a timer or animation frame while the page is idle
   on a non-sky theme. If something must poll, do it server-side and push
   over the live stream.
+- Don't read or scroll layout in code that runs on a tap (scrollTop,
+  clientWidth, scrollIntoView, getBoundingClientRect…): it forces the whole
+  page to be styled and laid out before Vue's update can paint. Defer
+  scroll fix-ups with `afterPaint()` (`app/utils/afterPaint.ts`). A
+  `scrollIntoView` there cost 60 to 110 ms per Settings tap at 6x.
 - Sky layers: still layers use `fps: 0` with `inputs`; keep `visible` in
   step with the shader; put any uniform-weighted term behind
   `if (u_weight > 0.0)`.
