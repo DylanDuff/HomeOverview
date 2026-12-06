@@ -100,7 +100,7 @@ or stops just that one.
 - `EmailSection.vue` groups by account when there are two or more: a
   header per account (name, a `--calendar-N` mark by position, "N new"),
   then its rows, or "Nothing new". One account renders a plain list.
-- Each row is `EmailItem.vue`: initials avatar (`senderInitials()`),
+- Each row is `EmailItem.vue`: avatar (`EmailAvatar.vue`, below),
   sender with an unread dot and compact time (`timeAgo(…, { compact: true })`),
   subject, a one-line preview, and "Also to <accounts>" for merged copies.
   Unread rows are full weight; read rows ("Latest" accounts) are dimmed and
@@ -108,6 +108,28 @@ or stops just that one.
 - Prototypes of the layouts considered (G was picked):
   `/mnt/project-files/email/prototypes/email-cards.html` in the project
   files.
+
+## Sender logos
+
+`EmailAvatar.vue` shows a bundled logo instead of initials for a few
+well-known senders. Nothing from the email itself (no BIMI, no remote
+images) is used.
+
+- Logos: `public/sender-logos/<id>.svg`, square 48×48 with their own
+  background (the avatar clips them round). Google's is its four-colour G,
+  Apple, Cloudflare and Stripe use Simple Icons paths (CC0), Origin Energy is
+  a drawn gradient orb approximating its mark. Replace a file to restyle.
+- Matching: `SENDER_LOGOS` in `shared/utils/senderLogos.ts` maps an id to
+  company domains; the sender's domain or any subdomain matches
+  (`receipts@stripe.com`, `no-reply@accounts.google.com`). Never list a
+  mail provider's personal domain (gmail.com, icloud.com).
+- Spoofing: `server/utils/senderLogo.ts` gives the logo only when the
+  topmost `Authentication-Results` header (added by the account's own mail
+  server; lower ones arrive with the message) shows `dmarc=pass` for that
+  company's domain or `dkim=pass` with its `header.d`. No header, no logo.
+  The header is fetched with each read (`headers: ['authentication-results']`).
+- Adding one: drop an SVG in `public/sender-logos/`, add its id and
+  domains to `SENDER_LOGOS`.
 
 ## Reading a message
 

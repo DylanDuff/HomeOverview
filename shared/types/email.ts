@@ -1,3 +1,5 @@
+import type { SenderLogo } from '#shared/utils/senderLogos'
+
 // The inbox shown on the dashboard's Email page and counted in its header,
 // synced from the household's IMAP accounts (Settings > Email).
 export interface Email {
@@ -5,6 +7,9 @@ export interface Email {
   id: string
   subject: string
   from: string // "Name <address>" or just the address
+  // A bundled logo for an authenticated well-known sender
+  // (shared/utils/senderLogos.ts); initials otherwise
+  logo?: SenderLogo
   // The start of the message, one line
   summary: string
   receivedAt?: string // ISO 8601

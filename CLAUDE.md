@@ -209,6 +209,10 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   from `GET /api/email/body`, cut down to the sender's own text by
   `server/utils/emailBody.ts` (no quotes, signatures or mail HTML) and
   shown as chat bubbles. Never render mail HTML on the page.
+- Sender logos: bundled SVGs (`public/sender-logos/`, `SENDER_LOGOS` in
+  `shared/utils/senderLogos.ts`), only for senders whose domain passed
+  DMARC/DKIM per the topmost Authentication-Results
+  (`server/utils/senderLogo.ts`). Never use images from the email.
 - Long press > Hide this sender adds to a household-wide list
   (`server/utils/emailSenders.ts`); dashboard only, undone in Settings.
 - Passwords are sealed with AES-256-GCM keyed from `NUXT_EMAIL_KEY`

@@ -82,7 +82,7 @@ function messageOf(failure: unknown, fallback: string): string {
 
     <div v-if="email" class="email-reader">
       <div class="email-reader__message">
-        <EmailAvatar :from="email.from" size="lg" />
+        <EmailAvatar :from="email.from" :logo="email.logo" size="lg" />
         <div class="email-reader__column">
           <div class="email-reader__sender">
             <span class="email-reader__name">{{ senderName(email.from) }}</span>

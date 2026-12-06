@@ -317,7 +317,7 @@ async function readMailbox(session: Session): Promise<void> {
   // Higher UID = arrived later
   const uids = (found || []).sort((a, b) => b - a).slice(0, PER_ACCOUNT)
   const messages = uids.length
-    ? await client.fetchAll(uids.join(','), { envelope: true, flags: true, internalDate: true, bodyStructure: true }, { uid: true })
+    ? await client.fetchAll(uids.join(','), { envelope: true, flags: true, internalDate: true, bodyStructure: true, headers: ['authentication-results'] }, { uid: true })
     : []
   const validity = client.mailbox ? String(client.mailbox.uidValidity) : '0'
 
@@ -341,10 +341,12 @@ async function toEmail(client: ImapFlow, session: Session, validity: string, mes
   }
   const sender = message.envelope?.from?.[0]
   const date = message.envelope?.date ?? message.internalDate
+  const from = sender?.name ? `${sender.name} <${sender.address ?? ''}>` : (sender?.address ?? '')
   return {
     id,
     subject: message.envelope?.subject?.trim() || '(no subject)',
-    from: sender?.name ? `${sender.name} <${sender.address ?? ''}>` : (sender?.address ?? ''),
+    from,
+    logo: senderLogo(from, message.headers),
     summary,
     receivedAt: date ? new Date(date).toISOString() : undefined,
     account: session.account.label,

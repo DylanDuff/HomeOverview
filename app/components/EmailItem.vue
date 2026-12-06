@@ -13,7 +13,7 @@ const alsoTo = computed(() => props.email.copies?.map(copy => copy.account).join
 
 <template>
   <li class="email-item" :class="{ 'email-item--read': !email.unread }">
-    <EmailAvatar :from="email.from" />
+    <EmailAvatar :from="email.from" :logo="email.logo" />
     <div class="email-item__body">
       <div class="email-item__top">
         <span class="email-item__sender">{{ senderName(email.from) }}</span>
