@@ -172,13 +172,15 @@ export function useMoonLayer(renderer: SkyRenderer, source: () => MoonLayerSetti
     return aboveHorizon && phaseVis * settings.value.opacity > 0.001
   })
 
-  // Static apart from position (moves with the hour), so 2fps is plenty
+  // Still apart from position (moves with the hour): drawn only when its
+  // settings change, not on a timer
   useSkyLayer(renderer, {
     order: 1,
     vertex: VERT,
     fragment: FRAG,
     resolution: 0.75,
-    fps: 2,
+    fps: 0,
+    inputs: () => settings.value,
     visible,
     setup: ({ gl, uniform, drawQuad }) => {
       const uHour = uniform('u_hour')

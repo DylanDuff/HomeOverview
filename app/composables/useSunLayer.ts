@@ -141,39 +141,42 @@ const FRAG = `
     // Artifacts run along the sun → screen-centre axis.
     // Real lens flares sit on the opposite side (t > 1) and have cool
     // blue-tinted colours to contrast with the warm sun.
-    vec2  ctr  = vec2(aspect * 0.5, 0.5);
-    vec2  fVec = ctr - sunPos;
+    // Off by default (Scene debug panel only): skip the maths, which adds 0
+    if (u_flare > 0.0) {
+      vec2  ctr  = vec2(aspect * 0.5, 0.5);
+      vec2  fVec = ctr - sunPos;
 
-    // Flare 1 — small bright blob at 55% of the way to centre
-    vec2  f1c = sunPos + fVec * 0.55;
-    float f1  = exp(-length(aUv - f1c) / (sunR * 0.45)) * 0.85 * u_flare;
-    col  += vec3(0.85, 0.90, 1.00) * f1;
-    alpha = clamp(alpha + f1 * 0.55, 0.0, 1.0);
+      // Flare 1 — small bright blob at 55% of the way to centre
+      vec2  f1c = sunPos + fVec * 0.55;
+      float f1  = exp(-length(aUv - f1c) / (sunR * 0.45)) * 0.85 * u_flare;
+      col  += vec3(0.85, 0.90, 1.00) * f1;
+      alpha = clamp(alpha + f1 * 0.55, 0.0, 1.0);
 
-    // Flare 2 — soft ring just past centre (t=1.15)
-    vec2  f2c = sunPos + fVec * 1.15;
-    float f2d = length(aUv - f2c);
-    float f2r = sunR * 0.80;
-    float f2  = (exp(-abs(f2d - f2r * 0.55) / (sunR * 0.22)) * 0.55
-              +  exp(-f2d / (sunR * 1.1)) * 0.35) * u_flare;
-    col  += vec3(0.80, 0.88, 1.00) * f2;
-    alpha = clamp(alpha + f2 * 0.45, 0.0, 1.0);
+      // Flare 2 — soft ring just past centre (t=1.15)
+      vec2  f2c = sunPos + fVec * 1.15;
+      float f2d = length(aUv - f2c);
+      float f2r = sunR * 0.80;
+      float f2  = (exp(-abs(f2d - f2r * 0.55) / (sunR * 0.22)) * 0.55
+                +  exp(-f2d / (sunR * 1.1)) * 0.35) * u_flare;
+      col  += vec3(0.80, 0.88, 1.00) * f2;
+      alpha = clamp(alpha + f2 * 0.45, 0.0, 1.0);
 
-    // Flare 3 — larger dim ring at t=1.65
-    vec2  f3c = sunPos + fVec * 1.65;
-    float f3d = length(aUv - f3c);
-    float f3r = sunR * 1.55;
-    float f3  = exp(-abs(f3d - f3r) / (sunR * 0.28)) * 0.45 * u_flare;
-    col  += vec3(0.75, 0.84, 1.00) * f3;
-    alpha = clamp(alpha + f3 * 0.35, 0.0, 1.0);
+      // Flare 3 — larger dim ring at t=1.65
+      vec2  f3c = sunPos + fVec * 1.65;
+      float f3d = length(aUv - f3c);
+      float f3r = sunR * 1.55;
+      float f3  = exp(-abs(f3d - f3r) / (sunR * 0.28)) * 0.45 * u_flare;
+      col  += vec3(0.75, 0.84, 1.00) * f3;
+      alpha = clamp(alpha + f3 * 0.35, 0.0, 1.0);
 
-    // Flare 4 — small iridescent spot at t=2.3
-    vec2  f4c   = sunPos + fVec * 2.30;
-    float f4d   = length(aUv - f4c);
-    float f4    = exp(-f4d / (sunR * 0.38)) * 0.55 * u_flare;
-    vec3  f4col = mix(hue2rgb(fract(f4d / sunR * 1.8 + 0.55)), vec3(0.8, 0.9, 1.0), 0.5);
-    col  += f4col * f4;
-    alpha = clamp(alpha + f4 * 0.40, 0.0, 1.0);
+      // Flare 4 — small iridescent spot at t=2.3
+      vec2  f4c   = sunPos + fVec * 2.30;
+      float f4d   = length(aUv - f4c);
+      float f4    = exp(-f4d / (sunR * 0.38)) * 0.55 * u_flare;
+      vec3  f4col = mix(hue2rgb(fract(f4d / sunR * 1.8 + 0.55)), vec3(0.8, 0.9, 1.0), 0.5);
+      col  += f4col * f4;
+      alpha = clamp(alpha + f4 * 0.40, 0.0, 1.0);
+    }
 
     // ── Tone map + output ──────────────────────────────────────────
     // Very light compression only — keeps glow colours vivid

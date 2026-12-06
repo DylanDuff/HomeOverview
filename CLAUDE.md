@@ -91,8 +91,15 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - The composite blit deliberately reproduces the old separate-canvas look
   (layer texture = rgb·a, a²; emitted premultiplied). Don't "fix" it to a
   straight over without retuning — every glow would brighten.
-- Current budgets: clouds 0.25×/10fps, sun 0.5×/10fps, moon 0.75×/2fps,
-  stars 1×/10fps. Clouds are disabled via `CLOUDS_ENABLED` in SceneBackground.
+- Current budgets: clouds 0.25×/10fps, sun 0.5×/10fps, moon 0.75× (still:
+  `fps: 0` + `inputs`, redrawn only when its settings change), stars
+  1×/10fps. Clouds are disabled via `CLOUDS_ENABLED` in SceneBackground.
+- The loop sleeps on a timer until the next layer is due (no rAF every
+  vsync); layers with the same fps share slots, so they composite together.
+  The canvas itself is sized to the finest visible layer (0.5× by day, 1×
+  while stars show); the browser's bilinear upscale matches the blit.
+- Shader terms whose uniform weight is 0 (flares, altostratus, stratus) are
+  behind `if (u_x > 0.0)`: same output, less per-pixel work. Keep it that way.
 - Shared GLSL (hash/noise, precision header) lives in `app/utils/glslNoise.ts`
   and is interpolated into shader strings. Don't reintroduce the 2D
   `p * vec2(0.1031, 0.1030)` hash — it produces diagonal streaks.
