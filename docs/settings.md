@@ -25,6 +25,30 @@ grids become one column.
 On the wall frame the page navigates back to the dashboard after 5 minutes
 with no touch, so the wall never sits on settings.
 
+## Kept alive
+
+Going to Settings and back is the slowest tap on the frame if either page
+is rebuilt, so `app.vue` keeps both alive:
+`<NuxtPage :keepalive="{ include: ['index', '[[section]]'] }" />`. The names
+are the page components' file names. It's set on `NuxtPage` rather than in
+`definePageMeta`, because Nuxt reads `keepalive` from the page being
+entered, so a page without it would drop the cache. `app.vue` also calls
+`preloadRouteComponents` for both routes once the app is idle, so the first
+tap doesn't wait on loading and compiling a chunk.
+
+What that means for page code:
+
+- `onMounted` runs once. Work for every visit goes in `onActivated` (also
+  runs on mount) and `onDeactivated` (also runs before unmount). The 5
+  minute return timer and its `pointerdown` listener do this, as does the
+  Email section's 10 s status poll.
+- Coming back must look like a fresh page, as before: the dashboard scrolls
+  its column to the top and shows the first panel page (`index.vue`,
+  `SidePager.vue` `onActivated`), and the Settings section remounts on
+  every visit (`:key="visit"`) so it fetches its data again.
+- Measured at 6x CPU slowdown with in-page taps (production build): back to
+  the dashboard 455 ms → 133 ms the first time, 273 ms → 115 ms after that.
+
 ## Sections
 
 | Key          | Component                     | Scope                     |

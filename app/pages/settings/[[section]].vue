@@ -50,15 +50,22 @@ function restartReturn() {
   returnTimer = setTimeout(() => navigateTo('/'), RETURN_AFTER_MS)
 }
 
-onMounted(() => {
+// Kept alive between visits (app.vue), so these run on every visit:
+// activated also fires on mount, deactivated also before unmount
+const visit = ref(0)
+let mounted = false
+onActivated(() => {
+  if (mounted) visit.value++
+  mounted = true
   revealActiveLink()
   if (!kiosk.available) return
   restartReturn()
   window.addEventListener('pointerdown', restartReturn, { passive: true })
 })
 
-onBeforeUnmount(() => {
+onDeactivated(() => {
   if (returnTimer) clearTimeout(returnTimer)
+  returnTimer = null
   window.removeEventListener('pointerdown', restartReturn)
 })
 </script>
@@ -94,7 +101,9 @@ onBeforeUnmount(() => {
           <h2 class="settings-page__heading">{{ active.label }}</h2>
           <p class="settings-page__description">{{ active.description }}</p>
         </header>
-        <component :is="active.component" />
+        <!-- Remounted on every visit (visit), so each section loads its
+             data afresh as it did before the page was kept alive -->
+        <component :is="active.component" :key="visit" />
       </div>
     </div>
     <BuildStamp />

@@ -183,6 +183,12 @@ onMounted(() => {
   moonSettings.phase = moonPhaseForDate(new Date())
 
   watch(debugPanel, open => (open ? openDebugPane() : closeDebugPane()), { immediate: true })
+  // Load and run both pages' code while idle, so the first tap into
+  // Settings (or back) doesn't wait on fetching and compiling its chunk
+  onNuxtReady(() => {
+    void preloadRouteComponents('/settings')
+    void preloadRouteComponents('/')
+  })
   // Performance mode. The head script (nuxt.config) set data-lite before
   // first paint; this keeps it in step when the setting changes
   const onFrame = useKiosk().available
@@ -209,7 +215,11 @@ onBeforeUnmount(() => {
     :moon-settings="moonSettings"
   />
   <PhotoBackdrop v-if="backdrop === 'photo'" />
-  <NuxtPage />
+  <!-- The dashboard and Settings (component names "index" and
+       "[[section]]") stay alive while the other is shown: going back and
+       forth re-shows the page instead of rebuilding it. Set here, not in
+       definePageMeta: Nuxt reads keepalive from the page being entered. -->
+  <NuxtPage :keepalive="{ include: ['index', '[[section]]'] }" />
   <EmailReader />
   <!-- After EmailReader so a link tapped in an email opens on top -->
   <LinkPopover />
