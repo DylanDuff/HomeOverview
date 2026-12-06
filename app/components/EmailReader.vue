@@ -5,8 +5,8 @@ import type { EmailBody, EmailEdit, EmailThreadMessage } from '#shared/types/ema
 // message and the replies it quotes show as a short chat
 // (EmailChatMessage), split and cleaned on the server
 // (server/utils/emailBody.ts), opened scrolled to the newest at the
-// bottom. Opening marks it read; Archive and Mark unread
-// act on every copy (useEmailStore().edit) and close the dialog. Links
+// bottom. Opening marks it read; Archive and Mark unread close the
+// dialog at once and act on every copy (useEmailStore().edit). Links
 // open in LinkPopover, which stacks above this. Docs: docs/email.md.
 const { email, close, loadBody } = useEmailReader()
 const store = useEmailStore()
@@ -14,7 +14,6 @@ const store = useEmailStore()
 const body = ref<EmailBody | null>(null)
 const scroller = ref<HTMLElement | null>(null)
 const loading = ref(false)
-const busy = ref(false)
 const error = ref<string | null>(null)
 
 const kicker = computed(() => {
@@ -64,21 +63,14 @@ watch([body, scroller], () => {
   requestAnimationFrame(scrollToEnd)
 }, { flush: 'post' })
 
-async function act(change: EmailEdit) {
+// The row updates optimistically (useEmailStore().edit), so the dialog
+// closes on the tap instead of waiting for IMAP. A failed edit re-reads
+// the inbox so the row shows what the server really has.
+function act(change: EmailEdit) {
   if (!email.value) return
-  busy.value = true
-  error.value = null
-  try {
-    await store.edit(email.value, change)
-    close()
-  }
-  catch (failure) {
-    error.value = messageOf(failure, 'That didn\'t work. Try again.')
-    await refreshNuxtData()
-  }
-  finally {
-    busy.value = false
-  }
+  const target = email.value
+  close()
+  store.edit(target, change).catch(() => refreshNuxtData())
 }
 
 // Older messages: "Name <address>" and the date their quote header gave
@@ -94,8 +86,8 @@ function messageOf(failure: unknown, fallback: string): string {
 <template>
   <ReaderDialog :open="!!email" :kicker="kicker" :title="email?.subject" @close="close">
     <template #actions>
-      <ReaderDialogButton icon="archive" label="Archive" show-label :disabled="busy" @click="act('archive')" />
-      <ReaderDialogButton icon="letter-unread" label="Mark unread" show-label :disabled="busy" @click="act('unread')" />
+      <ReaderDialogButton icon="archive" label="Archive" show-label @click="act('archive')" />
+      <ReaderDialogButton icon="letter-unread" label="Mark unread" show-label @click="act('unread')" />
     </template>
 
     <div v-if="email" ref="scroller" class="email-reader">
@@ -115,7 +107,7 @@ function messageOf(failure: unknown, fallback: string): string {
               :from="fromOf(message)"
               :meta="message.date"
               :mine="message.mine"
-              :paragraphs="message.paragraphs"
+              :blocks="message.blocks"
             />
             <EmailChatMessage
               v-else
@@ -123,7 +115,7 @@ function messageOf(failure: unknown, fallback: string): string {
               :logo="email.logo"
               :meta="[senderAddress(email.from), received].filter(Boolean).join(' · ')"
               :mine="false"
-              :paragraphs="message.paragraphs"
+              :blocks="message.blocks"
             />
           </template>
           <p v-if="!body.messages.length" class="email-reader__note">This email has no text.</p>

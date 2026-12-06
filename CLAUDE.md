@@ -208,7 +208,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   opening marks it read; Archive / Mark unread / Close. The body comes
   from `GET /api/email/body`, split by `server/utils/emailBody.ts` into
   the message and the replies it quotes (signatures and mail HTML
-  dropped), shown as a chat (`EmailChatMessage`, one bubble per message,
+  dropped; paragraphs, headings, lists, data tables and rules kept as
+  `EmailBlock`s), shown as a chat (`EmailChatMessage`, one bubble per message,
   household replies on the right) opened at the newest. Never render mail
   HTML on the page.
 - Sender logos: bundled SVGs (`public/sender-logos/`, `SENDER_LOGOS` in

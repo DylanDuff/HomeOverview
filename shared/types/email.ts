@@ -98,15 +98,27 @@ export interface EmailThreadMessage {
   date?: string // as the quote header wrote it, e.g. "Fri, 5 Dec 2026 at 7:12 pm"
   // Sent from one of the household's accounts
   mine: boolean
-  // Paragraphs of text and links. Newlines inside a span are line breaks.
-  paragraphs: EmailSpan[][]
+  // What they wrote, in reading order (server/utils/emailBody.ts)
+  blocks: EmailBlock[]
 }
+
+// Mail formatting the reader keeps. Newlines inside a span are line breaks.
+export type EmailBlock =
+  | { kind: 'paragraph', spans: EmailSpan[] }
+  | { kind: 'heading', spans: EmailSpan[] }
+  // <ul>/<ol>, or plain lines starting "- ", "• ", "1. "
+  | { kind: 'list', ordered: boolean, start?: number, items: EmailSpan[][] }
+  // A data table (layout tables are flattened into text). `numeric`
+  // marks columns of amounts, shown right aligned.
+  | { kind: 'table', header?: EmailSpan[][], rows: EmailSpan[][][], numeric: boolean[] }
+  // A divider: <hr>, or a line of ----- / =====
+  | { kind: 'rule' }
 
 export interface EmailSpan {
   text: string
   href?: string // http(s) only
   // A field name at the start of a line ("Qty:", "Order number:")
   label?: true
-  // Alone in its paragraph: a divider (<hr>, or a line of ----- / =====)
-  rule?: true
+  strong?: true
+  em?: true
 }
