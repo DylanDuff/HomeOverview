@@ -63,13 +63,6 @@ maths for layers whose weight is 0.
 - New Settings code with timers or listeners: `onActivated` /
   `onDeactivated`, since it's kept alive. Dashboard code reacts to
   `DashboardPage`'s `shown` instead (`docs/settings.md#kept-alive`).
-- New icons go in `SOLAR_ICONS`, or they cost a request and a restyle.
-  `AppIcon` draws listed icons itself as the same `<span class="iconify
-  i-solar:…">` `<Icon>` renders; `<Icon>` is only the fallback. Its
-  per-instance setup re-sorted the list of every Iconify collection for
-  each icon, about 33 ms per Settings section at 6x.
-- New page code with timers or listeners: `onActivated` /
-  `onDeactivated`, since pages are kept alive.
 - New icons go in `SOLAR_ICONS`; that list's CSS is the only thing that
   draws icons. `AppIcon` renders the `<span class="iconify i-solar:…">`
   @nuxt/icon's `<Icon>` used to, and @nuxt/icon is no longer installed as
