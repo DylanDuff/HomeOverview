@@ -95,13 +95,11 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   app: {
     head: {
+      // Figtree ships with the page CSS (app/assets/css/fonts.css). Its
+      // upright latin file is preloaded so text doesn't wait on the CSS
+      // being parsed to start fetching it
       link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
-        },
+        { rel: 'preload', href: '/fonts/figtree-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
       ],
       // Flags the wall frame (data-frame, layout) and the lightweight
       // effects path (data-lite, no backdrop blur) for CSS before first

@@ -3,7 +3,8 @@ import type { ThemeId } from '#shared/types/theme'
 export interface ThemeDetails {
   label: string
   hint: string
-  // Google Fonts stylesheet beyond Figtree, loaded only while the theme is on
+  // Stylesheet for a typeface beyond Figtree (self-hosted in public/fonts/),
+  // loaded only while the theme is on
   font?: string
 }
 
@@ -18,7 +19,7 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   bauhaus: {
     label: 'Bauhaus',
     hint: 'Flat red, yellow and blue, heavy black rules and big geometric type. Reads from across the room.',
-    font: 'https://fonts.googleapis.com/css2?family=Jost:wght@400..700&display=swap',
+    font: '/fonts/jost.css',
   },
   gallery: { label: 'Gallery', hint: 'Your background photo, full screen, with the dashboard laid over it.' },
 }

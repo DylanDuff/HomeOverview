@@ -50,7 +50,10 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   styles is silently dropped there. Tailwind runs as the Vite plugin; the
   PostCSS plugin is incompatible with the Lightning CSS transformer.
 - Remote `@import url()` in CSS breaks Lightning CSS bundling — load external
-  stylesheets via `app.head.link` (Figtree is done this way).
+  stylesheets via `app.head.link`. Fonts are self-hosted instead
+  (`public/fonts/`; Figtree's `@font-face` in `assets/css/fonts.css`, a
+  theme's extra face as a `/fonts/*.css` in `THEME_DETAILS.font`), so the
+  first paint never waits on Google and the frame needs no internet.
 - Frame-only CSS: `<html data-frame>` is set before first paint by a head
   script (`nuxt.config` `app.head`) when `window.HomeHQ` exists. The frame's
   UA is a generic Android WebView, so don't sniff it. Use it for layout.

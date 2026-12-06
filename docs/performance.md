@@ -90,6 +90,10 @@ maths for layers whose weight is 0.
   it overlapping the server's fetch.
 - Live updates carry only real changes: `haLive.ts` drops a mapped
   state identical to the last one (`docs/live-sync.md#only-real-changes`).
+- No third-party request before first paint. Fonts are self-hosted
+  (`public/fonts/`, Figtree in the page CSS with its latin file
+  preloaded); Google Fonts' stylesheet used to block rendering on a DNS
+  lookup and two TLS handshakes.
 - Sky layers: still layers use `fps: 0` with `inputs`; keep `visible` in
   step with the shader; put any uniform-weighted term behind
   `if (u_weight > 0.0)`.
