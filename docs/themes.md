@@ -50,8 +50,11 @@ in the project's shared files.
    returning `photo` there; it gets the same settings and photo as Gallery.
    It lives in `shared/` because the server only rotates Unsplash photos
    while a `photo` theme is on.
-4. `THEME_DETAILS[id].font`, when set, is a Google Fonts stylesheet that
-   `app.vue` adds to the head only while that theme is on (Bauhaus: Jost).
+4. `THEME_DETAILS[id].font`, when set, is a self-hosted font stylesheet
+   (`public/fonts/<face>.css` with its `.woff2` files beside it) that
+   `app.vue` adds to the head only while that theme is on (Bauhaus:
+   `/fonts/jost.css`). To add a face, save the CSS Google Fonts serves to a
+   Chrome 106 user agent and its files, with the URLs pointed at `/fonts/`.
 5. Changes reach every open dashboard as a live update
    `{ kind: 'theme', theme }` on `/api/ha/stream`, which
    `plugins/haLive.client.ts` passes to `applyTheme()`. The stream's
