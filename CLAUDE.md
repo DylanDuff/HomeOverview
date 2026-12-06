@@ -91,8 +91,15 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - The composite blit deliberately reproduces the old separate-canvas look
   (layer texture = rgb·a, a²; emitted premultiplied). Don't "fix" it to a
   straight over without retuning — every glow would brighten.
-- Current budgets: clouds 0.25×/10fps, sun 0.5×/10fps, moon 0.75×/2fps,
-  stars 1×/10fps. Clouds are disabled via `CLOUDS_ENABLED` in SceneBackground.
+- Current budgets: clouds 0.25×/10fps, sun 0.5×/10fps, moon 0.75× (still:
+  `fps: 0` + `inputs`, redrawn only when its settings change), stars
+  1×/10fps. Clouds are disabled via `CLOUDS_ENABLED` in SceneBackground.
+- The loop sleeps on a timer until the next layer is due (no rAF every
+  vsync); layers with the same fps share slots, so they composite together.
+  The canvas itself is sized to the finest visible layer (0.5× by day, 1×
+  while stars show); the browser's bilinear upscale matches the blit.
+- Shader terms whose uniform weight is 0 (flares, altostratus, stratus) are
+  behind `if (u_x > 0.0)`: same output, less per-pixel work. Keep it that way.
 - Shared GLSL (hash/noise, precision header) lives in `app/utils/glslNoise.ts`
   and is interpolated into shader strings. Don't reintroduce the 2D
   `p * vec2(0.1031, 0.1030)` hash — it produces diagonal streaks.
@@ -287,6 +294,13 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `docs/settings.md`.
 - The settings page is SSR'd: branch templates on `useOnFrame()`, never
   `useKiosk().available` (server and frame would render different DOM).
+- The dashboard and Settings pages are kept alive (`app.vue` `NuxtPage`
+  `keepalive.include`), so switching between them re-shows the page instead
+  of rebuilding it; both chunks are preloaded on idle. Page code that sets
+  up timers or listeners uses `onActivated` / `onDeactivated`. Coming back
+  resets what a remount used to (dashboard scroll, first panel page, the
+  Settings section remounts via its `visit` key so it refetches).
+  Details: `docs/settings.md`.
 - Side panel page order is household-wide: `SIDE_PAGE_KEYS`
   (`shared/utils/sidePages.ts`), `GET/PUT /api/side-pages`, live
   `{ kind: 'pages' }` update, `stores/sidePages.ts`, Settings > Panel pages.
@@ -351,9 +365,13 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   directly: it appends `-linear`, or `-bold` when `bold` is set.
 - Linear is the default; `bold` is reserved for on/active states (active tab,
   light on).
-- New icons must be added to the `SolarIconName` union in `utils/solarIcons.ts`
-  (both `-linear` and `-bold` variants must exist). Browse names at
-  https://icon-sets.iconify.design/solar/.
+- New icons must be added to `SOLAR_ICONS` in `utils/solarIcons.ts` (both
+  `-linear` and `-bold` variants must exist). Browse names at
+  https://icon-sets.iconify.design/solar/. `modules/solarIconCss.ts` writes every
+  entry's CSS into the page stylesheet, so no icon is fetched from
+  `/api/_nuxt_icon` or styled at runtime (each runtime icon inserted a
+  `<style>` that restyled the page). An icon missing from the list still
+  works but costs a request and a restyle the first time it shows.
 
 ## Conventions
 

@@ -19,8 +19,12 @@ export interface SkyLayerOptions {
   // Layer buffer pixels per CSS pixel. Below 1 renders a smaller texture that
   // is upscaled (bilinear) when composited. Device pixel ratio is ignored.
   resolution: number
-  // Frame cap for this layer; slow layers don't need 60fps
+  // Frame cap for this layer; slow layers don't need 60fps. Layers with the
+  // same fps draw on the same frames, so they share one composite. 0 = a
+  // still layer, drawn only when `inputs` change (and on resize).
   fps: number
+  // Still layers (fps 0): whatever the draw reads; a change redraws it
+  inputs?: () => unknown
   // While false the layer is skipped entirely and dropped from the composite
   visible: MaybeRefOrGetter<boolean>
   // Runs once the GL program exists; returns the per-frame draw
@@ -37,10 +41,15 @@ interface BuiltLayer {
   uPixelRatio: WebGLUniformLocation | null
   draw: ShaderDraw
   dispose?: () => void
+  stopInputs?: () => void
   width: number
   height: number
   bornTs: number | null
   lastDrawTs: number | null
+  // fps slot (ts / interval, floored) of the last draw; aligns layers
+  lastSlot: number
+  // A still layer whose inputs changed, or any layer after a resize
+  dirty: boolean
 }
 
 interface RegisteredLayer {
@@ -106,6 +115,8 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
   let gl: WebGLRenderingContext | null = null
   let build: ((layer: RegisteredLayer) => void) | null = null
   let destroy: ((layer: RegisteredLayer) => void) | null = null
+  // Requests a draw on the next frame; a no-op until mounted
+  let wake: () => void = () => {}
 
   const renderer: SkyRenderer = {
     register(options) {
@@ -155,6 +166,7 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
       gl!.uniform2f(built.uResolution, built.width, built.height)
       gl!.uniform1f(built.uPixelRatio, resolution)
       built.lastDrawTs = null
+      built.dirty = true
     }
 
     build = (layer) => {
@@ -187,7 +199,7 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
         program, shaders, texture, framebuffer, aPos, draw, dispose,
         uResolution: g.getUniformLocation(program, 'u_resolution'),
         uPixelRatio: g.getUniformLocation(program, 'u_pixel_ratio'),
-        width: 0, height: 0, bornTs: null, lastDrawTs: null,
+        width: 0, height: 0, bornTs: null, lastDrawTs: null, lastSlot: -1, dirty: true,
       }
       sizeLayer(built, layer.options.resolution)
       g.bindFramebuffer(g.FRAMEBUFFER, framebuffer)
@@ -196,11 +208,19 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
 
       layer.built = built
       needsComposite = true
+      if (layer.options.inputs) {
+        built.stopInputs = watch(layer.options.inputs, () => {
+          built.dirty = true
+          wake()
+        })
+      }
+      wake()
     }
 
     destroy = (layer) => {
       const built = layer.built
       if (!built || !gl) return
+      built.stopInputs?.()
       built.dispose?.()
       gl.deleteFramebuffer(built.framebuffer)
       gl.deleteTexture(built.texture)
@@ -210,13 +230,36 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
       needsComposite = true
     }
 
+    // The canvas only needs the finest visible layer's resolution: with
+    // stars down (daytime: sun 0.5x, clouds 0.25x) a half-size canvas holds
+    // exactly what the blit would have drawn, and the browser upscales it
+    // with the same bilinear filter. Compositing a quarter of the pixels
+    // every frame instead of all of them.
+    let canvasScale = 1
+    function sizeCanvas() {
+      el.width = Math.max(1, Math.round(window.innerWidth * canvasScale))
+      el.height = Math.max(1, Math.round(window.innerHeight * canvasScale))
+    }
+
+    function fitCanvas() {
+      let scale = 0
+      for (const layer of layers.value) {
+        if (layer.built && toValue(layer.options.visible)) scale = Math.max(scale, layer.options.resolution)
+      }
+      scale = Math.min(scale || 1, 1)
+      if (scale === canvasScale) return
+      canvasScale = scale
+      sizeCanvas()
+      needsComposite = true
+    }
+
     function resize() {
-      el.width = window.innerWidth
-      el.height = window.innerHeight
+      sizeCanvas()
       for (const layer of layers.value) {
         if (layer.built) sizeLayer(layer.built, layer.options.resolution)
       }
       needsComposite = true
+      wake()
     }
 
     function renderLayer(built: BuiltLayer, ts: number) {
@@ -247,16 +290,27 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
       }
     }
 
+    // A layer is due once the clock enters a new slot of its fps. Slots are
+    // shared, so layers with the same fps draw (and composite) together.
+    // Half a frame of slack, since a frame's timestamp is its start.
+    const SLACK_MS = 8
+    const slotOf = (ts: number, fps: number) => Math.floor((ts + SLACK_MS) * fps / 1000)
+    const isDue = (built: BuiltLayer, fps: number, ts: number) =>
+      built.dirty || (fps > 0 && slotOf(ts, fps) !== built.lastSlot)
+
     function frame(ts: number) {
-      rafId = requestAnimationFrame(frame)
+      rafId = null
       const visible: BuiltLayer[] = []
 
       for (const layer of layers.value) {
         const built = layer.built
         if (!built || !toValue(layer.options.visible)) continue
         visible.push(built)
-        if (built.lastDrawTs === null || ts - built.lastDrawTs >= 1000 / layer.options.fps) {
+        const { fps } = layer.options
+        if (isDue(built, fps, ts)) {
           renderLayer(built, ts)
+          built.lastSlot = fps > 0 ? slotOf(ts, fps) : -1
+          built.dirty = false
           needsComposite = true
         }
       }
@@ -265,6 +319,49 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
         composite(visible)
         needsComposite = false
       }
+      schedule()
+    }
+
+    // Sleeps until the next layer is due instead of waking every display
+    // frame, then draws on an animation frame so output stays in step with
+    // the screen. Still layers wait for wake().
+    let running = false
+    let timer: ReturnType<typeof setTimeout> | null = null
+
+    function schedule() {
+      if (!running || timer !== null || rafId !== null) return
+      const now = performance.now()
+      let next = Infinity
+      for (const layer of layers.value) {
+        const built = layer.built
+        if (!built || !toValue(layer.options.visible)) continue
+        const { fps } = layer.options
+        if (built.dirty) next = now
+        else if (fps > 0) next = Math.min(next, (built.lastSlot + 1) * 1000 / fps - SLACK_MS)
+      }
+      if (next === Infinity) return
+      const wait = next - now
+      if (wait <= 16) rafId = requestAnimationFrame(frame)
+      else timer = setTimeout(() => {
+        timer = null
+        rafId = requestAnimationFrame(frame)
+      }, wait - 16)
+    }
+
+    // Something changed (a still layer's inputs, visibility, size): draw on
+    // the next frame rather than at the next scheduled slot
+    wake = () => {
+      if (!running) return
+      if (timer !== null) clearTimeout(timer)
+      timer = null
+      if (rafId === null) rafId = requestAnimationFrame(frame)
+    }
+
+    function stop() {
+      if (timer !== null) clearTimeout(timer)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      timer = null
+      rafId = null
     }
 
     for (const layer of layers.value) build(layer)
@@ -275,21 +372,23 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
     // way out clears whatever was last shown
     // Nothing to see while the kiosk screen is dimmed or off, so don't render
     const { screen } = useKiosk()
+    const visibility = computed(() => layers.value.map(l => Boolean(l.built) && toValue(l.options.visible)).join())
     const anyVisible = computed(() => screen.value === 'awake' && layers.value.some(l => toValue(l.options.visible)))
-    const stopWatch = watch([anyVisible, layers], ([visible]) => {
+    const stopWatch = watch([anyVisible, visibility], ([visible]) => {
       needsComposite = true
-      if (visible && rafId === null) {
-        rafId = requestAnimationFrame(frame)
-      } else if (!visible && rafId !== null) {
-        cancelAnimationFrame(rafId)
-        rafId = null
+      running = visible
+      fitCanvas()
+      if (visible) wake()
+      else {
+        stop()
         composite([])
       }
     }, { immediate: true })
 
     teardown = () => {
       stopWatch()
-      if (rafId !== null) cancelAnimationFrame(rafId)
+      running = false
+      stop()
       window.removeEventListener('resize', resize)
       for (const layer of layers.value) destroy!(layer)
       gl!.deleteBuffer(quadBuffer)
@@ -300,6 +399,7 @@ export function useSkyRenderer(canvas: Ref<HTMLCanvasElement | null>) {
       gl = null
       build = null
       destroy = null
+      wake = () => {}
     }
   })
 

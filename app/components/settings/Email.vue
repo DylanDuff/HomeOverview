@@ -22,10 +22,20 @@ async function unhide(address: string) {
   hidden.value = await $fetch<string[]>('/api/email/hidden', { method: 'POST', body: { address, hidden: false } })
 }
 
-// Connection status changes on the server: keep it current while open
+// Connection status changes on the server: keep it current while open.
+// Settings is kept alive (app.vue), so also stop while it's hidden.
 let statusTimer: ReturnType<typeof setInterval> | null = null
-onMounted(() => { statusTimer = setInterval(refresh, 10_000) })
-onBeforeUnmount(() => { if (statusTimer) clearInterval(statusTimer) })
+function startStatus() {
+  statusTimer ??= setInterval(refresh, 10_000)
+}
+function stopStatus() {
+  if (statusTimer) clearInterval(statusTimer)
+  statusTimer = null
+}
+onMounted(startStatus)
+onActivated(startStatus)
+onDeactivated(stopStatus)
+onBeforeUnmount(stopStatus)
 
 function statusText(account: EmailAccountView): string {
   const { state, error, syncedAt } = account.status

@@ -13,7 +13,8 @@ pnpm build && pnpm start
 
 ## Docs
 
-- [Settings page](docs/settings.md): sections, building blocks, adding a section
+- [Performance](docs/performance.md): what costs time on the frame, how it was measured, rules that keep it cheap
+- [Settings page](docs/settings.md): sections, building blocks, adding a section, why it and the dashboard are kept alive
 - [Email](docs/email.md): IMAP accounts, password encryption, live sync, the reader dialog, archive and long-press actions
 - [Seerr requests](docs/seerr.md): approve or decline media requests from the side panel
 - [Sonarr and Radarr](docs/arr.md): downloads, upcoming releases and recent imports on the Media page

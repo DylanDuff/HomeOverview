@@ -167,11 +167,15 @@ const FRAG = `
 
     // ── Altostratus (mid-level, behind cumulus) ────────────────────
     float vertResistAl = smoothstep(0.45, 0.0, uv.y) * 0.18;
-    vec2  pAl   = plane * 3.3 * u_scale + vec2(t * 0.006, t * 0.001) + vec2(3.5, 8.2);
-    float dAl   = altostratusDensity(pAl);
-    float thrAl = 0.44 + vertResistAl;
-    float alphaAl = (1.0 - exp(-max(0.0, dAl - thrAl) * 9.0)) * u_alto_opacity;
-    alphaAl *= smoothstep(0.0, 0.12, uv.y);
+    // Off in clear and sunny weather: skip its noise (the alpha is 0 either way)
+    float alphaAl = 0.0;
+    if (u_alto_opacity > 0.0) {
+      vec2  pAl   = plane * 3.3 * u_scale + vec2(t * 0.006, t * 0.001) + vec2(3.5, 8.2);
+      float dAl   = altostratusDensity(pAl);
+      float thrAl = 0.44 + vertResistAl;
+      alphaAl = (1.0 - exp(-max(0.0, dAl - thrAl) * 9.0)) * u_alto_opacity;
+      alphaAl *= smoothstep(0.0, 0.12, uv.y);
+    }
     vec3 colAl = mix(ambient, lightCol, 0.60);
 
     // ── Cumulus (low altitude, distinct puffs) ─────────────────────
@@ -193,11 +197,15 @@ const FRAG = `
     // Large scale, minimal warp — reads as a continuous veil rather than
     // distinct cloud shapes. Being in front means it progressively mutes
     // the layers below as stratusOpacity rises toward overcast/stormy.
-    float perspSt = 0.85 * u_scale;
-    vec2  pSt   = aUv * perspSt + vec2(t * 0.003, t * 0.0005) + vec2(12.0, 5.0);
-    float dSt   = stratusDensity(pSt);
-    float alphaSt = (1.0 - exp(-max(0.0, dSt - 0.36) * 7.0)) * u_stratus_opacity;
-    alphaSt *= smoothstep(0.0, 0.08, uv.y);
+    // Off except overcast and stormy: skip its noise (alpha 0 either way)
+    float alphaSt = 0.0;
+    if (u_stratus_opacity > 0.0) {
+      float perspSt = 0.85 * u_scale;
+      vec2  pSt   = aUv * perspSt + vec2(t * 0.003, t * 0.0005) + vec2(12.0, 5.0);
+      float dSt   = stratusDensity(pSt);
+      alphaSt = (1.0 - exp(-max(0.0, dSt - 0.36) * 7.0)) * u_stratus_opacity;
+      alphaSt *= smoothstep(0.0, 0.08, uv.y);
+    }
     // Mostly ambient and dimmed: the underside of a thick deck gets little
     // direct light, which is what makes overcast feel heavy
     vec3 colSt = mix(ambient, lightCol, 0.30) * 0.82;

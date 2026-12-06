@@ -2,6 +2,12 @@
 import type { SidePage } from "~/components/SidePager.vue";
 import type { SidePageKey } from "#shared/utils/sidePages";
 
+// Kept alive while Settings is open (app.vue's NuxtPage), so coming back
+// re-shows this page instead of rebuilding every section and panel page
+// from scratch (the slowest tap on the frame). Coming back still starts at
+// the top on the first panel page, as a fresh page did (onActivated below,
+// SidePager).
+
 // Page order is household-wide, set in Settings > Panel pages. Pages whose
 // integration isn't set up yet (Seerr…) are left out entirely.
 const { visibleOrder: pageOrder } = storeToRefs(useSidePagesStore())
@@ -40,6 +46,18 @@ const { dragging, handlers: handleEvents } = usePanelDrag(panel, panelOpen, () =
 onMounted(() => {
   requestAnimationFrame(() => requestAnimationFrame(() => { animated.value = true }))
 })
+
+const overview = ref<HTMLElement | null>(null)
+let shown = false
+onActivated(() => {
+  // The first activation is the mount itself
+  if (!shown) {
+    shown = true
+    return
+  }
+  if (overview.value) overview.value.scrollTop = 0
+  activePanel.value = pageOrder.value[0]!
+})
 </script>
 
 <template>
@@ -48,7 +66,7 @@ onMounted(() => {
       class="dashboard"
       :class="[`dashboard--${panelMode}`, { 'dashboard--narrow': panelMode === 'resize' && panelOpen, 'dashboard--animated': animated }]"
     >
-      <div class="overview-pane dashboard__main gap-10">
+      <div ref="overview" class="overview-pane dashboard__main gap-10">
         <SummaryHeader />
         <LatestUpdates />
         <News />
