@@ -64,6 +64,18 @@ maths for layers whose weight is 0.
   `onDeactivated`, since it's kept alive. Dashboard code reacts to
   `DashboardPage`'s `shown` instead (`docs/settings.md#kept-alive`).
 - New icons go in `SOLAR_ICONS`, or they cost a request and a restyle.
+  `AppIcon` draws listed icons itself as the same `<span class="iconify
+  i-solar:…">` `<Icon>` renders; `<Icon>` is only the fallback. Its
+  per-instance setup re-sorted the list of every Iconify collection for
+  each icon, about 33 ms per Settings section at 6x.
+- New page code with timers or listeners: `onActivated` /
+  `onDeactivated`, since pages are kept alive.
+- New icons go in `SOLAR_ICONS`; that list's CSS is the only thing that
+  draws icons. `AppIcon` renders the `<span class="iconify i-solar:…">`
+  @nuxt/icon's `<Icon>` used to, and @nuxt/icon is no longer installed as
+  a module: per instance it re-sorted the list of every Iconify collection
+  (about 33 ms per Settings section at 6x), and its client runtime was
+  about 40 KB of the first bundle.
 - Nothing should run on a timer or animation frame while the page is idle
   on a non-sky theme. If something must poll, do it server-side and push
   over the live stream.

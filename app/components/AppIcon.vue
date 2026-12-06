@@ -13,9 +13,15 @@ const props = withDefaults(
   { size: 16, bold: false },
 )
 
-const iconName = computed(() => `solar:${props.name}-${props.bold ? 'bold' : 'linear'}`)
+// Every SOLAR_ICONS rule (both styles) is already in the page's CSS
+// (modules/solarIconCss, which fails the build on a name the set lacks),
+// and `name` can only be one of them. So this renders the same <span>
+// @nuxt/icon's <Icon> did, without its runtime: per-icon name resolving
+// that re-sorted every Iconify collection, a stylesheet scan, watchers,
+// and ~40 KB of client code. Docs: docs/performance.md.
+const iconClass = computed(() => `i-solar:${props.name}-${props.bold ? 'bold' : 'linear'}`)
 </script>
 
 <template>
-  <Icon :name="iconName" :size="`${props.size}px`" />
+  <span :class="['iconify', iconClass]" aria-hidden="true" :style="{ fontSize: `${props.size}px` }" />
 </template>
