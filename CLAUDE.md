@@ -364,7 +364,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 - Solar set via `@nuxt/icon` + local `@iconify-json/solar` (served by our own
   server, no internet needed). Always use `<AppIcon name="…" />`, never `<Icon>`
-  directly: it appends `-linear`, or `-bold` when `bold` is set.
+  directly: it appends `-linear`, or `-bold` when `bold` is set, and
+  renders listed icons as a plain span (no `<Icon>` runtime).
 - Linear is the default; `bold` is reserved for on/active states (active tab,
   light on).
 - New icons must be added to `SOLAR_ICONS` in `utils/solarIcons.ts` (both
