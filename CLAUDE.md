@@ -144,6 +144,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `todo/item/subscribe` per list (lists created later subscribe on their
   first `state_changed`). Reconnects with 1s→30s backoff, and a 30s `ping`
   heartbeat drops half-open sockets. The HA token stays server-side.
+  Updates whose mapped value didn't change (attribute churn) aren't sent.
 - `GET /api/ha/stream` is SSE: a snapshot of everything known on connect,
   then `update` events (`HomeUpdate` in `shared/types/home.ts`), keepalive
   ping every 25s, `X-Accel-Buffering: no` for proxies.
