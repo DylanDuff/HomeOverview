@@ -127,7 +127,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `build.cssTarget`. Details: `docs/responsive.md`.
 - `plugins/linkPopover.client.ts` intercepts every external `<a>` click
   (capture phase) and opens `LinkPopover` instead of navigating. Opt out per
-  link with `data-no-popover`.
+  link with `data-no-popover`. A `pointerdown` on such a link prefetches
+  its preview (`useLinkPopover().prefetch`, used once by the next open).
 - `/api/preview?url=` decides the mode: `reader` (Readability via linkedom),
   `iframe` (no article but no X-Frame-Options / restrictive frame-ancestors),
   else `fallback` (QR code via uqr). It refuses private/LAN hosts because the

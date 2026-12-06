@@ -84,6 +84,10 @@ maths for layers whose weight is 0.
   page to be styled and laid out before Vue's update can paint. Defer
   scroll fix-ups with `afterPaint()` (`app/utils/afterPaint.ts`). A
   `scrollIntoView` there cost 60 to 110 ms per Settings tap at 6x.
+- Dialogs that load content start the request on `pointerdown`, not on
+  the click: the email reader (`useEmailReader().prefetch`) and the link
+  reader (`useLinkPopover().prefetch`). A press lasts about 100 ms, all of
+  it overlapping the server's fetch.
 - Sky layers: still layers use `fps: 0` with `inputs`; keep `visible` in
   step with the shader; put any uniform-weighted term behind
   `if (u_weight > 0.0)`.
