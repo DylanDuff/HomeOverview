@@ -47,7 +47,13 @@ const actionsFor = computed(() => emails.value.find(item => item.id === actionsI
             <span v-if="group.unread" class="email-group__count">{{ group.unread }} new</span>
           </header>
           <ul v-if="group.emails.length" class="email-list">
-            <EmailItem v-for="item in group.emails" :key="item.id" :email="item" v-on="press(item.id)" />
+            <EmailItem
+              v-for="item in group.emails"
+              :key="item.id"
+              :email="item"
+              v-on="press(item.id)"
+              @pointerdown="reader.prefetch(item)"
+            />
           </ul>
           <p v-else class="email-group__empty">Nothing new</p>
         </section>

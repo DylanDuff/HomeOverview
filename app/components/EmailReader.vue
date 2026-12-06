@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import type { EmailBody, EmailEdit } from '#shared/types/email'
+import type { EmailBody, EmailEdit, EmailThreadMessage } from '#shared/types/email'
 
-// Tap an inbox row to read it here, like a news story in LinkPopover. Only
-// what the sender wrote is shown, as chat bubbles (one per paragraph): the
-// server cuts quoted replies and signatures (server/utils/emailBody.ts), so
-// there's no thread view. Opening marks it read; Archive and Mark unread
+// Tap an inbox row to read it here, like a news story in LinkPopover. The
+// message and the replies it quotes show as a short chat
+// (EmailChatMessage), split and cleaned on the server
+// (server/utils/emailBody.ts), opened scrolled to the newest at the
+// bottom. Opening marks it read; Archive and Mark unread
 // act on every copy (useEmailStore().edit) and close the dialog. Links
 // open in LinkPopover, which stacks above this. Docs: docs/email.md.
-const { email, close } = useEmailReader()
+const { email, close, loadBody } = useEmailReader()
 const store = useEmailStore()
 
 const body = ref<EmailBody | null>(null)
+const scroller = ref<HTMLElement | null>(null)
 const loading = ref(false)
 const busy = ref(false)
 const error = ref<string | null>(null)
@@ -33,13 +35,14 @@ watch(() => email.value?.id, async (id) => {
   if (!id) return
   const opened = email.value!
   if (opened.unread) {
-    opened.unread = false
-    store.edit(opened, 'read').catch(() => {})
+    store.edit({ ...opened }, 'read').catch(() => {})
+    // Every copy is read now, so Mark unread knows what to undo
+    email.value = { ...opened, unread: false, copies: opened.copies?.map(copy => ({ ...copy, unread: false })) }
   }
 
   loading.value = true
   try {
-    const result = await $fetch<EmailBody>('/api/email/body', { query: { id } })
+    const result = await loadBody(id)
     // Ignore a slow response for a message that's since been closed
     if (id === email.value?.id) body.value = result
   }
@@ -50,6 +53,16 @@ watch(() => email.value?.id, async (id) => {
     if (id === email.value?.id) loading.value = false
   }
 })
+
+// Newest at the bottom, like a chat: once the thread has rendered, and
+// again next frame in case layout (fonts, the open transition) moved it
+watch([body, scroller], () => {
+  const scrollToEnd = () => {
+    if (scroller.value) scroller.value.scrollTop = scroller.value.scrollHeight
+  }
+  scrollToEnd()
+  requestAnimationFrame(scrollToEnd)
+}, { flush: 'post' })
 
 async function act(change: EmailEdit) {
   if (!email.value) return
@@ -68,6 +81,11 @@ async function act(change: EmailEdit) {
   }
 }
 
+// Older messages: "Name <address>" and the date their quote header gave
+function fromOf(message: EmailThreadMessage): string {
+  return message.name && message.address ? `${message.name} <${message.address}>` : (message.name ?? message.address ?? '')
+}
+
 function messageOf(failure: unknown, fallback: string): string {
   return (failure as { data?: { message?: string } }).data?.message ?? fallback
 }
@@ -80,33 +98,39 @@ function messageOf(failure: unknown, fallback: string): string {
       <ReaderDialogButton icon="letter-unread" label="Mark unread" show-label :disabled="busy" @click="act('unread')" />
     </template>
 
-    <div v-if="email" class="email-reader">
-      <div class="email-reader__message">
-        <EmailAvatar :from="email.from" size="lg" />
-        <div class="email-reader__column">
-          <div class="email-reader__sender">
-            <span class="email-reader__name">{{ senderName(email.from) }}</span>
-            <span class="email-reader__meta">{{ [senderAddress(email.from), received].filter(Boolean).join(' · ') }}</span>
+    <div v-if="email" ref="scroller" class="email-reader">
+      <div class="email-reader__thread">
+        <div v-if="loading" class="email-reader__loading" aria-label="Loading">
+          <EmailAvatar :from="email.from" :logo="email.logo" size="lg" />
+          <div class="email-reader__skeletons">
+            <div v-for="width in ['70%', '90%', '45%']" :key="width" class="email-reader__skeleton" :style="{ width }" />
           </div>
-
-          <div v-if="loading" class="email-reader__bubbles" aria-label="Loading">
-            <div v-for="width in ['70%', '90%', '45%']" :key="width" class="email-reader__bubble email-reader__bubble--loading" :style="{ width }" />
-          </div>
-
-          <div v-else-if="body" class="email-reader__bubbles">
-            <p v-for="(paragraph, index) in body.paragraphs" :key="index" class="email-reader__bubble">
-              <template v-for="(span, spanIndex) in paragraph" :key="spanIndex">
-                <a v-if="span.href" :href="span.href" class="email-reader__link">{{ span.text }}</a>
-                <template v-else>{{ span.text }}</template>
-              </template>
-            </p>
-            <p v-if="!body.paragraphs.length" class="email-reader__note">This email has no text.</p>
-          </div>
-
-          <p v-if="body?.truncated" class="email-reader__note">The rest of this email is too long to show here.</p>
-          <p v-else-if="body?.trimmed" class="email-reader__note">Earlier replies and signature hidden</p>
-          <p v-if="error" class="email-reader__error">{{ error }}</p>
         </div>
+
+        <template v-else-if="body">
+          <p v-if="body.trimmed" class="email-reader__note">Older messages and signatures hidden</p>
+          <template v-for="(message, index) in body.messages" :key="index">
+            <EmailChatMessage
+              v-if="index < body.messages.length - 1"
+              :from="fromOf(message)"
+              :meta="message.date"
+              :mine="message.mine"
+              :paragraphs="message.paragraphs"
+            />
+            <EmailChatMessage
+              v-else
+              :from="email.from"
+              :logo="email.logo"
+              :meta="[senderAddress(email.from), received].filter(Boolean).join(' · ')"
+              :mine="false"
+              :paragraphs="message.paragraphs"
+            />
+          </template>
+          <p v-if="!body.messages.length" class="email-reader__note">This email has no text.</p>
+          <p v-if="body.truncated" class="email-reader__note">The rest of this email is too long to show here.</p>
+        </template>
+
+        <p v-if="error" class="email-reader__error">{{ error }}</p>
       </div>
     </div>
   </ReaderDialog>
@@ -120,91 +144,43 @@ function messageOf(failure: unknown, fallback: string): string {
   overscroll-behavior: contain;
 }
 
-.email-reader__message {
+.email-reader__thread {
   display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  max-width: 46rem;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: 50rem;
   margin: 0 auto;
 }
 
-.email-reader__column {
+.email-reader__loading {
+  display: flex;
+  gap: 0.85rem;
+}
+
+.email-reader__skeletons {
   flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-}
-
-.email-reader__sender {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.2rem 0 0.1rem 0.25rem;
-}
-
-.email-reader__name {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--ink-100);
-}
-
-.email-reader__meta {
-  font-size: var(--text-xs);
-  color: var(--ink-50);
-  overflow-wrap: anywhere;
-}
-
-/* Incoming chat bubbles: grouped, with the corners on the sender's side
-   tucked in between bubbles */
-.email-reader__bubbles {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 0.25rem;
+  padding-top: 3.2rem;
 }
 
-.email-reader__bubble {
-  max-width: 100%;
-  margin: 0;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--bubble-edge);
+.email-reader__skeleton {
+  height: 2.9rem;
   border-radius: var(--radius-2xl);
   background: var(--bubble);
-  color: var(--ink-90);
-  font-size: var(--text-base);
-  line-height: 1.45;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-
-  &:not(:first-child) {
-    border-top-left-radius: var(--radius-sm);
-  }
-
-  &:not(:last-child) {
-    border-bottom-left-radius: var(--radius-sm);
-  }
-}
-
-.email-reader__bubble--loading {
-  height: 2.9rem;
   animation: email-reader-pulse 1.5s ease-in-out infinite;
 }
 
-.email-reader__link {
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .email-reader__note {
-  margin: 0.25rem 0 0 0.25rem;
+  margin: 0;
   font-size: var(--text-xs);
+  text-align: center;
   color: var(--ink-40);
 }
 
 .email-reader__error {
-  margin: 0.25rem 0 0 0.25rem;
+  margin: 0;
   font-size: var(--text-sm);
   color: var(--danger);
 }
@@ -217,10 +193,6 @@ function messageOf(failure: unknown, fallback: string): string {
 @media (width < 48rem) {
   .email-reader {
     padding: 1.25rem 1rem 2rem;
-  }
-
-  .email-reader__message {
-    gap: 0.6rem;
   }
 }
 </style>

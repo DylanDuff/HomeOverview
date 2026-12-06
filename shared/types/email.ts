@@ -1,3 +1,5 @@
+import type { SenderLogo } from '#shared/utils/senderLogos'
+
 // The inbox shown on the dashboard's Email page and counted in its header,
 // synced from the household's IMAP accounts (Settings > Email).
 export interface Email {
@@ -5,6 +7,9 @@ export interface Email {
   id: string
   subject: string
   from: string // "Name <address>" or just the address
+  // A bundled logo for an authenticated well-known sender
+  // (shared/utils/senderLogos.ts); initials otherwise
+  logo?: SenderLogo
   // The start of the message, one line
   summary: string
   receivedAt?: string // ISO 8601
@@ -73,16 +78,28 @@ export interface EmailAccountsResponse {
   accounts: EmailAccountView[]
 }
 
-// A message's text for the reader (GET /api/email/body), as paragraphs of
-// plain text and links. Built server-side from the text/plain part (or the
-// HTML one) so the page never renders mail HTML. Newlines inside a span are
-// line breaks.
+// A message's text for the reader (GET /api/email/body) as a short chat:
+// the newest message last, and the replies quoted under it before it.
+// Built server-side from the text/plain part (or the HTML one) so the page
+// never renders mail HTML.
 export interface EmailBody {
-  paragraphs: EmailSpan[][]
-  // Quoted replies, a forwarded header or a signature were cut off
+  messages: EmailThreadMessage[] // oldest first
+  // Signatures, stray quotes or older messages were cut off
   trimmed: boolean
-  // Too long: only the start is shown
+  // The newest message is too long: only its start is shown
   truncated: boolean
+}
+
+// One message in the thread. The newest has no name, address or date: it's
+// the email's own sender (Email.from / receivedAt).
+export interface EmailThreadMessage {
+  name?: string
+  address?: string
+  date?: string // as the quote header wrote it, e.g. "Fri, 5 Dec 2026 at 7:12 pm"
+  // Sent from one of the household's accounts
+  mine: boolean
+  // Paragraphs of text and links. Newlines inside a span are line breaks.
+  paragraphs: EmailSpan[][]
 }
 
 export interface EmailSpan {

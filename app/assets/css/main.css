@@ -70,6 +70,10 @@
   /* Chat bubbles in the email reader: fill and outline */
   --bubble: var(--ink-10);
   --bubble-edge: transparent;
+  /* The household's own replies */
+  --bubble-mine: rgba(var(--accent-rgb), 0.3);
+  --bubble-mine-edge: transparent;
+  --on-bubble-mine: var(--ink-100);
 
   /* Chosen option in a segmented control */
   --selected: var(--ink-20);
