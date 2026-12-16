@@ -55,6 +55,7 @@ function plural(n: number, word: string) {
 .summary-greeting {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
+  font-style: var(--display-style);
   letter-spacing: var(--display-tracking);
 }
 </style>

@@ -14,6 +14,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `night`   | Night | Near-black, dim amber text, nothing brighter than about 80% |
 | `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
+| `christmas` | Christmas | Pine green, cream ink, cranberry today, gold lights, Playfair Display italic greeting, a string of bulbs along the top and falling snow |
 
 The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
 in the project's shared files.
@@ -53,7 +54,7 @@ in the project's shared files.
 4. `THEME_DETAILS[id].font`, when set, is a self-hosted font stylesheet
    (`public/fonts/<face>.css` with its `.woff2` files beside it) that
    `app.vue` adds to the head only while that theme is on (Bauhaus:
-   `/fonts/jost.css`). To add a face, save the CSS Google Fonts serves to a
+   `/fonts/jost.css`, Christmas: `/fonts/playfair-display.css`). To add a face, save the CSS Google Fonts serves to a
    Chrome 106 user agent and its files, with the URLs pointed at `/fonts/`.
 5. Changes reach every open dashboard as a live update
    `{ kind: 'theme', theme }` on `/api/ha/stream`, which
@@ -113,10 +114,11 @@ QR code and the live-site iframe background stay white.
 | `--radius-pill`, `--radius-round`       | Fully rounded ends (999px) and circles (50%)           |
 | `--media-on`, `--media-on-edge`         | Playing media tile's fill and edge (default: `--media-rgb` tint) |
 | `--font-body`, `--font-display`         | Body face (Figtree), and the header greeting's         |
-| `--display-weight`, `--display-tracking` | Greeting weight and letter spacing                    |
+| `--display-weight`, `--display-style`, `--display-tracking` | Greeting weight, style (`italic` in Christmas) and letter spacing |
 | `--rule`, `--rule-width`                | Rule under section labels (Latest updates, News)       |
 | `--priority-mark`, `--priority-mark-pad` | Highlighter behind summary priority phrases (`none` = weight only) |
-| `--page-texture`                        | Image or gradient over `--page-bg` on `body` (Bauhaus's band) |
+| `--page-texture`                        | Image or gradient over `--page-bg` on `body` (Bauhaus's band, Christmas's bulbs) |
+| `--ambient-motion`                      | `animation-play-state` for decorative loops (Christmas's snow): `paused` under `data-lite` and `prefers-reduced-motion` |
 | `--photo-scrim`, `--photo-scrim-narrow`, `--photo-text-shadow` | Photo themes: shade over the photo (wide / under 48rem) and text shadow |
 
 ### Frame constraints
@@ -136,6 +138,23 @@ The wall frame is Chrome 106 (Android 8.1 WebView):
   it's relative to and fails the build). Set it on the real property, as
   `linen.css` does for `body`. Textures are pre-rendered tiles, not SVG
   filters, so they cost nothing per frame.
+- Decorative animation (Christmas's snow) moves by `transform` only, so
+  the compositor scrolls a layer it already has and nothing repaints, and
+  takes its `animation-play-state` from `--ambient-motion`. That is
+  `paused` under `data-lite` (the frame by default), so the frame keeps
+  the still picture and does no per-frame work.
+
+### Christmas snow
+
+Two pre-rendered tiles, `app/assets/textures/snow-far.png` (384px, small
+faint flakes) and `snow-near.png` (512px, fewer larger ones), sit on
+`body::before` and `body::after` at `z-index: -1`: over body's background,
+under everything in it, and never in the way of a tap
+(`pointer-events: none`). Each layer starts one tile above the viewport
+and falls exactly one tile per loop (40s and 22s), so the repeat is
+seamless. Regenerate the tiles with any script that draws soft white
+dots that wrap at the edges; they're small enough that Vite inlines the
+far one.
 
 ### Reader popover
 

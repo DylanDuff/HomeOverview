@@ -62,6 +62,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `liteEffects()` in `shared/utils/effects.ts`, Settings > Appearance).
   Backdrop blur goes through `--glass-blur` / `--scrim-blur`, which are
   `none` under `data-lite` (tint only); never a literal `backdrop-filter`.
+  Decorative loops use `animation-play-state: var(--ambient-motion)`.
   Details: `docs/kiosk.md`.
 
 ## Scene Background
@@ -343,7 +344,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `font` = a stylesheet loaded only while it's on).
 - Themes: Sky (`default`), Ink (was `paper` until Dec 2026; the stored
   value moved to key `theme-id` with a one-time paper→ink migration),
-  Paper, Linen, Night, Bauhaus, Gallery.
+  Paper, Linen, Night, Bauhaus, Gallery, Christmas (falling snow, paused
+  through `--ambient-motion` under `data-lite`).
 - Background photo: one household setting for every `photo` theme
   (Gallery today). Upload, one Unsplash photo, or Unsplash search results
   rotated on a timer (`server/utils/backdrop.ts`, only calls Unsplash

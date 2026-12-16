@@ -55,8 +55,9 @@ instead:
 ## Performance mode (effects)
 
 Costly effects are tokens in `main.css` that `:root[data-lite]` turns off:
-`--glass-blur` (side panel, settings cards) and `--scrim-blur` (link
-popover, control overlay). Whether `data-lite` is set depends on the
+`--glass-blur` (side panel, settings cards), `--scrim-blur` (link
+popover, control overlay) and `--ambient-motion` (pauses Christmas's
+falling snow). Whether `data-lite` is set depends on the
 device's performance mode, Settings > Appearance > Performance
 (`effects` in `stores/settings.ts`, per device because it's about the
 hardware):

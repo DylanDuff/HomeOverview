@@ -22,5 +22,10 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
     font: '/fonts/jost.css',
   },
   gallery: { label: 'Gallery', hint: 'Your background photo, full screen, with the dashboard laid over it.' },
+  christmas: {
+    label: 'Christmas',
+    hint: 'Pine green with cranberry and gold, a string of lights and falling snow. The snow holds still on the wall frame and in Fast performance mode.',
+    font: '/fonts/playfair-display.css',
+  },
 }
 
