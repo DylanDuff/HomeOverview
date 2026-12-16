@@ -2,7 +2,7 @@
 // Assistant select entity (MQTT), so a new theme only needs adding here, a
 // [data-theme] block in app/assets/css/themes/ and an entry in
 // app/utils/themes.ts. See docs/themes.md.
-export const THEMES = ['default', 'ink', 'paper', 'linen', 'night', 'bauhaus', 'gallery'] as const
+export const THEMES = ['default', 'ink', 'paper', 'linen', 'night', 'bauhaus', 'gallery', 'christmas'] as const
 
 export type ThemeId = typeof THEMES[number]
 
@@ -27,6 +27,7 @@ const THEME_BACKDROPS: Record<ThemeId, ThemeBackdrop> = {
   night: 'none',
   bauhaus: 'none',
   gallery: 'photo',
+  christmas: 'none',
 }
 
 export function themeBackdrop(theme: ThemeId): ThemeBackdrop {

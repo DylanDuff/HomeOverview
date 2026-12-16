@@ -1,0 +1,128 @@
+/* Christmas: pine green with cream ink, cranberry for today, gold for
+   lights that are on, an italic serif greeting (Playfair Display, loaded
+   only while this theme is on: THEME_DETAILS.christmas.font) and a string
+   of coloured bulbs along the top edge. No sky.
+
+   Snow: two pre-rendered tiles (textures/snow-*.png) on body's ::before and
+   ::after, fixed behind the page content. Each layer is one element
+   that moves by transform only, so the compositor scrolls it without
+   repainting; the loop is exactly one tile tall, so it never jumps. Its
+   play state is --ambient-motion, paused under data-lite (the frame by
+   default) and prefers-reduced-motion: the snow is still there, it just
+   doesn't fall. See docs/themes.md. */
+:root[data-theme="christmas"] {
+  --ink-rgb: 247, 240, 226;
+  --inverse-rgb: 16, 40, 31;
+  --color-scheme: dark;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --display-style: italic;
+  --display-weight: 500;
+  --rule: rgba(240, 192, 90, 0.35);
+
+  --radius-sm: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
+
+  --page-bg: rgb(16, 46, 36);
+  /* Bulbs along the top (red, gold, green, blue), then a soft glow under
+     them. Sizes and positions are on body below */
+  --page-texture:
+    radial-gradient(ellipse 4px 6px at 50% 12px, rgb(230, 72, 74) 90%, transparent),
+    radial-gradient(ellipse 4px 6px at 50% 15px, rgb(246, 200, 96) 90%, transparent),
+    radial-gradient(ellipse 4px 6px at 50% 12px, rgb(120, 206, 140) 90%, transparent),
+    radial-gradient(ellipse 4px 6px at 50% 15px, rgb(120, 180, 240) 90%, transparent),
+    radial-gradient(ellipse 60% 200px at 50% 0, rgba(246, 200, 96, 0.08), transparent);
+  --surface: rgb(20, 54, 43);
+  --surface-popover: rgba(18, 50, 40, 0.96);
+  --surface-edge: rgba(247, 240, 226, 0.12);
+  --scrim: rgba(4, 18, 13, 0.55);
+  --shadow-card: none;
+
+  --glass: rgba(10, 34, 26, 0.55);
+  --glass-edge: rgba(247, 240, 226, 0.12);
+  --glass-outline: transparent;
+  --tile: rgba(247, 240, 226, 0.07);
+  --tile-edge: rgba(247, 240, 226, 0.05);
+  --tile-on: rgba(240, 192, 90, 0.2);
+  --tile-on-edge: rgba(240, 192, 90, 0.3);
+  --tile-on-icon: rgb(246, 204, 110);
+  --tile-on-text: rgb(247, 240, 226);
+  --tile-on-detail: rgba(246, 204, 110, 0.85);
+  --media-rgb: 170, 214, 228;
+  --bubble-mine: rgba(214, 62, 70, 0.4);
+  --selected: rgba(247, 240, 226, 0.16);
+  --on-selected: rgb(247, 240, 226);
+
+  --accent-rgb: 214, 62, 70;
+  --on-accent: rgb(255, 255, 255);
+  --control-accent: rgb(240, 192, 90);
+  --level-fill: rgb(246, 214, 150);
+  --on-level-fill: rgb(70, 46, 10);
+  --level-track: rgba(247, 240, 226, 0.12);
+  --danger-rgb: 255, 140, 120;
+  --rain: rgba(170, 214, 228, 0.85);
+  --link: rgb(240, 200, 120);
+  --calendar-1: rgb(226, 84, 88);
+  --calendar-2: rgb(240, 192, 90);
+  --calendar-3: rgb(170, 214, 228);
+  --calendar-4: rgb(140, 200, 150);
+  --calendar-5: rgb(200, 150, 210);
+
+  /* Gold underline under the summary's priority phrases */
+  --priority-mark: linear-gradient(transparent 72%, rgba(240, 192, 90, 0.45) 72%);
+}
+
+:root[data-theme="christmas"] body {
+  background-size: 120px 24px, 120px 24px, 120px 24px, 120px 24px, 100% 100%;
+  background-position: 0 0, 30px 0, 60px 0, 90px 0, 0 0;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+}
+
+/* The two snow layers. z-index -1 puts them over body's background but
+   under everything in it. Each starts one tile above the viewport and
+   falls one tile; url() can't sit in a custom property, so the tiles are
+   set here. */
+:root[data-theme="christmas"] body::before,
+:root[data-theme="christmas"] body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: var(--ambient-motion);
+}
+:root[data-theme="christmas"] body::before {
+  top: -384px;
+  bottom: 0;
+  background-image: url("../../textures/snow-far.png");
+  opacity: 0.7;
+  animation-name: christmas-snow-far;
+  animation-duration: 40s;
+}
+:root[data-theme="christmas"] body::after {
+  top: -512px;
+  bottom: 0;
+  background-image: url("../../textures/snow-near.png");
+  opacity: 0.85;
+  animation-name: christmas-snow-near;
+  animation-duration: 22s;
+}
+
+@keyframes christmas-snow-far {
+  to {
+    transform: translateY(384px);
+  }
+}
+@keyframes christmas-snow-near {
+  to {
+    transform: translateY(512px);
+  }
+}

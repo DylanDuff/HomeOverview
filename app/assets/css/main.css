@@ -105,6 +105,7 @@
   --font-body: var(--font-figtree);
   --font-display: var(--font-body);
   --display-weight: 400;
+  --display-style: normal;
   --display-tracking: normal;
   /* Rule under section labels (Latest updates, News) */
   --rule: var(--ink-10);
@@ -119,6 +120,9 @@
   --photo-text-shadow: none;
   /* Page texture over --page-bg (an image or gradient), e.g. Linen's weave */
   --page-texture: none;
+  /* Decorative looping animations (Christmas's snow): an
+     animation-play-state, paused on the lightweight path (below) */
+  --ambient-motion: running;
 
   /* Corner shapes beyond Tailwind's --radius-* scale (which themes may
      also override): fully rounded ends, and circles */
@@ -149,6 +153,12 @@
 :root[data-lite] {
   --glass-blur: none;
   --scrim-blur: none;
+  --ambient-motion: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ambient-motion: paused;
+  }
 }
 
 body {

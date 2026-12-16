@@ -22,9 +22,9 @@ const PANEL_OPTIONS: { value: PanelMode, label: string, hint: string }[] = [
   { value: 'resize', label: 'Resize', hint: 'The page narrows to make room.' },
 ]
 const EFFECTS_OPTIONS: { value: EffectsMode, label: string, hint: string }[] = [
-  { value: 'off', label: 'Off', hint: 'Every effect, including frosted glass on the wall frame.' },
-  { value: 'auto', label: 'Auto', hint: 'Frosted glass everywhere except the wall frame.' },
-  { value: 'fast', label: 'Fast', hint: 'Plain tints instead of frosted glass. Lightest on the GPU.' },
+  { value: 'off', label: 'Off', hint: 'Every effect, including frosted glass and falling snow on the wall frame.' },
+  { value: 'auto', label: 'Auto', hint: 'Frosted glass and falling snow everywhere except the wall frame.' },
+  { value: 'fast', label: 'Fast', hint: 'Plain tints instead of frosted glass, and the snow holds still. Lightest on the GPU.' },
 ]
 
 // The hint for whichever option is selected
