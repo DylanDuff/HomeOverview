@@ -14,7 +14,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `night`   | Night | Near-black, dim amber text, nothing brighter than about 80% |
 | `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
-| `christmas` | Christmas | Pine green, cream ink, cranberry today, gold lights, Playfair Display italic greeting, a string of bulbs along the top and falling snow |
+| `christmas` | Christmas | Pine green, cream ink, Playfair Display italic greeting, twinkling garland, falling snow, snowdrift, bauble tiles, holly, countdown to Christmas Day, festive icons |
 
 The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
 in the project's shared files.
@@ -24,7 +24,7 @@ in the project's shared files.
 | Piece                                   | File                                   |
 | --------------------------------------- | -------------------------------------- |
 | Theme ids, `ThemeId`, `isThemeId()`     | `shared/types/theme.ts`                |
-| Label, hint, extra font per theme       | `app/utils/themes.ts` (`THEME_DETAILS`) |
+| Label, hint, extra font, icon swaps per theme | `app/utils/themes.ts` (`THEME_DETAILS`) |
 | Backdrop per theme (`sky` / `photo` / `none`), `themeBackdrop()` | `shared/types/theme.ts` |
 | Default tokens                          | `app/assets/css/main.css` (`:root`)    |
 | Theme overrides                         | `app/assets/css/themes/<id>.css`       |
@@ -117,6 +117,7 @@ QR code and the live-site iframe background stay white.
 | `--display-weight`, `--display-style`, `--display-tracking` | Greeting weight, style (`italic` in Christmas) and letter spacing |
 | `--rule`, `--rule-width`                | Rule under section labels (Latest updates, News)       |
 | `--priority-mark`, `--priority-mark-pad` | Highlighter behind summary priority phrases (`none` = weight only) |
+| `--decor-top`                           | Extra room above the dashboard and Settings for decoration along the top edge (Christmas's garland: 14px) |
 | `--page-texture`                        | Image or gradient over `--page-bg` on `body` (Bauhaus's band, Christmas's bulbs) |
 | `--ambient-motion`                      | `animation-play-state` for decorative loops (Christmas's snow): `paused` under `data-lite` and `prefers-reduced-motion` |
 | `--photo-scrim`, `--photo-scrim-narrow`, `--photo-text-shadow` | Photo themes: shade over the photo (wide / under 48rem) and text shadow |
@@ -144,7 +145,27 @@ The wall frame is Chrome 106 (Android 8.1 WebView):
   `paused` under `data-lite` (the frame by default), so the frame keeps
   the still picture and does no per-frame work.
 
-### Christmas snow
+### Christmas
+
+Pieces beyond tokens, all only while the theme is on:
+
+| Piece | Where |
+| ----- | ----- |
+| Garland with twinkling bulbs, snowdrift (dashboard only, so Settings' bottom stays readable) | `ChristmasDecor.vue`, rendered by `app.vue`; tiles `app/assets/textures/garland*.svg`, `snowdrift.svg` |
+| "9 sleeps till Christmas" (then New Year, then next Christmas) | `ChristmasCountdown.vue` in `SummaryHeader`, on `useDateTime().now` |
+| Lights on = gold baubles with a hanger cap, playing media = cranberry bauble | `--tile-on` / `--media-on` gradients, `.light-control--on::before` in `christmas.css` |
+| Holly on the side panel's corner | `.action-items-sidebar::before` in `christmas.css` (`textures/holly.svg`) |
+| Festive icons: star for lights, stars with the moon, a snowflake for snow | `THEME_DETAILS.christmas.icons`, applied by `AppIcon` |
+
+The bulbs twinkle by fading two glow layers in turn (opacity only). Like
+the snow they take `--ambient-motion`, so on the frame, in Fast mode and
+under reduced motion they stay lit and still.
+
+Icon swaps apply everywhere an icon shows (Settings included), so only map
+icons whose meaning survives the swap. Both names must be in
+`SOLAR_ICONS`.
+
+#### Snow
 
 Two pre-rendered tiles, `app/assets/textures/snow-far.png` (384px, small
 faint flakes) and `snow-near.png` (512px, fewer larger ones), sit on

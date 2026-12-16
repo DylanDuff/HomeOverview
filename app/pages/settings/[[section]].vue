@@ -116,7 +116,7 @@ onDeactivated(() => {
 .settings-page {
   flex-direction: row;
   gap: 2rem;
-  padding: 1.5rem 0 0 1.5rem;
+  padding: calc(1.5rem + var(--decor-top)) 0 0 1.5rem;
   color: var(--ink-90);
 }
 
@@ -208,7 +208,7 @@ onDeactivated(() => {
     gap: 0;
     height: auto;
     min-height: 100vh;
-    padding: 1rem 0 0;
+    padding: calc(1rem + var(--decor-top)) 0 0;
   }
 
   .settings-page__nav {

@@ -224,6 +224,7 @@ onBeforeUnmount(() => {
     :moon-settings="moonSettings"
   />
   <PhotoBackdrop v-if="backdrop === 'photo'" />
+  <ChristmasDecor v-if="theme === 'christmas'" />
   <!-- The dashboard lives outside NuxtPage: once shown it stays rendered,
        hidden (DashboardPage `shown`) while another page is open, so the
        way back costs no rebuild or relayout. Settings (component name
