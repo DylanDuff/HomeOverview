@@ -120,6 +120,9 @@
   --photo-text-shadow: none;
   /* Page texture over --page-bg (an image or gradient), e.g. Linen's weave */
   --page-texture: none;
+  /* Extra room above the page content for a theme's decoration along the
+     top edge (Christmas's garland) */
+  --decor-top: 0px;
   /* Decorative looping animations (Christmas's snow): an
      animation-play-state, paused on the lightweight path (below) */
   --ambient-motion: running;

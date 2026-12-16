@@ -6,6 +6,7 @@ const { now, hour, formattedTime, formattedDate } = useDateTime()
 const { dim } = useScreenDim()
 const timePress = useLongPress({ onTap: () => {}, onLongPress: dim })
 
+const { theme } = storeToRefs(useThemeStore())
 const { emails } = storeToRefs(useEmailStore())
 const { events } = storeToRefs(useCalendarStore())
 
@@ -38,7 +39,10 @@ function plural(n: number, word: string) {
   <!-- Greeting on the left, weather in the space to its right; stacked when the column is narrow -->
   <div class="flex flex-col gap-5 @3xl:flex-row @3xl:items-start @3xl:justify-between @3xl:gap-8">
   <div class="flex flex-col gap-1 min-w-0">
-    <h1 class="text-lg @3xl:text-2xl font-light mb-1 @3xl:mb-3 self-start" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-1 @3xl:mb-3">
+      <h1 class="text-lg @3xl:text-2xl font-light" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
+      <ChristmasCountdown v-if="theme === 'christmas'" />
+    </div>
     <h2 class="summary-greeting text-[1.75rem] leading-tight @3xl:text-5xl @3xl:leading-none text-(--ink-100) mb-1 @3xl:mb-2">{{ greeting }}, Dylan.</h2>
     <h3 v-if="calendarCount || emailCount" class="summary-greeting text-[1.75rem] leading-tight @3xl:text-5xl @3xl:leading-none text-(--ink-100)">
       You have

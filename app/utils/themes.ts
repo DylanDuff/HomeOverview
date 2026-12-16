@@ -1,4 +1,5 @@
 import type { ThemeId } from '#shared/types/theme'
+import type { SolarIconName } from '~/utils/solarIcons'
 
 export interface ThemeDetails {
   label: string
@@ -6,6 +7,9 @@ export interface ThemeDetails {
   // Stylesheet for a typeface beyond Figtree (self-hosted in public/fonts/),
   // loaded only while the theme is on
   font?: string
+  // Icons this theme swaps for its own (AppIcon applies it), e.g. a star
+  // for lights in Christmas. Both names must be in SOLAR_ICONS
+  icons?: Partial<Record<SolarIconName, SolarIconName>>
 }
 
 // Display details per theme; colours live in CSS (app/assets/css/themes/),
@@ -24,8 +28,13 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   gallery: { label: 'Gallery', hint: 'Your background photo, full screen, with the dashboard laid over it.' },
   christmas: {
     label: 'Christmas',
-    hint: 'Pine green with cranberry and gold, a string of lights and falling snow. The snow holds still on the wall frame and in Fast performance mode.',
+    hint: 'Pine green with a twinkling garland, falling snow, bauble tiles and a countdown to Christmas Day. The lights and snow hold still on the wall frame and in Fast performance mode.',
     font: '/fonts/playfair-display.css',
+    icons: {
+      'lightbulb': 'star-shine',
+      'moon': 'moon-stars',
+      'cloud-snowfall': 'snowflake',
+    },
   },
 }
 

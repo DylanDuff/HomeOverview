@@ -172,7 +172,7 @@ main {
   min-width: 0;
   /* Extra room at the foot so the last of News scrolls clear of the
      settings button in the corner */
-  padding: var(--page-padding) var(--main-padding-right) calc(var(--page-padding) * 2 + var(--open-settings-size)) var(--page-padding);
+  padding: calc(var(--page-padding) + var(--decor-top)) var(--main-padding-right) calc(var(--page-padding) * 2 + var(--open-settings-size)) var(--page-padding);
   /* Children size to the column, not the viewport: it narrows on phones and
      in resize mode with the panel open (SummaryHeader, WeatherGlance) */
   container-type: inline-size;

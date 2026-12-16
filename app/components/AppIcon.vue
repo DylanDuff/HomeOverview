@@ -19,7 +19,14 @@ const props = withDefaults(
 // @nuxt/icon's <Icon> did, without its runtime: per-icon name resolving
 // that re-sorted every Iconify collection, a stylesheet scan, watchers,
 // and ~40 KB of client code. Docs: docs/performance.md.
-const iconClass = computed(() => `i-solar:${props.name}-${props.bold ? 'bold' : 'linear'}`)
+// A theme may swap some icons for its own (THEME_DETAILS icons, e.g. a
+// star for lights in Christmas). The theme is SSR'd, so this matches on
+// hydration.
+const themeStore = useThemeStore()
+const iconClass = computed(() => {
+  const name = themeStore.details.icons?.[props.name] ?? props.name
+  return `i-solar:${name}-${props.bold ? 'bold' : 'linear'}`
+})
 </script>
 
 <template>

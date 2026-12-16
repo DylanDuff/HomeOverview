@@ -1,7 +1,10 @@
 /* Christmas: pine green with cream ink, cranberry for today, gold for
    lights that are on, an italic serif greeting (Playfair Display, loaded
-   only while this theme is on: THEME_DETAILS.christmas.font) and a string
-   of coloured bulbs along the top edge. No sky.
+   only while this theme is on: THEME_DETAILS.christmas.font). Lights that
+   are on are gold baubles with a hanger cap, playing media a cranberry
+   one, and holly sits on the side panel's corner. The garland, its
+   twinkling bulbs and the snowdrift are ChristmasDecor.vue; the countdown
+   is ChristmasCountdown.vue; festive icons are THEME_DETAILS icons. No sky.
 
    Snow: two pre-rendered tiles (textures/snow-*.png) on body's ::before and
    ::after, fixed behind the page content. Each layer is one element
@@ -28,14 +31,9 @@
   --radius-4xl: 28px;
 
   --page-bg: rgb(16, 46, 36);
-  /* Bulbs along the top (red, gold, green, blue), then a soft glow under
-     them. Sizes and positions are on body below */
-  --page-texture:
-    radial-gradient(ellipse 4px 6px at 50% 12px, rgb(230, 72, 74) 90%, transparent),
-    radial-gradient(ellipse 4px 6px at 50% 15px, rgb(246, 200, 96) 90%, transparent),
-    radial-gradient(ellipse 4px 6px at 50% 12px, rgb(120, 206, 140) 90%, transparent),
-    radial-gradient(ellipse 4px 6px at 50% 15px, rgb(120, 180, 240) 90%, transparent),
-    radial-gradient(ellipse 60% 200px at 50% 0, rgba(246, 200, 96, 0.08), transparent);
+  /* A soft warm glow under the garland */
+  --decor-top: 14px;
+  --page-texture: radial-gradient(ellipse 60% 220px at 50% 0, rgba(246, 200, 96, 0.1), transparent);
   --surface: rgb(20, 54, 43);
   --surface-popover: rgba(18, 50, 40, 0.96);
   --surface-edge: rgba(247, 240, 226, 0.12);
@@ -47,12 +45,15 @@
   --glass-outline: transparent;
   --tile: rgba(247, 240, 226, 0.07);
   --tile-edge: rgba(247, 240, 226, 0.05);
-  --tile-on: rgba(240, 192, 90, 0.2);
-  --tile-on-edge: rgba(240, 192, 90, 0.3);
-  --tile-on-icon: rgb(246, 204, 110);
-  --tile-on-text: rgb(247, 240, 226);
-  --tile-on-detail: rgba(246, 204, 110, 0.85);
-  --media-rgb: 170, 214, 228;
+  /* Baubles: a highlight over a shaded fill */
+  --tile-on: radial-gradient(circle at 28% 20%, rgba(255, 246, 214, 0.6), transparent 36%), linear-gradient(155deg, rgb(240, 192, 90), rgb(170, 106, 28));
+  --tile-on-edge: rgba(255, 226, 150, 0.6);
+  --tile-on-icon: rgb(74, 40, 0);
+  --tile-on-text: rgb(46, 26, 0);
+  --tile-on-detail: rgba(46, 26, 0, 0.75);
+  --media-rgb: 255, 214, 150;
+  --media-on: radial-gradient(circle at 28% 20%, rgba(255, 220, 220, 0.4), transparent 36%), linear-gradient(155deg, rgb(206, 58, 66), rgb(128, 22, 34));
+  --media-on-edge: rgba(255, 170, 170, 0.45);
   --bubble-mine: rgba(214, 62, 70, 0.4);
   --selected: rgba(247, 240, 226, 0.16);
   --on-selected: rgb(247, 240, 226);
@@ -77,9 +78,39 @@
 }
 
 :root[data-theme="christmas"] body {
-  background-size: 120px 24px, 120px 24px, 120px 24px, 120px 24px, 100% 100%;
-  background-position: 0 0, 30px 0, 60px 0, 90px 0, 0 0;
-  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+  background-repeat: no-repeat;
+}
+
+/* The bauble's hanger: a small gold cap over the top edge of a light
+   that's on */
+:root[data-theme="christmas"] .light-control--on {
+  position: relative;
+}
+:root[data-theme="christmas"] .light-control--on::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 18px;
+  height: 8px;
+  margin-left: -9px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, rgb(150, 120, 60), rgb(246, 226, 160), rgb(150, 120, 60));
+}
+
+/* Holly on the side panel's top corner. Over the content (it's small and
+   lets taps through) so the panel's scroll can't hide it */
+:root[data-theme="christmas"] .action-items-sidebar::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -10px;
+  right: -8px;
+  width: 56px;
+  height: 56px;
+  background-size: 100%;
+  background-image: url("../../textures/holly.svg");
+  pointer-events: none;
 }
 
 /* The two snow layers. z-index -1 puts them over body's background but
