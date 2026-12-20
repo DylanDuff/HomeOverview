@@ -90,9 +90,18 @@ export interface TodoItem {
   due: string | null
 }
 
+// Which optional item fields the list's integration can store
+// (Local To-do: all; Shopping list: none)
+export interface TodoSupports {
+  dueDate: boolean
+  dueTime: boolean
+  description: boolean
+}
+
 export interface TodoList {
   entityId: string
   name: string
+  supports: TodoSupports
   items: TodoItem[]
 }
 
