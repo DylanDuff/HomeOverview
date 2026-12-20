@@ -15,6 +15,8 @@ Email isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and 
 | `control_screen` | Wake, dim or sleep the wall frame, optionally until a wake time, or set its brightness. Sent over the live stream; only the kiosk acts on it. See `docs/kiosk.md`. |
 | `set_summary` | Publishes the "Latest Updates" catch-up paragraph (`text` plus `priorities`). Validated against `docs/summary-format.md`. Anything over the limits (length, markup, priorities) is rejected. Style issues come back as warnings. Pushed to open dashboards live. |
 | `add_calendar_event` | Creates an event via HA `calendar.create_event`. Timed (ISO 8601) or all-day. |
+| `settings_context` | Read-only. What Settings shows: theme, side panel page order, Home page devices (and every device that could go there), shown calendars, News feeds, and the wall frame's own settings as it last reported them. See [Settings](#settings). |
+| `update_settings` | Changes any of those. Pass only what should change; lists replace the whole setting. See [Settings](#settings). |
 | `list_todo_items` | Read-only. Every HA todo list (or one) with its items: uid, text, status, due, description. Open items only unless `includeCompleted`. Each list carries `supports` (which fields it can store). |
 | `add_todo_item` | Adds an item to a list, with optional due (date or date and time) and description. |
 | `update_todo_item` | Renames, completes or reopens (`status`), sets or clears (`null` / `""`) due and description. Only the fields passed change. |
@@ -49,6 +51,41 @@ gets a new uid.
 
 `set_summary`'s description embeds `docs/summary-format.md` (bundled as a
 Nitro server asset). Edit that file to change how the agent writes.
+
+## Settings
+
+`settings_context` and `update_settings` (`server/utils/mcpSettings.ts`,
+registered from `mcpServer.ts`) cover the settings an agent might sensibly
+change. Two kinds, handled differently:
+
+- **Household-wide** (`theme`, `panelPages`, `homePanel`, `hiddenCalendars`,
+  `newsFeeds`). Written through the same `PUT` routes Settings uses
+  (`/api/theme`, `/api/side-pages`, `/api/ha/panel`, `/api/calendars`,
+  `/api/feeds`), so the same checks apply (feeds are fetched and must parse,
+  panel ids need a panel domain, unknown calendars are dropped) and the
+  usual live update reaches every dashboard. `homePanel: null` resets the
+  Home page to the default (TV and every light). A rejected setting comes
+  back with the route's message; the others in the same call still apply.
+- **The wall frame's own** (`frame`: `effects`, `panelMode`, `sleepAt`,
+  `wakeAt`, `idleDimMinutes`, `presenceEntity`). These live in the frame's
+  localStorage, so the tool sends a `{ kind: 'frameSettings', settings }`
+  update on the live stream. Only a page inside the kiosk applies it
+  (`plugins/haLive.client.ts`, through `useSettingsStore().apply()`), and
+  `plugins/kiosk.client.ts` reports the result back with its screen state
+  (`POST /api/kiosk/state`), which is what `settings_context` shows. If the
+  frame is offline nothing applies; there's no queue. Brightness stays on
+  `control_screen`.
+
+The fields and their validation are shared
+(`shared/utils/deviceSettings.ts`, `FRAME_SETTING_KEYS`): the store loads
+localStorage with them, the server checks the frame's reports with them,
+and the frame checks incoming updates with them. To let agents change
+another per-device setting, add its key to `FRAME_SETTING_KEYS` and a field
+to `SETTINGS_INPUT.frame`.
+
+Left out on purpose: email accounts, hidden senders, Seerr / Sonarr /
+Radarr and the background photo (credentials or uploads), and
+`panelOpen` / `debugPanel` (for whoever is at the screen).
 
 ## Auth
 

@@ -2,6 +2,7 @@ import type { BackdropPhoto } from '#shared/types/backdrop'
 import type { ArrFeed } from '#shared/types/arr'
 import type { EmailFeed } from '#shared/types/email'
 import type { Presence, ScreenCommand } from '#shared/types/kiosk'
+import type { FrameSettings } from '#shared/utils/deviceSettings'
 import type { SeerrFeed } from '#shared/types/seerr'
 import type { PublishedSummary } from '#shared/types/summary'
 import type { ThemeId } from '#shared/types/theme'
@@ -121,6 +122,9 @@ export type HomeUpdate =
   | { kind: 'arr', feed: ArrFeed }
   | { kind: 'presence', presence: Presence }
   | { kind: 'screen', command: ScreenCommand }
+  // Change the wall frame's own settings (MCP update_settings); only the
+  // frame applies it, then reports them back
+  | { kind: 'frameSettings', settings: Partial<FrameSettings> }
   // The feed list changed: reload News
   | { kind: 'news' }
   // Which calendars are shown changed: reload the calendar

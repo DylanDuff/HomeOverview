@@ -187,13 +187,19 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `iss` + `aud`) or the LAN bearer `NUXT_MCP_TOKEN`. Neither set = 404. Tools in
   `server/utils/mcpServer.ts`. Reads go through the app's own `/api/*` routes
   so the agent sees what the screen shows. Details: `docs/mcp.md`.
-- Context is split: `general_context` (time, weather, calendar, todos) and
-  `home_context` (lights, TV, other panel devices). Email isn't on the MCP
-  at all: the inbox syncs over IMAP, and agents use their own mail access.
+- Context is split: `general_context` (time, weather, calendar, todos),
+  `home_context` (lights, TV, other panel devices) and `settings_context`.
+  Email isn't on the MCP at all: the inbox syncs over IMAP, and agents use
+  their own mail access.
 - Reminders: `list_todo_items`, `add_todo_item`, `update_todo_item`,
   `complete_todo_item`, `delete_todo_items`, `move_todo_item`. HA writes go
   through `server/utils/todos.ts` (shared with `POST /api/todos`); lists
   carry `supports` from HA's `supported_features`. Details: `docs/mcp.md`.
+- Settings tools (`server/utils/mcpSettings.ts`): household settings go
+  through Settings' own `PUT` routes; the frame's per-device settings go out
+  as a `{ kind: 'frameSettings' }` HomeUpdate only the frame applies, and come
+  back in its `/api/kiosk/state` report. Shared rules:
+  `shared/utils/deviceSettings.ts`. Details: `docs/mcp.md#settings`.
 - Agent-provided content (the summary) goes through
   `server/utils/agentContent.ts`: Nitro storage mount `agent`, then a live
   `{ kind: 'summary' }` broadcast. `/api/updates` prefers it over its dummy
@@ -297,7 +303,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   48rem. Details and how to add a section: `docs/settings.md`.
 - Per-device settings live in `stores/settings.ts` (localStorage key
   `home-overview:settings`), loaded in `app.vue` `onMounted` (any route) so
-  SSR and hydration use defaults. Add a setting there plus a `SettingsRow`.
+  SSR and hydration use defaults. Add a setting to
+  `shared/utils/deviceSettings.ts` (fields, defaults, validation) plus a
+  `SettingsRow`.
 - `BuildStamp` (bottom right of Settings) shows the build's commit and
   time, and turns red when the page's bundle (`__PAGE_BUILD__`) is older
   than the server's (`runtimeConfig.public.build`). Details:
