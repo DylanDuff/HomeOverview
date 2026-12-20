@@ -26,7 +26,7 @@ pnpm build && pnpm start
 - [Side panel](docs/side-panel.md): pinned on large screens, tap or drag the handle elsewhere, page order, pull to refresh
 - [Responsive layout](docs/responsive.md): phones and tablets, viewport vs container breakpoints
 - [Wall frame kiosk](docs/kiosk.md): the frame's `window.HomeHQ` bridge
-- [MCP server](docs/mcp.md): agent access at `/mcp`
+- [MCP server](docs/mcp.md): agent access at `/mcp`, including full reminders management (list, edit, delete, move)
 - [Summary format](docs/summary-format.md): the agent's writing spec
 
 Architecture notes for contributors live in [CLAUDE.md](CLAUDE.md).

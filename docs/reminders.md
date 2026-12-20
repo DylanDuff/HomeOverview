@@ -37,6 +37,13 @@ the list. Todo keys are `"<entityId> <uid>"`.
 
 ## API
 
+`GET /api/todos` returns `TodoList[]`: `entityId`, `name`, `supports`
+(`dueDate`, `dueTime`, `description`: what the list's integration can
+store) and `items`. Built by `toTodoList()` (`server/utils/haEntities.ts`),
+shared with the live stream.
+
 `POST /api/todos` `{ action: 'add' | 'complete' | 'rename' | 'remove',
 entityId, item, rename? }`. `item` is the summary for `add`, else the uid.
+It calls HA through `callTodoService()` (`server/utils/todos.ts`), which
+the MCP todo tools share ([mcp.md](mcp.md#reminders-todo-tools)).
 The store applies the change optimistically, then re-reads the lists.

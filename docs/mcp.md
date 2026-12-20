@@ -15,8 +15,37 @@ Email isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and 
 | `control_screen` | Wake, dim or sleep the wall frame, optionally until a wake time, or set its brightness. Sent over the live stream; only the kiosk acts on it. See `docs/kiosk.md`. |
 | `set_summary` | Publishes the "Latest Updates" catch-up paragraph (`text` plus `priorities`). Validated against `docs/summary-format.md`. Anything over the limits (length, markup, priorities) is rejected. Style issues come back as warnings. Pushed to open dashboards live. |
 | `add_calendar_event` | Creates an event via HA `calendar.create_event`. Timed (ISO 8601) or all-day. |
-| `add_todo_item` | Adds an item to an HA todo list, by name or entity id. |
-| `complete_todo_item` | Marks an open item done. |
+| `list_todo_items` | Read-only. Every HA todo list (or one) with its items: uid, text, status, due, description. Open items only unless `includeCompleted`. Each list carries `supports` (which fields it can store). |
+| `add_todo_item` | Adds an item to a list, with optional due (date or date and time) and description. |
+| `update_todo_item` | Renames, completes or reopens (`status`), sets or clears (`null` / `""`) due and description. Only the fields passed change. |
+| `complete_todo_item` | Marks an open item done. Shortcut for `update_todo_item` with `status: completed`. |
+| `delete_todo_items` | Removes items by uid or text, and/or every completed item (`completed: true`). All-or-nothing on lookup. |
+| `move_todo_item` | Copies an item to another list (text, status, and the due and description that list supports), then removes the original. |
+
+### Reminders (todo tools)
+
+Lists are matched by entity id or name (case-insensitive). Items are matched
+by uid, or by exact text (case-insensitive) when that picks one item. Open
+items win a tie; if several still match, the tool fails with their uids so
+the agent can retry. The lists are whatever `todo.*` entities HA has,
+including ones HA syncs with Apple Reminders.
+
+Writes go through `server/utils/todos.ts`, shared with `POST /api/todos`:
+
+- `callTodoService()` calls `todo.<service>` and rethrows HA's 400 reason
+  (e.g. "does not support setting field 'due_date'") instead of ofetch's
+  status line. The MCP SDK returns it to the agent as a tool error.
+- `todoFields()` turns `{ due, description }` into HA fields: `YYYY-MM-DD`
+  is `due_date`, any other value `due_datetime`, `null` / `""` clears. It
+  reports fields the list can't store, from `TodoList.supports`
+  (`toTodoList()` in `haEntities.ts` reads HA's `supported_features`). Add
+  and edit refuse those; move drops them and says so.
+- `findTodoItem()` is the uid-or-text lookup above.
+
+HA has no move service, so a move is `add_item` on the destination, then
+(for a completed item) `update_item` on the new copy, then `remove_item` on
+the source. Adding first means a failure never loses the item. The copy
+gets a new uid.
 
 `set_summary`'s description embeds `docs/summary-format.md` (bundled as a
 Nitro server asset). Edit that file to change how the agent writes.
