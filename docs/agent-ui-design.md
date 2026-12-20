@@ -71,6 +71,27 @@ shows. Round 2 makes the agent the source of content:
 Not done yet: waking the agent the moment someone answers (a webhook to a
 Claude trigger), and several agents' cards side by side (slots).
 
+## Round 3: the hallway plan
+
+Dylan's own agent reviewed his real fortnight and proposed three cards for
+a hallway screen ("before you leave", "while things are closed"): a
+Heading out card (leave-by countdown, ticket QR, checklist, "Leaving at
+7:30?"), a property-manager-closed card (urgent repairs, after-hours
+number, portal QR, no home address) and a holiday-stretch timeline. It
+asked for a freshness line on every card, because the summary once sat
+two days stale. That added:
+
+- `from` / `until` on any part (the outing card shows on its day and
+  disappears once it starts; a question only before a deadline).
+- `refreshMinutes` on the view and an `updated` part ("Updated 12 min
+  ago"), amber (`--warning`) once a refresh is missed.
+- `timeline` `direction: row` for a stretch of days; it stacks on phones.
+- Grids collapse to one column in a narrow container.
+
+The agent also listed what never goes on a shared screen (payslips,
+rent, account alerts beyond a count, investments, work mail). That's a
+rule for the agent's prompt, not something the catalogue can enforce.
+
 ## Open questions
 
 - One view, or several named slots (main, panel page, overlay)?

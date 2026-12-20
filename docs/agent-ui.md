@@ -18,12 +18,15 @@ touchscreen, so keep views short and calm.
 - `inline`: the view sits under the header; the summary and news stay.
 - `expiresAt` (ISO 8601 with offset): the dashboard returns to its own
   layout afterwards. Use it for anything tied to an occasion.
+- `refreshMinutes`: how often you will refresh the data; `updated` parts
+  warn when you miss it.
 
 ## Parts
 
 Every part takes `type`, and optionally `id` (keep ids stable between
-republishes), `when` (show only while a condition holds) and `span`
-(columns to cover inside a grid).
+republishes), `when` (show only while a condition holds), `from` /
+`until` (ISO 8601: show only in that window, e.g. an outing's card on its
+day until it starts) and `span` (columns to cover inside a grid).
 
 Layout
 
@@ -73,7 +76,8 @@ recipes, scores, trips). Row lists take inline rows or
   `limit`.
 - `table`: `columns` (up to 6), `rows` (arrays of strings).
 - `timeline`: `items` of `{ time?, title, detail?, state: done | current
-  | upcoming }`. A delivery, a recipe's steps, a trip.
+  | upcoming }`, `direction` column | row (row for a stretch of days, up
+  to about 8 steps). A delivery, a recipe's steps, a trip.
 - `progress`: `label`, `value` (number or a binding), `max` (100),
   `detail`.
 - `countdown`: `to` (ISO 8601), `label`. Days and hours, or hours and
@@ -83,6 +87,9 @@ recipes, scores, trips). Row lists take inline rows or
 - `qr`: `value` (a URL or text to open on a phone), `caption`.
 - `image`: `src` (public https), `alt`, `aspect` wide | square | tall.
   Fetched through the dashboard's server; never the frame.
+- `updated`: "Updated 12 min ago" from your last `set_view` or
+  `update_view_data`. Turns amber once `refreshMinutes` (on the view)
+  passes with no update. Put one on every card you keep fresh.
 - `choices`: `id`, `prompt`, `options` (2 to 6). The household taps one;
   it shows as chosen on every screen and comes back to you.
 
