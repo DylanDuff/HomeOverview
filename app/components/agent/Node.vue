@@ -15,7 +15,9 @@ const ICON_SIZES: Record<AgentTextSize, number> = { sm: 16, md: 20, lg: 28, xl: 
 // The server validated icon names against SOLAR_ICONS
 const icon = (name: string) => name as SolarIconName
 
-const spanStyle = computed(() => props.node.span ? { '--span': props.node.span } : undefined)
+// Set on every part, not only spanning ones: custom properties inherit, so
+// a nested grid's children would otherwise take their card's span
+const spanStyle = computed(() => ({ '--span': props.node.span ?? 1 }))
 </script>
 
 <template>
@@ -123,7 +125,7 @@ const spanStyle = computed(() => props.node.span ? { '--span': props.node.span }
 }
 /* A part's span inside its grid (`span` in the view) */
 .agent-grid > * {
-  grid-column: span var(--span, 1);
+  grid-column: span var(--span);
 }
 
 /* Phones (the main column is a container): grids stack into one column,
