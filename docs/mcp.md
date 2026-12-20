@@ -25,7 +25,9 @@ Email isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and 
 | `move_todo_item` | Copies an item to another list (text, status, and the due and description that list supports), then removes the original. |
 | `get_ui_catalogue` | Read-only. What an agent-composed view can reference: lights, to-do lists, bindable `{{paths}}` with current values, sections, icons, themes, panel pages, and the current view. See [agent-ui.md](agent-ui.md). |
 | `set_view` | Publishes a view composed from the catalogue (`main` column or `inline` under the header, optional expiry). Validated; pushed live. |
-| `clear_view` | Removes the view; the dashboard shows its own layout. |
+| `update_view_data` | JSON merge patch on the view's own `data`; the layout and answers stay. |
+| `get_view_events` | Answers tapped on the view (`choices`, `reply` buttons), oldest first; reading clears the queue. |
+| `clear_view` | Removes the view and unread answers; the dashboard shows its own layout. |
 
 ### Reminders (todo tools)
 

@@ -210,11 +210,15 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `server/utils/summaryValidation.ts`, using the same parser the page renders
   with (`shared/utils/summaryParser.ts`). The header's event count comes from
   the calendar, not the summary.
-- Agent-composed views (`get_ui_catalogue` / `set_view` / `clear_view`): a JSON tree
+- Agent-composed views (`get_ui_catalogue` / `set_view` / `update_view_data` /
+  `get_view_events` / `clear_view`): a JSON tree
   from the catalogue in `shared/types/agentView.ts`, validated in
   `server/utils/agentView.ts`, rendered by `components/agent/` in the
   dashboard's main column. Never HTML: roles map to theme tokens,
-  `{{path}}` bindings come from `shared/utils/agentData.ts`. Details:
+  `{{path}}` bindings come from `shared/utils/agentData.ts` plus the
+  view's own `data`. Images only via `/api/agent/image` (URLs in the
+  view, public hosts). Answers (`choices`, `reply`) via
+  `POST /api/agent/answer`, queued for the agent. Details:
   `docs/agent-ui.md`, `docs/agent-ui-design.md`.
 - `docs/summary-format.md` is bundled as a server asset and embedded in the
   `set_summary` description. It is the agent's writing spec.

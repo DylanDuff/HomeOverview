@@ -60,11 +60,50 @@ Live (bound to the house, interactive like the built-in UI)
   - `{ "type": "addTodo", "list": "Shopping list", "text": "Milk" }`
   - `{ "type": "setTheme", "theme": "night" }`
   - `{ "type": "openPanel", "page": "lists" }`
+  - `{ "type": "reply", "value": "Yes" }`: sends an answer back to you
+    (see [Answers](#answers)); give the button an `id`
 - `section`: a whole built-in section as it is: `summaryHeader`,
   `latestUpdates`, `news`, `weather`, `calendar`, `controls`, `lists`.
 
+Your content (what the house doesn't know: parcels, school notices,
+recipes, scores, trips). Row lists take inline rows or
+`{ "bind": "data.<key>" }` to read them from the view's `data`.
+
+- `list`: `items` of `{ title, detail?, meta?, icon? }`, `numbered`,
+  `limit`.
+- `table`: `columns` (up to 6), `rows` (arrays of strings).
+- `timeline`: `items` of `{ time?, title, detail?, state: done | current
+  | upcoming }`. A delivery, a recipe's steps, a trip.
+- `progress`: `label`, `value` (number or a binding), `max` (100),
+  `detail`.
+- `countdown`: `to` (ISO 8601), `label`. Days and hours, or hours and
+  minutes, on the minute tick.
+- `chart`: `points` of `{ label, value }`, `kind` bar | line, `unit`.
+  Up to about 12 points; no axes.
+- `qr`: `value` (a URL or text to open on a phone), `caption`.
+- `image`: `src` (public https), `alt`, `aspect` wide | square | tall.
+  Fetched through the dashboard's server; never the frame.
+- `choices`: `id`, `prompt`, `options` (2 to 6). The household taps one;
+  it shows as chosen on every screen and comes back to you.
+
 Tones: `ink` (full), `soft` (body), `faint` (secondary), `accent`, `warm`,
 `danger`. Spacing steps: `none`, `xs`, `sm`, `md`, `lg`, `xl`.
+
+## Your data
+
+`set_view` takes `data`, any JSON object (32 KB at most). Bind to it with
+`{{data.parcel.status}}` in text and `{ "bind": "data.parcel.steps" }` for
+rows. When something moves on, call `update_view_data` with a JSON merge
+patch (objects merge, `null` removes, arrays replace) instead of resending
+the layout; the screen updates in place and keeps its answers.
+
+## Answers
+
+Taps on `choices` options and `reply` buttons queue up for
+`get_view_events` (oldest first; reading clears them). Act on the answer
+(add ingredients, book the thing), then update the view so it shows the
+outcome. The latest answer per question is also in `currentView.answers`
+from `get_ui_catalogue`. Republishing with `set_view` clears answers.
 
 ## Bindings
 
@@ -79,13 +118,15 @@ on every update, so the view stays true without republishing. Paths
   (`light.kitchen` → `lights.kitchen.brightness`)
 - `todos.<object id>.open | name`
 - `events.today`, `events.next.title | time | location`
+- `data.…`: your own `data`
 
 `when` uses the same paths: `{ "bind": "lightsOn", "op": "gt", "value": 0 }`.
 Ops: `truthy`, `falsy`, `eq`, `ne`, `gt`, `lt`.
 
 ## Limits
 
-- At most 120 parts and 8 levels of nesting; text up to 240 characters.
+- At most 120 parts and 8 levels of nesting; text up to 240 characters;
+  30 rows per list; 32 KB of data.
 - Reference only lights, lists, icons, themes and pages that
   `get_ui_catalogue` returns, or the view is rejected.
 - A binding that resolves to nothing is published with a warning and
@@ -98,27 +139,33 @@ Ops: `truthy`, `falsy`, `eq`, `ne`, `gt`, `lt`.
   `24°`.
 - Use `when` for things that only matter sometimes (a lights-on card,
   a rain warning) rather than republishing.
-- Don't repeat what the side panel already shows unless the view is
-  about it.
+- Bring what the house doesn't know. The side panel already shows lights,
+  lists, calendar and media; a view earns its space with your content
+  (from your mail, calendar, the web) and questions only you can act on.
 
 ## Example
 
 ```json
 {
-  "title": "Movie night",
-  "placement": "main",
-  "expiresAt": "2026-12-20T23:30:00+11:00",
-  "root": { "type": "stack", "gap": "xl", "children": [
-    { "type": "section", "name": "summaryHeader" },
-    { "type": "heading", "level": 1, "text": "Movie night" },
-    { "type": "grid", "columns": 3, "children": [
-      { "type": "light", "entityId": "light.lounge" },
-      { "type": "light", "entityId": "light.kitchen" },
-      { "type": "card", "surface": "tile", "children": [
-        { "type": "stat", "label": "Outside", "value": "{{weather.temp}}", "unit": "°" }
-      ] }
+  "title": "Parcel and dinner",
+  "placement": "inline",
+  "data": { "parcel": { "status": "In transit", "step": 2, "steps": [
+    { "title": "Picked up", "time": "Thu", "state": "done" },
+    { "title": "In transit", "time": "Fri", "state": "current" },
+    { "title": "Delivered", "state": "upcoming" }
+  ] } },
+  "root": { "type": "grid", "columns": 3, "gap": "lg", "children": [
+    { "type": "card", "span": 2, "children": [
+      { "type": "heading", "level": 3, "text": "Your parcel" },
+      { "type": "progress", "label": "{{data.parcel.status}}", "value": "{{data.parcel.step}}", "max": 3 },
+      { "type": "timeline", "items": { "bind": "data.parcel.steps" } }
     ] },
-    { "type": "todoList", "list": "Shopping list", "title": "Snacks", "limit": 5 }
+    { "type": "card", "surface": "accent", "children": [
+      { "type": "choices", "id": "dinner", "prompt": "Dinner tonight?", "options": ["Tacos", "Pasta"] }
+    ] }
   ] }
 }
 ```
+
+Later: `update_view_data` with `{ "parcel": { "status": "Delivered", "step": 3 } }`,
+and `get_view_events` returns `[{ "source": "dinner", "value": "Tacos", … }]`.

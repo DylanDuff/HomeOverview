@@ -46,6 +46,31 @@ agent can preview a view before publishing it.
 - **Rendering**: `components/agent/` (`AgentView` → recursive
   `AgentNode`). Grids fall back to two columns in a narrow container.
 
+## Round 2: the agent's own content, and answers
+
+Feedback on round 1: views mostly rebuilt what the side panel already
+shows. Round 2 makes the agent the source of content:
+
+- **View data**: `set_view` takes `data` (32 KB JSON). Parts bind to it
+  (`{{data.…}}`, or `{ bind: 'data.…' }` for rows). `update_view_data`
+  applies a JSON merge patch (`patchAgentViewData`), so an agent that
+  runs on a schedule moves a parcel along without resending the layout.
+  Layout and data are separate, as in A2UI.
+- **Content parts**: `list`, `table`, `timeline`, `progress`,
+  `countdown`, `chart` (SVG), `qr` (uqr matrix as SVG rects, dark on
+  light via `--qr-light` / `--qr-dark`), `image`.
+- **Images** go through `GET /api/agent/image`: only URLs in the current
+  view, public hosts only (each redirect re-checked), images only (no
+  SVG), 3 MB cap. The frame never fetches a third-party URL.
+- **Answers**: `choices` parts and `reply` buttons `POST
+  /api/agent/answer`; the server accepts only answers the view offers,
+  stores the latest per question in `view.answers` (shown on every
+  screen), and queues an event for `get_view_events`. The agent acts on
+  it on its next run.
+
+Not done yet: waking the agent the moment someone answers (a webhook to a
+Claude trigger), and several agents' cards side by side (slots).
+
 ## Open questions
 
 - One view, or several named slots (main, panel page, overlay)?
@@ -53,6 +78,8 @@ agent can preview a view before publishing it.
 - Per-device views (frame vs phone), or always household-wide?
 - Allow agent colour within limits (one accent per view), or roles only?
 - More actions (scenes, media, brightness) vs. keeping the set small.
+- Should an answer start the agent straight away (webhook to a trigger)
+  or wait for its next scheduled run?
 - Does a view schedule (morning board, evening board) belong in the
   dashboard or in the agent that publishes it?
 
