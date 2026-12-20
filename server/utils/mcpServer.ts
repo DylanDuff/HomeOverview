@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import type { CalendarEvent, Device, Light, MediaPlayerState, TodoList } from '#shared/types/home'
+import type { CalendarEvent, Device, Light, MediaPlayerState, TodoItem, TodoList } from '#shared/types/home'
 import type { Summary } from '#shared/types/summary'
 
 // MCP tools for an agent to read the household's state and act on it.
@@ -45,11 +45,53 @@ function compactWeather(list: WeatherEntry[]) {
   }
 }
 
-async function findTodoList(name: string): Promise<TodoList | null> {
-  const lists = await $fetch<TodoList[]>('/api/todos')
-  const wanted = name.toLowerCase()
-  return lists.find(list => list.entityId === name || list.name.toLowerCase() === wanted) ?? null
+function fetchTodoLists(): Promise<TodoList[]> {
+  return $fetch<TodoList[]>('/api/todos')
 }
+
+// A list by entity id or name (case-insensitive), or why there isn't one
+function matchTodoList(lists: TodoList[], name: string): TodoList | string {
+  const wanted = name.trim().toLowerCase()
+  return lists.find(list => list.entityId === name || list.name.toLowerCase() === wanted)
+    ?? `No todo list called "${name}". Lists: ${lists.map(list => `${list.name} (${list.entityId})`).join(', ') || 'none'}.`
+}
+
+// The agent's view of an item: empty fields left out
+function describeTodoItem(item: TodoItem) {
+  return {
+    uid: item.uid,
+    summary: item.summary,
+    status: item.status,
+    ...(item.due && { due: item.due }),
+    ...(item.description && { description: item.description }),
+  }
+}
+
+// An item on `list` by uid or text, or why not (unknown, or several items
+// share the text)
+function pickTodoItem(list: TodoList, reference: string): TodoItem | string {
+  const item = findTodoItem(list, reference)
+  if (!item) return `No item "${reference}" on ${list.name}. list_todo_items shows each item's uid.`
+  if (Array.isArray(item)) {
+    return `${item.length} items on ${list.name} are called "${reference}". Pass one uid: ${item.map(entry => `${entry.uid}${entry.due ? ` (due ${entry.due})` : ''}`).join(', ')}.`
+  }
+  return item
+}
+
+async function resolveTodoItem(listName: string, reference: string): Promise<{ list: TodoList, item: TodoItem } | string> {
+  const list = matchTodoList(await fetchTodoLists(), listName)
+  if (typeof list === 'string') return list
+  const item = pickTodoItem(list, reference)
+  return typeof item === 'string' ? item : { list, item }
+}
+
+function unsupportedMessage(list: TodoList, unsupported: string[]) {
+  return `${list.name} can't store ${unsupported.join(' or ')} (its integration doesn't support it). list_todo_items shows what each list supports.`
+}
+
+const TODO_LIST = z.string().describe('List name (e.g. "Shopping list") or entity id (e.g. todo.shopping_list).')
+const TODO_ITEM = z.string().describe('The item\'s uid from list_todo_items, or its exact text. Use the uid when several items share the text.')
+const TODO_DUE = 'YYYY-MM-DD for a date, or an ISO 8601 date and time with offset (e.g. 2026-12-24T17:00:00+11:00).'
 
 const SUMMARY_INPUT = {
   text: z.string().describe('One paragraph, 60 words at most. Wrap each priority phrase in <em id="…">phrase</em>. No other markup.'),
@@ -67,7 +109,7 @@ export async function createMcpServer(): Promise<McpServer> {
 
   server.registerTool('general_context', {
     title: 'Get general context',
-    description: 'Current local time, weather (now and per day), upcoming calendar events, open todo items, and when the summary was last published. Call this before writing a summary.',
+    description: 'Current local time, weather (now and per day), upcoming calendar events, open todo items (text only; list_todo_items has uids, due dates and descriptions), and when the summary was last published. Call this before writing a summary.',
     annotations: { readOnlyHint: true },
   }, async () => {
     const [weather, events, todos, summary] = await Promise.all([
@@ -201,41 +243,131 @@ export async function createMcpServer(): Promise<McpServer> {
     return text(`Added "${title}" to ${entityId}.`)
   })
 
+  server.registerTool('list_todo_items', {
+    title: 'List todo items',
+    description: 'Every Home Assistant todo list (the household\'s reminders, e.g. Shopping list, To do) with its items: uid, text, status, due date and description. Each list also says which fields it can store (supports). Call this before editing, moving or deleting items, and use the uids it returns.',
+    inputSchema: {
+      list: TODO_LIST.optional().describe('Only this list. Defaults to every list.'),
+      includeCompleted: z.boolean().optional().describe('Include completed items. Defaults to false (open items only).'),
+    },
+    annotations: { readOnlyHint: true },
+  }, async ({ list, includeCompleted }) => {
+    const lists = await fetchTodoLists()
+    const chosen = list ? matchTodoList(lists, list) : lists
+    if (typeof chosen === 'string') return failure(chosen)
+    return text([chosen].flat().map(entry => ({
+      list: entry.name,
+      entityId: entry.entityId,
+      supports: entry.supports,
+      open: entry.items.filter(item => item.status === 'needs_action').length,
+      items: entry.items.filter(item => includeCompleted || item.status === 'needs_action').map(describeTodoItem),
+    })))
+  })
+
   server.registerTool('add_todo_item', {
     title: 'Add a todo item',
-    description: 'Add an item to a Home Assistant todo list (e.g. "Shopping List" or "To-do").',
+    description: 'Add an item to a Home Assistant todo list (e.g. "Shopping list" or "To do").',
     inputSchema: {
-      list: z.string().describe('List name or entity id.'),
-      item: z.string(),
-      due: z.string().optional().describe('Due date, YYYY-MM-DD.'),
+      list: TODO_LIST,
+      item: z.string().describe('The item\'s text.'),
+      due: z.string().optional().describe(`Due ${TODO_DUE}`),
+      description: z.string().optional().describe('Notes shown under the item.'),
     },
-  }, async ({ list, item, due }) => {
-    const target = await findTodoList(list)
-    if (!target) return failure(`No todo list called "${list}".`)
-    await haFetch('/api/services/todo/add_item', {
-      method: 'POST',
-      body: { entity_id: target.entityId, item, ...(due ? { due_date: due } : {}) },
-    })
-    return text(`Added "${item}" to ${target.name}.`)
+  }, async ({ list, item, due, description }) => {
+    const target = matchTodoList(await fetchTodoLists(), list)
+    if (typeof target === 'string') return failure(target)
+    const { body, unsupported } = todoFields(target, { due, description })
+    if (unsupported.length) return failure(unsupportedMessage(target, unsupported))
+    await callTodoService('add_item', target.entityId, { item: item.trim(), ...body })
+    return text(`Added "${item.trim()}" to ${target.name}.`)
+  })
+
+  server.registerTool('update_todo_item', {
+    title: 'Edit a todo item',
+    description: 'Change an item on a Home Assistant todo list: rename it, complete or reopen it, set or clear its due date, set or clear its description. Only the fields passed change.',
+    inputSchema: {
+      list: TODO_LIST,
+      item: TODO_ITEM,
+      rename: z.string().optional().describe('New text for the item.'),
+      status: z.enum(['needs_action', 'completed']).optional().describe('needs_action reopens a completed item.'),
+      due: z.string().nullable().optional().describe(`New due: ${TODO_DUE} null or "" clears it.`),
+      description: z.string().nullable().optional().describe('New description. null or "" clears it.'),
+    },
+  }, async ({ list, item, rename, status, due, description }) => {
+    const found = await resolveTodoItem(list, item)
+    if (typeof found === 'string') return failure(found)
+    const { body, unsupported } = todoFields(found.list, { due, description })
+    if (unsupported.length) return failure(unsupportedMessage(found.list, unsupported))
+    const changes = { ...(rename?.trim() && { rename: rename.trim() }), ...(status && { status }), ...body }
+    if (!Object.keys(changes).length) return failure('Nothing to change. Pass rename, status, due or description.')
+    await callTodoService('update_item', found.list.entityId, { item: found.item.uid, ...changes })
+    const changed = Object.entries({ rename, status, due, description }).filter(([, value]) => value !== undefined).map(([field]) => field)
+    return text(`Updated "${found.item.summary}" on ${found.list.name}: ${changed.join(', ')}.`)
   })
 
   server.registerTool('complete_todo_item', {
     title: 'Complete a todo item',
     description: 'Mark an open item on a Home Assistant todo list as done.',
-    inputSchema: {
-      list: z.string().describe('List name or entity id.'),
-      item: z.string().describe('The item text as it appears on the list.'),
-    },
+    inputSchema: { list: TODO_LIST, item: TODO_ITEM },
   }, async ({ list, item }) => {
-    const target = await findTodoList(list)
-    if (!target) return failure(`No todo list called "${list}".`)
-    const match = target.items.find(entry => entry.status === 'needs_action' && entry.summary.toLowerCase() === item.toLowerCase())
-    if (!match) return failure(`"${item}" isn't an open item on ${target.name}.`)
-    await haFetch('/api/services/todo/update_item', {
-      method: 'POST',
-      body: { entity_id: target.entityId, item: match.uid, status: 'completed' },
-    })
-    return text(`Completed "${match.summary}" on ${target.name}.`)
+    const found = await resolveTodoItem(list, item)
+    if (typeof found === 'string') return failure(found)
+    if (found.item.status === 'completed') return failure(`"${found.item.summary}" is already completed on ${found.list.name}.`)
+    await callTodoService('update_item', found.list.entityId, { item: found.item.uid, status: 'completed' })
+    return text(`Completed "${found.item.summary}" on ${found.list.name}.`)
+  })
+
+  server.registerTool('delete_todo_items', {
+    title: 'Delete todo items',
+    description: 'Permanently remove items from a Home Assistant todo list, and/or clear all of its completed items. Nothing is deleted if any item can\'t be found. To just tick an item off, use complete_todo_item instead.',
+    inputSchema: {
+      list: TODO_LIST,
+      items: z.array(TODO_ITEM).optional().describe('Items to delete, by uid or exact text.'),
+      completed: z.boolean().optional().describe('true also removes every completed item on the list.'),
+    },
+    annotations: { destructiveHint: true },
+  }, async ({ list, items = [], completed }) => {
+    if (!items.length && !completed) return failure('Pass items to delete, or completed: true.')
+    const target = matchTodoList(await fetchTodoLists(), list)
+    if (typeof target === 'string') return failure(target)
+    const found: TodoItem[] = []
+    for (const reference of items) {
+      const result = pickTodoItem(target, reference)
+      if (typeof result === 'string') return failure(`Nothing deleted. ${result}`)
+      found.push(result)
+    }
+    if (found.length) await callTodoService('remove_item', target.entityId, { item: found.map(item => item.uid) })
+    if (completed) await callTodoService('remove_completed_items', target.entityId)
+    const removed = [...found.map(item => `"${item.summary}"`), ...(completed ? ['every completed item'] : [])]
+    return text(`Deleted ${removed.join(', ')} from ${target.name}.`)
+  })
+
+  server.registerTool('move_todo_item', {
+    title: 'Move a todo item to another list',
+    description: 'Move an item from one Home Assistant todo list to another, keeping its text, status, due date and description (those the destination list can store). It is added to the destination before it is removed from the source.',
+    inputSchema: {
+      from: TODO_LIST.describe('The list the item is on now.'),
+      item: TODO_ITEM,
+      to: TODO_LIST.describe('The list to move it to.'),
+    },
+  }, async ({ from, item, to }) => {
+    const found = await resolveTodoItem(from, item)
+    if (typeof found === 'string') return failure(found)
+    const target = matchTodoList(await fetchTodoLists(), to)
+    if (typeof target === 'string') return failure(target)
+    if (target.entityId === found.list.entityId) return failure(`"${found.item.summary}" is already on ${target.name}.`)
+
+    const { summary, due, description, status } = found.item
+    const { body, unsupported } = todoFields(target, { due: due ?? undefined, description: description ?? undefined })
+    await callTodoService('add_item', target.entityId, { item: summary, ...body })
+    if (status === 'completed') {
+      // add_item can't set status; the copy is the newest open item with this text
+      const copy = matchTodoList(await fetchTodoLists(), target.entityId)
+      const added = typeof copy === 'string' ? undefined : copy.items.findLast(entry => entry.summary === summary && entry.status === 'needs_action')
+      if (added) await callTodoService('update_item', target.entityId, { item: added.uid, status: 'completed' })
+    }
+    await callTodoService('remove_item', found.list.entityId, { item: found.item.uid })
+    return text(`Moved "${summary}" from ${found.list.name} to ${target.name}.${unsupported.length ? ` Dropped its ${unsupported.join(' and ')}, which ${target.name} can't store.` : ''}`)
   })
 
   return server
