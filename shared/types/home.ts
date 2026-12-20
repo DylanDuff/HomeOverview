@@ -1,3 +1,4 @@
+import type { PublishedAgentView } from '#shared/types/agentView'
 import type { BackdropPhoto } from '#shared/types/backdrop'
 import type { ArrFeed } from '#shared/types/arr'
 import type { EmailFeed } from '#shared/types/email'
@@ -115,6 +116,8 @@ export type HomeUpdate =
   | { kind: 'media', player: MediaPlayerState }
   | { kind: 'todo', list: TodoList }
   | { kind: 'summary', summary: PublishedSummary }
+  // An agent published or cleared a view (set_view / clear_view)
+  | { kind: 'view', view: PublishedAgentView | null }
   | { kind: 'emails', feed: EmailFeed }
   // Seerr's pending requests changed (polled, or approved/declined here)
   | { kind: 'seerr', feed: SeerrFeed }

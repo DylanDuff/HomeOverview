@@ -366,6 +366,7 @@ export async function createMcpServer(): Promise<McpServer> {
   })
 
   registerSettingsTools(server)
+  await registerAgentViewTools(server)
 
   return server
 }
