@@ -61,6 +61,10 @@ interface AgentBase {
   when?: AgentCondition
   // Columns to span inside a grid
   span?: number
+  // ISO 8601: show only from / until these times (e.g. an outing's card
+  // on its day, gone once it starts)
+  from?: string
+  until?: string
 }
 
 export type AgentNode =
@@ -84,7 +88,7 @@ export type AgentNode =
   // Content the agent brings (its own data, not the house's)
   | AgentBase & { type: 'list', items: AgentBound<AgentListItem>, numbered?: boolean, limit?: number }
   | AgentBase & { type: 'table', columns: string[], rows: AgentBound<string[]> }
-  | AgentBase & { type: 'timeline', items: AgentBound<AgentTimelineItem> }
+  | AgentBase & { type: 'timeline', items: AgentBound<AgentTimelineItem>, direction?: 'column' | 'row' }
   | AgentBase & { type: 'progress', label: string, value: number | string, max?: number, detail?: string }
   | AgentBase & { type: 'countdown', to: string, label: string }
   | AgentBase & { type: 'chart', kind?: 'bar' | 'line', points: AgentBound<AgentChartPoint>, unit?: string }
@@ -92,6 +96,9 @@ export type AgentNode =
   | AgentBase & { type: 'image', src: string, alt: string, aspect?: 'wide' | 'square' | 'tall' }
   // A question for the household; the tapped option goes back to the agent
   | AgentBase & { type: 'choices', id: string, prompt?: string, options: string[] }
+  // "Updated 12 min ago" from the view's last data change; amber once a
+  // refresh (refreshMinutes) was missed
+  | AgentBase & { type: 'updated' }
   // A whole built-in dashboard section, as-is
   | AgentBase & { type: 'section', name: AgentSectionName }
 
@@ -109,6 +116,9 @@ export interface AgentView {
   // ISO 8601. The dashboard falls back to its own layout after this
   // (e.g. "party mode until midnight")
   expiresAt?: string
+  // How often the agent means to refresh the data. `updated` parts turn
+  // amber once that has passed with no update
+  refreshMinutes?: number
   root: AgentNode
   // The agent's own content, bound with {{data.…}} or { bind: 'data.…' }.
   // update_view_data patches it without resending the layout
@@ -117,6 +127,8 @@ export interface AgentView {
 
 export interface PublishedAgentView extends AgentView {
   publishedAt: string
+  // Last set_view or update_view_data
+  dataUpdatedAt: string
   // Answers given on this view, by choices id (or button id for replies)
   answers?: Record<string, string>
 }

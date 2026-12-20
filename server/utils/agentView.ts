@@ -3,7 +3,7 @@ import { AGENT_SECTIONS } from '#shared/types/agentView'
 import type { AgentNode, AgentView, AgentViewEvent, PublishedAgentView } from '#shared/types/agentView'
 import type { CalendarEvent, Light, TodoList } from '#shared/types/home'
 import { isThemeId } from '#shared/types/theme'
-import { agentData, bindingPaths, findLight, findList, readPath, replySource } from '#shared/utils/agentData'
+import { agentData, bindingPaths, fillBindings, findLight, findList, readPath, replySource } from '#shared/utils/agentData'
 import type { AgentData, AgentForecastEntry } from '#shared/utils/agentData'
 import { isSidePageKey } from '#shared/utils/sidePages'
 import { SOLAR_ICONS } from '../../app/utils/solarIcons'
@@ -36,6 +36,8 @@ const base = {
     value: z.union([z.string(), z.number(), z.boolean()]).optional(),
   }).optional(),
   span: z.number().int().min(1).max(6).optional(),
+  from: z.string().optional(),
+  until: z.string().optional(),
 }
 
 const action = z.discriminatedUnion('type', [
@@ -70,12 +72,13 @@ const node: z.ZodType<AgentNode> = z.lazy(() => z.discriminatedUnion('type', [
   z.object({ ...base, type: z.literal('section'), name: z.enum(AGENT_SECTIONS) }),
   z.object({ ...base, type: z.literal('list'), items: bound(listItem), numbered: z.boolean().optional(), limit: z.number().int().min(1).max(MAX_ROWS).optional() }),
   z.object({ ...base, type: z.literal('table'), columns: z.array(z.string().max(40)).min(1).max(6), rows: bound(z.array(z.string().max(80)).max(6)) }),
-  z.object({ ...base, type: z.literal('timeline'), items: bound(timelineItem) }),
+  z.object({ ...base, type: z.literal('timeline'), items: bound(timelineItem), direction: z.enum(['column', 'row']).optional() }),
   z.object({ ...base, type: z.literal('progress'), label: shortText, value: z.union([z.number(), z.string()]), max: z.number().positive().optional(), detail: shortText.optional() }),
   z.object({ ...base, type: z.literal('countdown'), to: z.string(), label: shortText }),
   z.object({ ...base, type: z.literal('chart'), kind: z.enum(['bar', 'line']).optional(), points: bound(chartPoint), unit: z.string().max(8).optional() }),
   z.object({ ...base, type: z.literal('qr'), value: z.string().max(500), caption: z.string().max(80).optional() }),
   z.object({ ...base, type: z.literal('image'), src: z.string().url(), alt: z.string().max(120), aspect: z.enum(['wide', 'square', 'tall']).optional() }),
+  z.object({ ...base, type: z.literal('updated') }),
   z.object({ ...base, type: z.literal('choices'), id: z.string().max(40), prompt: shortText.optional(), options: z.array(z.string().max(40)).min(2).max(6) }),
 ]))
 
@@ -83,6 +86,7 @@ export const AGENT_VIEW_INPUT = {
   title: z.string().max(80).describe('What this view is for, e.g. "Saturday party". Not shown on screen.'),
   placement: z.enum(['main', 'inline']).describe('main: the view replaces the dashboard\'s main column. inline: it sits under the header and the rest of the column stays.'),
   expiresAt: z.string().optional().describe('ISO 8601 with offset. The dashboard goes back to its own layout after this. Omit to keep it until cleared.'),
+  refreshMinutes: z.number().int().min(1).max(1440).optional().describe('How often you will refresh the data. "updated" parts turn amber once this passes with no update_view_data.'),
   root: node.describe('The view\'s root part. Usually a stack or grid. Spec in the tool description.'),
   data: z.record(z.string(), z.unknown()).optional().describe('Your own content for the view, bound with {{data.…}} or { "bind": "data.…" }. update_view_data changes it later without resending the layout.'),
 }
@@ -175,7 +179,10 @@ export function checkAgentView(view: AgentView, context: AgentViewContext) {
       if (!Array.isArray(rows) && !Array.isArray(readPath(data, rows.bind))) warnings.push(`${where}: ${rows.bind} isn't a list right now.`)
     }
     if (node.type === 'image' && !isPublicUrl(node.src)) errors.push(`${where}: image src must be a public http(s) URL.`)
-    if (node.type === 'countdown' && Number.isNaN(Date.parse(node.to))) errors.push(`${where}: "to" isn't an ISO 8601 date.`)
+    if (node.type === 'countdown' && Number.isNaN(Date.parse(fillBindings(node.to, data)))) errors.push(`${where}: "to" isn't an ISO 8601 date.`)
+    for (const key of ['from', 'until'] as const) {
+      if (node[key] && Number.isNaN(Date.parse(node[key]))) errors.push(`${where}: "${key}" isn't an ISO 8601 date.`)
+    }
     if ('children' in node) node.children.forEach((child, index) => visit(child, depth + 1, `${path}.children[${index}]`))
   }
 
@@ -199,7 +206,8 @@ async function storeAgentView(view: PublishedAgentView | null) {
 }
 
 export function publishAgentView(view: AgentView | null): Promise<PublishedAgentView | null> {
-  return storeAgentView(view && { ...view, publishedAt: new Date().toISOString() })
+  const now = new Date().toISOString()
+  return storeAgentView(view && { ...view, publishedAt: now, dataUpdatedAt: now })
 }
 
 // RFC 7396 JSON merge patch: objects merge, null deletes, anything else
@@ -221,7 +229,7 @@ export async function patchAgentViewData(patch: Record<string, unknown>): Promis
   const data = mergePatch(view.data ?? {}, patch) as Record<string, unknown>
   const [tooLarge] = checkDataSize(data)
   if (tooLarge) return { error: tooLarge }
-  return { view: (await storeAgentView({ ...view, data }))! }
+  return { view: (await storeAgentView({ ...view, data, dataUpdatedAt: new Date().toISOString() }))! }
 }
 
 const MAX_EVENTS = 50
