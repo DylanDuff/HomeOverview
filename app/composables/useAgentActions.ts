@@ -14,7 +14,8 @@ export function useAgentActions() {
   const theme = useThemeStore()
   const openPanel = inject(OPEN_PANEL_KEY, () => {})
 
-  return function run(action: AgentAction) {
+  // source: what the answer is filed under (choices id / reply button)
+  return function run(action: AgentAction, source = '') {
     if (action.type === 'toggleLight') {
       const light = findLight(lights.lights ?? [], action.entityId)
       if (light) return lights.toggle(light)
@@ -25,5 +26,12 @@ export function useAgentActions() {
     }
     else if (action.type === 'setTheme' && isThemeId(action.theme)) return theme.setTheme(action.theme)
     else if (action.type === 'openPanel' && isSidePageKey(action.page)) openPanel(action.page)
+    else if (action.type === 'reply') return answerAgent(source, action.value)
   }
+}
+
+// Sends a choice back to the agent. The view's answers update on every
+// screen through the live stream
+export function answerAgent(source: string, value: string) {
+  return $fetch('/api/agent/answer', { method: 'POST', body: { source, value } })
 }

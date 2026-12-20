@@ -94,6 +94,10 @@
   --danger: rgb(var(--danger-rgb));
   --rain: rgba(147, 197, 253, 0.8);
   --link: rgb(130, 190, 255);
+  /* QR codes stay dark on light in every theme: inverted codes fail some
+     phone scanners */
+  --qr-light: rgb(255, 255, 255);
+  --qr-dark: rgb(0, 0, 0);
   /* One per calendar when several are shown */
   --calendar-1: rgb(180, 140, 255);
   --calendar-2: rgb(100, 180, 255);

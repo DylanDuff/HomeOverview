@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import type { AgentNode } from '#shared/types/agentView'
+import { replySource } from '#shared/utils/agentData'
 import type { SolarIconName } from '~/utils/solarIcons'
 
 // A pill that runs one of the catalogue's household actions
 const props = defineProps<{ node: Extract<AgentNode, { type: 'button' }> }>()
 
 const run = useAgentActions()
-const { fill } = useAgentBindings()
+const { fill, answer } = useAgentBindings()
+// A reply button shows once it's been answered
+const answered = computed(() => props.node.action.type === 'reply' && answer(replySource(props.node)) !== undefined)
 </script>
 
 <template>
-  <button class="agent-button" @click="run(props.node.action)">
-    <AppIcon v-if="node.icon" :name="node.icon as SolarIconName" :size="18" />
+  <button class="agent-button" :class="{ 'agent-button--answered': answered }" @click="run(node.action, replySource(node))">
+    <AppIcon v-if="answered" name="check" bold :size="18" />
+    <AppIcon v-else-if="node.icon" :name="node.icon as SolarIconName" :size="18" />
     {{ fill(node.label) }}
   </button>
 </template>
@@ -35,5 +39,9 @@ const { fill } = useAgentBindings()
   &:active {
     background: var(--selected);
   }
+}
+.agent-button--answered {
+  background: var(--selected);
+  color: var(--on-selected);
 }
 </style>

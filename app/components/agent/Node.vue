@@ -95,6 +95,15 @@ const spanStyle = computed(() => props.node.span ? { '--span': props.node.span }
     <AgentEvents v-else-if="node.type === 'events'" :node="node" :style="spanStyle" />
     <AgentButton v-else-if="node.type === 'button'" :node="node" :style="spanStyle" />
     <AgentSection v-else-if="node.type === 'section'" :name="node.name" :style="spanStyle" />
+    <AgentList v-else-if="node.type === 'list'" :node="node" :style="spanStyle" />
+    <AgentTable v-else-if="node.type === 'table'" :node="node" :style="spanStyle" />
+    <AgentTimeline v-else-if="node.type === 'timeline'" :node="node" :style="spanStyle" />
+    <AgentProgress v-else-if="node.type === 'progress'" :node="node" :style="spanStyle" />
+    <AgentCountdown v-else-if="node.type === 'countdown'" :node="node" :style="spanStyle" />
+    <AgentChart v-else-if="node.type === 'chart'" :node="node" :style="spanStyle" />
+    <AgentQr v-else-if="node.type === 'qr'" :node="node" :style="spanStyle" />
+    <AgentImage v-else-if="node.type === 'image'" :node="node" :style="spanStyle" />
+    <AgentChoices v-else-if="node.type === 'choices'" :node="node" :style="spanStyle" />
   </template>
 </template>
 

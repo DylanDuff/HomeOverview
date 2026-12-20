@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { AgentView } from '#shared/types/agentView'
+import type { PublishedAgentView } from '#shared/types/agentView'
 
 // Renders a view an agent composed over MCP (set_view). The view is data
 // from the catalogue in shared/types/agentView.ts, never HTML or code.
 // Docs: docs/agent-ui.md.
-defineProps<{ view: AgentView }>()
+const props = defineProps<{ view: PublishedAgentView }>()
 
-provideAgentData()
+provideAgentData(toRef(props, 'view'))
 </script>
 
 <template>
