@@ -28,5 +28,6 @@ pnpm build && pnpm start
 - [Wall frame kiosk](docs/kiosk.md): the frame's `window.HomeHQ` bridge
 - [MCP server](docs/mcp.md): agent access at `/mcp`, including full reminders management (list, edit, delete, move)
 - [Summary format](docs/summary-format.md): the agent's writing spec
+- [Agent-composed views](docs/agent-ui.md): the catalogue agents compose dashboard views from over MCP ([design notes](docs/agent-ui-design.md))
 
 Architecture notes for contributors live in [CLAUDE.md](CLAUDE.md).

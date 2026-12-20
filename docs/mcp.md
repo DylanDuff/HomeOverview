@@ -23,6 +23,9 @@ Email isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and 
 | `complete_todo_item` | Marks an open item done. Shortcut for `update_todo_item` with `status: completed`. |
 | `delete_todo_items` | Removes items by uid or text, and/or every completed item (`completed: true`). All-or-nothing on lookup. |
 | `move_todo_item` | Copies an item to another list (text, status, and the due and description that list supports), then removes the original. |
+| `get_ui_catalogue` | Read-only. What an agent-composed view can reference: lights, to-do lists, bindable `{{paths}}` with current values, sections, icons, themes, panel pages, and the current view. See [agent-ui.md](agent-ui.md). |
+| `set_view` | Publishes a view composed from the catalogue (`main` column or `inline` under the header, optional expiry). Validated; pushed live. |
+| `clear_view` | Removes the view; the dashboard shows its own layout. |
 
 ### Reminders (todo tools)
 
