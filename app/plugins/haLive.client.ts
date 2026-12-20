@@ -33,6 +33,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const sidePages = useSidePagesStore()
     const kiosk = useKiosk()
     const settings = useSettingsStore()
+    const agentView = useAgentViewStore()
 
     function apply(update: HomeUpdate) {
       if (update.kind === 'light') lights.applyLight(update.light)
@@ -41,6 +42,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       else if (update.kind === 'media') mediaPlayer.applyPlayer(update.player)
       else if (update.kind === 'todo') todos.applyList(update.list)
       else if (update.kind === 'summary') updates.applySummary(update.summary)
+      else if (update.kind === 'view') agentView.applyView(update.view)
       else if (update.kind === 'emails') email.applyEmails(update.feed)
       else if (update.kind === 'seerr') seerr.applyFeed(update.feed)
       else if (update.kind === 'arr') arr.applyFeed(update.feed)

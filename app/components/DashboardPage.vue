@@ -57,6 +57,14 @@ const arr = useArrStore()
 const seerr = useSeerrStore()
 const refreshMedia = () => Promise.all([arr.refresh(), seerr.refresh()])
 
+// A view an agent composed over MCP, and the pages its buttons can open
+const { view: agentView } = storeToRefs(useAgentViewStore())
+provide(OPEN_PANEL_KEY, (page) => {
+  if (!pageOrder.value.includes(page)) return
+  activePanel.value = page
+  panelOpen.value = true
+})
+
 // Reset on the way out, before the hide renders: the page is still laid
 // out then, so these writes are cheap and nothing shows them
 const overview = ref<HTMLElement | null>(null)
@@ -76,9 +84,15 @@ watch(() => props.shown, (shown) => {
       :class="[`dashboard--${panelMode}`, { 'dashboard--narrow': panelMode === 'resize' && panelOpen, 'dashboard--animated': animated }]"
     >
       <div ref="overview" class="overview-pane dashboard__main gap-10">
-        <SummaryHeader />
-        <LatestUpdates />
-        <News />
+        <!-- An agent's view (MCP set_view) takes the whole column or sits
+             under the header. Docs: docs/agent-ui.md -->
+        <AgentView v-if="agentView?.placement === 'main'" :key="agentView.publishedAt" :view="agentView" />
+        <template v-else>
+          <SummaryHeader />
+          <AgentView v-if="agentView" :key="agentView.publishedAt" :view="agentView" />
+          <LatestUpdates />
+          <News />
+        </template>
       </div>
       <!-- While the panel covers the page, a tap anywhere else closes it and
            does nothing else. Closes on click, not pointerdown, so the tap's
