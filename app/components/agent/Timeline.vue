@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { AgentNode } from '#shared/types/agentView'
 
-// Steps in order (a delivery, a recipe, a trip), the current one marked
+// Steps in order (a delivery, a recipe, a trip), the current one marked.
+// direction row lays them across (a stretch of days), stacking each step's
+// time under its title
 const props = defineProps<{ node: Extract<AgentNode, { type: 'timeline' }> }>()
 
 const { fill, rows } = useAgentBindings()
@@ -9,7 +11,7 @@ const items = computed(() => rows(props.node.items))
 </script>
 
 <template>
-  <ol class="agent-timeline">
+  <ol class="agent-timeline" :class="{ 'agent-timeline--row': node.direction === 'row' }">
     <li
       v-for="(item, index) in items"
       :key="index"
@@ -87,5 +89,40 @@ const items = computed(() => rows(props.node.items))
   color: var(--ink-50);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Across: dots on one rail, text under each. Phones keep the column */
+@container (width >= 40rem) {
+  .agent-timeline--row {
+    display: flex;
+  }
+  .agent-timeline--row .agent-timeline__step {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 0 0.75rem 0 0;
+  }
+  .agent-timeline--row .agent-timeline__step:not(:last-child)::before {
+    left: 1.1rem;
+    right: 0;
+    top: 0.67rem;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+  .agent-timeline--row .agent-timeline__dot {
+    flex: none;
+    width: 0.9rem;
+    margin-top: 0.22rem;
+  }
+  .agent-timeline--row .agent-timeline__time {
+    order: 1;
+    white-space: normal;
+    font-size: 0.8rem;
+  }
+  .agent-timeline--row .agent-timeline__text {
+    order: 2;
+  }
 }
 </style>

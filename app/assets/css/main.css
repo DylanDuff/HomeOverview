@@ -98,6 +98,10 @@
      phone scanners */
   --qr-light: rgb(255, 255, 255);
   --qr-dark: rgb(0, 0, 0);
+  /* Something may be out of date (agent views' freshness line). One
+     amber that reads on light and dark surfaces; a theme can override */
+  --warning-rgb: 214, 140, 20;
+  --warning: rgb(var(--warning-rgb));
   /* One per calendar when several are shown */
   --calendar-1: rgb(180, 140, 255);
   --calendar-2: rgb(100, 180, 255);

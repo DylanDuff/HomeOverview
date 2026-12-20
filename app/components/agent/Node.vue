@@ -19,7 +19,7 @@ const spanStyle = computed(() => props.node.span ? { '--span': props.node.span }
 </script>
 
 <template>
-  <template v-if="shows(node.when)">
+  <template v-if="shows(node)">
     <div
       v-if="node.type === 'stack'"
       class="agent-stack"
@@ -104,6 +104,7 @@ const spanStyle = computed(() => props.node.span ? { '--span': props.node.span }
     <AgentQr v-else-if="node.type === 'qr'" :node="node" :style="spanStyle" />
     <AgentImage v-else-if="node.type === 'image'" :node="node" :style="spanStyle" />
     <AgentChoices v-else-if="node.type === 'choices'" :node="node" :style="spanStyle" />
+    <AgentUpdated v-else-if="node.type === 'updated'" :style="spanStyle" />
   </template>
 </template>
 
@@ -125,14 +126,14 @@ const spanStyle = computed(() => props.node.span ? { '--span': props.node.span }
   grid-column: span var(--span, 1);
 }
 
-/* Phones (the main column is a container): grids drop to two columns and
-   wide parts take a whole row, so an agent's desktop layout still reads */
+/* Phones (the main column is a container): grids stack into one column,
+   so an agent's desktop layout still reads */
 @container (width < 40rem) {
   .agent-grid--multi {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
-  .agent-grid--multi > [style*="--span"] {
-    grid-column: 1 / -1;
+  .agent-grid--multi > * {
+    grid-column: auto;
   }
 }
 

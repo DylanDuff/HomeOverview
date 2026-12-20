@@ -44,6 +44,7 @@ export const SOLAR_ICONS = [
   'moon-stars',
   'pallete-2',
   'pen',
+  'phone',
   'play',
   'posts-carousel-horizontal',
   'power',
