@@ -16,13 +16,8 @@ interface WeatherEntry {
   weather: { description: string }[]
 }
 
-function text(value: unknown) {
-  return { content: [{ type: 'text' as const, text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }] }
-}
-
-function failure(message: string) {
-  return { ...text(message), isError: true }
-}
+const text = mcpText
+const failure = mcpFailure
 
 function localDate(unixSeconds: number): string {
   return new Date(unixSeconds * 1000).toLocaleDateString('en-CA', { timeZone: TIMEZONE })
@@ -369,6 +364,8 @@ export async function createMcpServer(): Promise<McpServer> {
     await callTodoService('remove_item', found.list.entityId, { item: found.item.uid })
     return text(`Moved "${summary}" from ${found.list.name} to ${target.name}.${unsupported.length ? ` Dropped its ${unsupported.join(' and ')}, which ${target.name} can't store.` : ''}`)
   })
+
+  registerSettingsTools(server)
 
   return server
 }

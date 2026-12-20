@@ -5,6 +5,8 @@
 // Remember: no JavaScript runs while the screen is off, so anything that
 // must turn it back on uses a native wake alarm (sleep(wakeAtMs)).
 
+import { FRAME_SETTING_KEYS } from '#shared/utils/deviceSettings'
+
 const MINUTE_MS = 60_000
 
 export default defineNuxtPlugin((nuxtApp) => {
@@ -19,14 +21,17 @@ export default defineNuxtPlugin((nuxtApp) => {
     const { refreshAll } = useAppStore()
     const { formattedTime, sync } = useDateTime()
 
-    // Report screen state and brightness so agents (MCP home_context) and
-    // Home Assistant (MQTT) can see them
+    // Report screen state, brightness and this frame's settings so agents
+    // (MCP home_context, settings_context) and Home Assistant (MQTT) can
+    // see them, including after an agent changed them (update_settings)
+    const frameSettings = () => Object.fromEntries(FRAME_SETTING_KEYS.map(key => [key, settings[key]]))
     const report = () => $fetch('/api/kiosk/state', {
       method: 'POST',
-      body: { screen: kiosk.screen.value, brightness: brightness.value },
+      body: { screen: kiosk.screen.value, brightness: brightness.value, settings: frameSettings() },
     }).catch(() => {})
     report()
     watch(brightness, report)
+    watch(frameSettings, report)
 
     watch(kiosk.screen, (screen, previous) => {
       report()

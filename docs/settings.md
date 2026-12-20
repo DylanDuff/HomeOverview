@@ -136,7 +136,10 @@ theme picks them up.
 ## SSR
 
 The page is server-rendered like the dashboard. Per-device values come from
-`stores/settings.ts`, which `app.vue` loads in `onMounted`, so the first
+`stores/settings.ts` (fields, defaults and validation in
+`shared/utils/deviceSettings.ts`, shared with the server so agents can
+change the frame's settings: `docs/mcp.md#settings`), which `app.vue` loads
+in `onMounted`, so the first
 render uses defaults whichever route the app starts on. Anything that only
 exists on the frame must branch on `useOnFrame()` (false until mounted), not
 `useKiosk().available`, or hydration mismatches.

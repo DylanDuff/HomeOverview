@@ -1,5 +1,6 @@
 import type { HomeUpdate } from '#shared/types/home'
 import type { ScreenCommand } from '#shared/types/kiosk'
+import { FRAME_SETTING_KEYS } from '#shared/utils/deviceSettings'
 
 const STALE_MS = 60_000
 const WATCHDOG_MS = 15_000
@@ -50,6 +51,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       else if (update.kind === 'theme') theme.applyTheme(update.theme)
       else if (update.kind === 'backdrop') backdrop.applyPhoto(update.photo)
       else if (update.kind === 'screen') applyScreen(update.command)
+      else if (update.kind === 'frameSettings' && kiosk.available) settings.apply(update.settings, FRAME_SETTING_KEYS)
     }
 
     // Brightness goes through the frame's setting so it survives a kiosk
