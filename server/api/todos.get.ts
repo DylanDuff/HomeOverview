@@ -19,9 +19,5 @@ export default defineEventHandler(async (): Promise<TodoList[]> => {
     },
   )
 
-  return todoStates.map(s => ({
-    entityId: s.entity_id,
-    name: friendlyName(s),
-    items: (service_response[s.entity_id]?.items ?? []).map(toTodoItem),
-  }))
+  return todoStates.map(s => toTodoList(s, service_response[s.entity_id]?.items ?? []))
 })

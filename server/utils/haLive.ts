@@ -110,10 +110,9 @@ function applyState(state: HaState) {
 function subscribeTodoList(state: HaState) {
   if (subscribedTodos.has(state.entity_id)) return
   subscribedTodos.add(state.entity_id)
-  const name = friendlyName(state)
   send({ type: 'todo/item/subscribe', entity_id: state.entity_id }, (message) => {
     if (message.type !== 'event' || !message.event?.items) return
-    emit({ kind: 'todo', list: { entityId: state.entity_id, name, items: message.event.items.map(toTodoItem) } })
+    emit({ kind: 'todo', list: toTodoList(state, message.event.items) })
   })
 }
 

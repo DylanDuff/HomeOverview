@@ -1,4 +1,4 @@
-import type { Device, Light, MediaPlayerState, TodoItem } from '#shared/types/home'
+import type { Device, Light, MediaPlayerState, TodoItem, TodoList } from '#shared/types/home'
 import { domainOf, isDeviceDomain } from '#shared/utils/devices'
 import type { Presence } from '#shared/types/kiosk'
 
@@ -14,6 +14,8 @@ export interface HaState {
     friendly_name?: string
     // Set on placeholder states HA writes while an entity is unavailable
     restored?: boolean
+    // bitmask of the domain's entity features (todo: see TODO_FEATURES)
+    supported_features?: number
     // light
     brightness?: number | null
     color_mode?: string | null
@@ -170,6 +172,23 @@ export function toPresence(state: HaState): Presence {
     name: friendlyName(state),
     // person: 'home'; binary_sensor: 'on'
     present: state.state === 'home' || state.state === 'on',
+  }
+}
+
+// TodoListEntityFeature bits for the item fields a list can store
+const TODO_FEATURES = { dueDate: 16, dueTime: 32, description: 64 }
+
+export function toTodoList(state: HaState, items: HaTodoItem[]): TodoList {
+  const features = state.attributes.supported_features ?? 0
+  return {
+    entityId: state.entity_id,
+    name: friendlyName(state),
+    supports: {
+      dueDate: Boolean(features & TODO_FEATURES.dueDate),
+      dueTime: Boolean(features & TODO_FEATURES.dueTime),
+      description: Boolean(features & TODO_FEATURES.description),
+    },
+    items: items.map(toTodoItem),
   }
 }
 
