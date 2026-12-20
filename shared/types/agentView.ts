@@ -21,13 +21,39 @@ export interface AgentCondition {
   value?: string | number | boolean
 }
 
-// What a button does. A fixed set of household functions, run through the
-// same stores the built-in UI uses
+// What a button does. Household functions run through the same stores the
+// built-in UI uses; `reply` sends an answer back to the agent instead
+// (queued for get_view_events)
 export type AgentAction =
   | { type: 'toggleLight', entityId: string }
   | { type: 'addTodo', list: string, text: string }
   | { type: 'setTheme', theme: string }
   | { type: 'openPanel', page: string }
+  | { type: 'reply', value: string }
+
+// A list of content either inline or read from the view's data
+// ({ bind: 'data.parcels' }), so update_view_data can change it alone
+export type AgentBound<T> = T[] | { bind: string }
+
+export interface AgentListItem {
+  title: string
+  detail?: string
+  // Right-aligned, e.g. a time or a price
+  meta?: string
+  icon?: string
+}
+
+export interface AgentTimelineItem {
+  time?: string
+  title: string
+  detail?: string
+  state?: 'done' | 'current' | 'upcoming'
+}
+
+export interface AgentChartPoint {
+  label: string
+  value: number
+}
 
 interface AgentBase {
   // Stable id, so a republished view keeps its elements (and their state)
@@ -55,6 +81,17 @@ export type AgentNode =
   | AgentBase & { type: 'todoList', list: string, limit?: number, title?: string }
   | AgentBase & { type: 'events', days?: number, limit?: number }
   | AgentBase & { type: 'button', label: string, icon?: string, action: AgentAction }
+  // Content the agent brings (its own data, not the house's)
+  | AgentBase & { type: 'list', items: AgentBound<AgentListItem>, numbered?: boolean, limit?: number }
+  | AgentBase & { type: 'table', columns: string[], rows: AgentBound<string[]> }
+  | AgentBase & { type: 'timeline', items: AgentBound<AgentTimelineItem> }
+  | AgentBase & { type: 'progress', label: string, value: number | string, max?: number, detail?: string }
+  | AgentBase & { type: 'countdown', to: string, label: string }
+  | AgentBase & { type: 'chart', kind?: 'bar' | 'line', points: AgentBound<AgentChartPoint>, unit?: string }
+  | AgentBase & { type: 'qr', value: string, caption?: string }
+  | AgentBase & { type: 'image', src: string, alt: string, aspect?: 'wide' | 'square' | 'tall' }
+  // A question for the household; the tapped option goes back to the agent
+  | AgentBase & { type: 'choices', id: string, prompt?: string, options: string[] }
   // A whole built-in dashboard section, as-is
   | AgentBase & { type: 'section', name: AgentSectionName }
 
@@ -73,8 +110,23 @@ export interface AgentView {
   // (e.g. "party mode until midnight")
   expiresAt?: string
   root: AgentNode
+  // The agent's own content, bound with {{data.…}} or { bind: 'data.…' }.
+  // update_view_data patches it without resending the layout
+  data?: Record<string, unknown>
 }
 
 export interface PublishedAgentView extends AgentView {
   publishedAt: string
+  // Answers given on this view, by choices id (or button id for replies)
+  answers?: Record<string, string>
+}
+
+// A tap on a choice or reply button, queued for the agent (get_view_events)
+export interface AgentViewEvent {
+  id: string
+  at: string
+  view: string
+  // The choices part's id, or the button's id / label
+  source: string
+  value: string
 }

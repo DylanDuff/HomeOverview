@@ -1,4 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { z } from 'zod'
 import { AGENT_SECTIONS } from '#shared/types/agentView'
 import { THEMES } from '#shared/types/theme'
 import { SIDE_PAGE_KEYS } from '#shared/utils/sidePages'
@@ -41,12 +42,30 @@ export async function registerAgentViewTools(server: McpServer) {
     return mcpText(`Published "${view.title}" at ${published!.publishedAt}.${warnings.length ? `\nWarnings:\n- ${warnings.join('\n- ')}` : ''}`)
   })
 
+  server.registerTool('update_view_data', {
+    title: 'Update the view\'s data',
+    description: 'Change the published view\'s own data (what {{data.…}} and { "bind": "data.…" } read) without resending its layout. JSON merge patch: objects merge, null removes a key, arrays and values replace. Use it for content that moves on (a parcel\'s progress, a score, a countdown\'s target).',
+    inputSchema: { patch: z.record(z.string(), z.unknown()).describe('Merged into the view\'s data, e.g. { "parcel": { "step": 3, "status": "Out for delivery" } }.') },
+  }, async ({ patch }) => {
+    const result = await patchAgentViewData(patch)
+    return 'error' in result ? mcpFailure(result.error) : mcpText({ updated: result.view.title, data: result.view.data })
+  })
+
+  server.registerTool('get_view_events', {
+    title: 'Get answers from the view',
+    description: 'Answers the household tapped on the view (choices options and reply buttons), oldest first, then clears the queue. Act on them (e.g. add ingredients for the chosen dinner), then update the view so it shows the outcome. The view also keeps the latest answer per question in currentView.answers (get_ui_catalogue).',
+    inputSchema: { keep: z.boolean().optional().describe('Leave the queue as it is (peek).') },
+  }, async ({ keep }) => {
+    const events = await takeAgentViewEvents(keep)
+    return mcpText(events.length ? events : 'No answers since the last call.')
+  })
+
   server.registerTool('clear_view', {
     title: 'Clear the dashboard view',
-    description: 'Remove the published view. The dashboard goes back to its own layout.',
+    description: 'Remove the published view (and any unread answers). The dashboard goes back to its own layout.',
     annotations: { destructiveHint: false, idempotentHint: true },
   }, async () => {
-    await publishAgentView(null)
+    await Promise.all([publishAgentView(null), takeAgentViewEvents()])
     return mcpText('Cleared. The dashboard shows its own layout.')
   })
 }

@@ -1,4 +1,4 @@
-import type { AgentCondition } from '#shared/types/agentView'
+import type { AgentBound, AgentCondition } from '#shared/types/agentView'
 import type { CalendarEvent, Light, TodoList } from '#shared/types/home'
 
 // The data an agent view can bind to with {{path}}. Built from the same
@@ -119,4 +119,17 @@ export function meetsCondition(condition: AgentCondition, data: unknown): boolea
     case 'gt': return Number(value) > Number(condition.value)
     case 'lt': return Number(value) < Number(condition.value)
   }
+}
+
+// Rows given inline, or read from the view's data ({ bind: 'data.…' }).
+// Anything that isn't a list reads as empty
+export function resolveBound<T>(rows: AgentBound<T>, data: unknown): T[] {
+  if (Array.isArray(rows)) return rows
+  const value = readPath(data, rows.bind)
+  return Array.isArray(value) ? value as T[] : []
+}
+
+// What a reply button's answer is filed under (view.answers, events)
+export function replySource(button: { id?: string, label: string }) {
+  return button.id ?? button.label
 }
