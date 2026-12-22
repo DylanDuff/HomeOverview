@@ -26,7 +26,7 @@ const turnOff = () => Promise.all(lit.value.map(light => lightsStore.toggle(ligh
 <template>
   <section class="night" aria-label="Night">
     <p class="night__greeting" v-on="pickPress">Good night, Dylan.</p>
-    <p class="night__time" v-on="timePress">{{ formattedTime }}</p>
+    <ThemePart name="nightClock"><p class="night__time" v-on="timePress">{{ formattedTime }}</p></ThemePart>
     <p class="night__date">{{ [formattedDate, now].filter(Boolean).join(' · ') }}</p>
     <p class="night__tomorrow">
       <template v-if="first">Tomorrow starts with <strong>{{ first.title }}</strong> at {{ shortTime(new Date(first.start)) }}.</template>

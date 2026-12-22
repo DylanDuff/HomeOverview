@@ -11,7 +11,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `ink`     | Ink   | A newspaper: Newsreader, charcoal on warm off-white, rules and column lines, no shadows or colour. [Details](#ink) |
 | `paper`   | Paper | Warm paper, rounded white cards, butter lights, cornflower media, coral today, highlighted priorities |
 | `linen`   | Linen | Oat and sand on a woven texture (`textures/linen.png`), sage accents, light greeting |
-| `night`   | Night | Near-black, dim amber text, nothing brighter than about 80% |
+| `night`   | Night | A luminous clock face with today's events on its rim, dim amber on near-black, Barlow. [Details](#night) |
 | `bauhaus` | Bauhaus | A poster from edge to edge: red, yellow and blue blocks, heavy black rules, Jost, weather as shapes. [Details](#bauhaus) |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
 | `christmas` | Christmas | Pine green, cream ink, Playfair Display italic greeting, twinkling garland, falling snow, snowdrift, bauble tiles, holly, countdown to Christmas Day, festive icons |
@@ -262,6 +262,24 @@ The last block in the column has a yellow strip down its left for the
 settings button (`:last-child` rules in `bauhaus.css`), so a new last
 section should be added there.
 
+### Night
+
+A luminous clock face on near-black. Text is dim amber in light weights and
+nothing but the dial is filled, so it doesn't light up a dark room.
+
+| Piece | Where |
+| ----- | ----- |
+| Dial: hands, date window (long press picks a layout), and the next twelve hours' events as arcs on the rim, the soonest brightest | `night/Dial.vue` (part `nightClock` too, so the night layout keeps the same dial) |
+| Dial plus the coming days in a line | `night/Header.vue` (part `header`) |
+| Weekday: greeting, summary and what's left of today beside the dial | `night/Desk.vue` (part `main.weekday`) |
+| The column grid, the other layouts, lights as lamps that glow by brightness | `night.css` |
+
+`NightHeader` is `display: contents`: its dial and forecast are items of the
+column's own grid (`night.css`), and each layout's first section is placed
+beside the dial. A new lead section needs adding to that rule or it runs
+full width below. The arcs depend on the local time zone, so they only
+render once mounted.
+
 ### Reader popover
 
 Article previews render in a sandboxed `srcdoc` iframe that can't see the
@@ -309,9 +327,10 @@ component; add a part instead.
 | Part | Replaces | Used by |
 | ---- | -------- | ------- |
 | `decor` | Nothing: decoration around every page, Settings included | Christmas, HUD |
-| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, HUD, Ink |
+| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, HUD, Ink, Night |
 | `headerBadge` | Nothing: sits beside the date in `SummaryHeader` | Christmas |
-| `main` | The whole main column, header included, per layout | Bauhaus and Ink (`weekday`) |
+| `nightClock` | The time in the `night` layout | Night |
+| `main` | The whole main column, header included, per layout | Bauhaus, Ink and Night (`weekday`) |
 
 - `<ThemePart name="…">` renders the current theme's part, or its slot (the
   default) when there isn't one. A theme that lists nothing is the standard

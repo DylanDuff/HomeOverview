@@ -23,7 +23,11 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   },
   paper: { label: 'Paper', hint: 'Warm paper with rounded cards and a little colour: butter for lights, cornflower for media, coral for today.' },
   linen: { label: 'Linen', hint: 'Oat and sand on a woven texture, softer contrast. Calm and light on the frame.' },
-  night: { label: 'Night', hint: 'Near-black with dim amber text, so the screen doesn\'t light up the room.' },
+  night: {
+    label: 'Night',
+    hint: 'A luminous clock face with your events around its rim, in dim amber on near-black so the screen doesn\'t light up the room.',
+    font: '/fonts/barlow.css',
+  },
   bauhaus: {
     label: 'Bauhaus',
     hint: 'A poster, edge to edge: red, yellow and blue blocks, heavy black rules, weather in shapes and a clock you can read from across the room.',
