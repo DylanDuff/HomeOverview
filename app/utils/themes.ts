@@ -21,7 +21,11 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
     hint: 'A newspaper in charcoal on warm paper: a masthead, your next event as the headline and the news in columns.',
     font: '/fonts/newsreader.css',
   },
-  paper: { label: 'Paper', hint: 'Warm paper with rounded cards and a little colour: butter for lights, cornflower for media, coral for today.' },
+  paper: {
+    label: 'Paper',
+    hint: 'A desk under a cut-paper landscape that follows the daylight: a tear-off calendar, sticky notes, an index card and news clippings.',
+    font: '/fonts/shantell-sans.css',
+  },
   linen: { label: 'Linen', hint: 'Oat and sand on a woven texture, softer contrast. Calm and light on the frame.' },
   night: {
     label: 'Night',

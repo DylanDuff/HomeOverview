@@ -8,6 +8,7 @@ Self-hosted copies of the Google Fonts files the app used to load:
 - **Geist Mono** and **Geist Pixel** by Vercel, https://github.com/vercel/geist-font
 - **Newsreader** by Production Type, https://github.com/productiontype/Newsreader
 - **Barlow** and **Barlow Condensed** by Jeremy Tribby, https://github.com/jpt/barlow
+- **Shantell Sans** by Shantell Martin and Arrow Type, https://github.com/arrowtype/shantell-sans
 
 All are licensed under the SIL Open Font License 1.1:
 https://openfontlicense.org/open-font-license-official-text/
