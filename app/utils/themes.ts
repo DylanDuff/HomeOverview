@@ -36,5 +36,10 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
       'cloud-snowfall': 'snowflake',
     },
   },
+  hud: {
+    label: 'HUD',
+    hint: 'A film-style instrument screen: red frames, green labels, amber for anything on, a timeline of today along the top and a row of live readouts.',
+    font: '/fonts/share-tech-mono.css',
+  },
 }
 

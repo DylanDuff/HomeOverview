@@ -29,6 +29,7 @@ watch(pageOrder, (keys) => {
 //   resize:  content smoothly narrows/widens in step with the slide. This
 //            animates layout (text re-wraps each frame); overlay only
 //            animates a transform
+const { theme } = storeToRefs(useThemeStore())
 const settings = useSettingsStore()
 const { panelMode, panelOpen } = storeToRefs(settings)
 
@@ -77,6 +78,7 @@ watch(() => props.shown, (shown) => {
     >
       <div ref="overview" class="overview-pane dashboard__main gap-10">
         <SummaryHeader />
+        <HudStatus v-if="theme === 'hud'" />
         <LatestUpdates />
         <News />
       </div>

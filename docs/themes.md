@@ -15,6 +15,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
 | `christmas` | Christmas | Pine green, cream ink, Playfair Display italic greeting, twinkling garland, falling snow, snowdrift, bauble tiles, holly, countdown to Christmas Day, festive icons |
+| `hud` | HUD | Film instrument screen: near-black, Share Tech Mono, red frames, green labels, white values, amber for on, day tape along the top, row of live readouts |
 
 The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
 in the project's shared files.
@@ -54,7 +55,8 @@ in the project's shared files.
 4. `THEME_DETAILS[id].font`, when set, is a self-hosted font stylesheet
    (`public/fonts/<face>.css` with its `.woff2` files beside it) that
    `app.vue` adds to the head only while that theme is on (Bauhaus:
-   `/fonts/jost.css`, Christmas: `/fonts/playfair-display.css`). To add a face, save the CSS Google Fonts serves to a
+   `/fonts/jost.css`, Christmas: `/fonts/playfair-display.css`, HUD:
+   `/fonts/share-tech-mono.css`). To add a face, save the CSS Google Fonts serves to a
    Chrome 106 user agent and its files, with the URLs pointed at `/fonts/`.
 5. Changes reach every open dashboard as a live update
    `{ kind: 'theme', theme }` on `/api/ha/stream`, which
@@ -117,7 +119,7 @@ QR code and the live-site iframe background stay white.
 | `--display-weight`, `--display-style`, `--display-tracking` | Greeting weight, style (`italic` in Christmas) and letter spacing |
 | `--rule`, `--rule-width`                | Rule under section labels (Latest updates, News)       |
 | `--priority-mark`, `--priority-mark-pad` | Highlighter behind summary priority phrases (`none` = weight only) |
-| `--decor-top`                           | Extra room above the dashboard and Settings for decoration along the top edge (Christmas's garland: 14px) |
+| `--decor-top`                           | Extra room above the dashboard and Settings for decoration along the top edge (Christmas's garland: 14px, HUD's day tape: 26px) |
 | `--page-texture`                        | Image or gradient over `--page-bg` on `body` (Bauhaus's band, Christmas's bulbs) |
 | `--ambient-motion`                      | `animation-play-state` for decorative loops (Christmas's snow): `paused` under `data-lite` and `prefers-reduced-motion` |
 | `--photo-scrim`, `--photo-scrim-narrow`, `--photo-text-shadow` | Photo themes: shade over the photo (wide / under 48rem) and text shadow |
@@ -176,6 +178,26 @@ and falls exactly one tile per loop (40s and 22s), so the repeat is
 seamless. Regenerate the tiles with any script that draws soft white
 dots that wrap at the edges; they're small enough that Vite inlines the
 far one.
+
+### HUD
+
+Colour carries meaning, so keep to it when styling something new for this
+theme: red is structure (rules, frames, the bars behind priority phrases),
+green is a label, white is a value, amber is something that's on. The
+`--hud-*` colours at the top of `hud.css` are private to the theme.
+
+| Piece | Where |
+| ----- | ----- |
+| Day tape: midnight to midnight, elapsed time in red, daylight in green, today's timed events in amber, marker at now | `HudDecor.vue`, rendered by `app.vue` |
+| Readouts: next event (solid red within the hour), lights on, open to-dos, next sunrise or sunset, wind, humidity | `HudStatus.vue`, in `DashboardPage` under the header |
+| Cut corners | `clip-path` on tiles in `hud.css`; the diagonal edge is a gradient inside `--tile` / `--media-on`, so a new user of `--tile` needs the clip too |
+| Corner brackets on the side panel | `.action-items-sidebar::before` in `hud.css` |
+| Crosshair grid | `app/assets/textures/hud-grid.svg` |
+
+Every readout is real data; don't add filler numbers. Nothing animates, so
+the theme costs the frame no per-frame work. The tape is opaque and sits
+above the page's scroll but under the side panel (`z-index: 4`). Its marks
+depend on the local time zone, so they only render once mounted.
 
 ### Reader popover
 
