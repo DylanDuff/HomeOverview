@@ -206,7 +206,7 @@
   font-weight: 700;
 }
 :root[data-theme="christmas"] .urgent {
-  padding: 0 0 0 3.75rem;
+  padding: 0 0 0 var(--open-settings-room);
   border: 0;
   background: none;
   color: var(--ink-100);
@@ -272,7 +272,7 @@
   grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   gap: 1.1rem 1.75rem;
   margin: 0;
-  padding: 0 0 0 3.75rem;
+  padding: 0 0 0 var(--open-settings-room);
   overflow: visible;
   mask-image: none;
 }

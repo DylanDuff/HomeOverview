@@ -29,7 +29,9 @@ screen in the house (default: shown).
   never flashes.
 - While hidden, `DashboardPage` sets `--open-settings-size: 0px` on
   `.dashboard`, so the column's foot padding and Bauhaus's corner block close
-  up. Theme CSS that leaves room for the button must use that variable.
+  up. Theme CSS that leaves room for the button must use that variable, or
+  `--open-settings-room` (the button plus a 1rem gap, also 0 while hidden) to
+  indent a row beside it. Never a literal size.
 
 ## Layout
 

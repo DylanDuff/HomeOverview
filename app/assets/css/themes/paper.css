@@ -202,7 +202,7 @@
   grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
   gap: 0.9rem 1.1rem;
   margin: 0;
-  padding: 0 0 0 3.75rem;
+  padding: 0 0 0 var(--open-settings-room);
   overflow: visible;
   mask-image: none;
 }
