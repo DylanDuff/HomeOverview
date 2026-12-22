@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { LazyBauhausHeader, LazyBauhausPoster, LazyChristmasCountdown, LazyChristmasDecor, LazyHudDecor, LazyHudHeader, LazyInkFrontPage, LazyInkHeader } from '#components'
+import { LazyBauhausHeader, LazyBauhausPoster, LazyChristmasCountdown, LazyChristmasDecor, LazyHudDecor, LazyHudHeader, LazyInkFrontPage, LazyInkHeader, LazyNightDesk, LazyNightDial, LazyNightHeader } from '#components'
 import type { LayoutKey } from '#shared/utils/layouts'
 import type { ThemeId } from '#shared/types/theme'
 
@@ -19,6 +19,8 @@ export interface ThemeParts {
   header?: Component
   // Beside the date in SummaryHeader. Default: none
   headerBadge?: Component
+  // In place of the time in the night layout (LeadNightClock)
+  nightClock?: Component
   // The whole main column, header included, for the layouts listed
   main?: Partial<Record<LayoutKey, Component>>
 }
@@ -30,6 +32,7 @@ export const THEME_PARTS: Partial<Record<ThemeId, ThemeParts>> = {
   christmas: { decor: LazyChristmasDecor, headerBadge: LazyChristmasCountdown },
   bauhaus: { header: LazyBauhausHeader, main: { weekday: LazyBauhausPoster } },
   ink: { header: LazyInkHeader, main: { weekday: LazyInkFrontPage } },
+  night: { header: LazyNightHeader, main: { weekday: LazyNightDesk }, nightClock: LazyNightDial },
   hud: { decor: LazyHudDecor, header: LazyHudHeader },
 }
 

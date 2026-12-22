@@ -1,9 +1,17 @@
-/* Night: near-black with dim warm (amber) text, so the frame doesn't
-   light up a dark room. Nothing is drawn brighter than about 80%, and
-   colours are low-saturation ambers. No sky, no shadows. See
-   docs/themes.md. */
+/* Night: a luminous clock face in near-black, so the frame doesn't light up
+   a dark room: dim, low-saturation ambers, light weights, nothing filled
+   except the dial. Barlow, with Condensed on the dial (loaded only while
+   this theme is on). NightHeader puts the dial in the column's grid below
+   and each layout's sections sit beside it. See docs/themes.md#night. */
 :root[data-theme="night"] {
-  --ink-rgb: 222, 190, 150;
+  --ink-rgb: 236, 202, 156;
+
+  --font-body: "Barlow", sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", sans-serif;
+  /* The dial's numerals, and the inlay in its hands */
+  --lume: rgb(207, 153, 88);
+  --lume-bright: rgb(255, 194, 122);
+
   --inverse-rgb: 12, 10, 9;
   --color-scheme: dark;
   --display-weight: 300;
@@ -24,8 +32,8 @@
   --shadow-panel: none;
   --shadow-card: none;
 
-  --glass: rgb(18, 16, 14);
-  --glass-edge: rgba(222, 190, 150, 0.08);
+  --glass: transparent;
+  --glass-edge: var(--ink-10);
   --glass-outline: transparent;
   --tile: rgba(222, 190, 150, 0.04);
   --tile-edge: transparent;
@@ -52,4 +60,363 @@
   --calendar-3: rgb(190, 120, 110);
   --calendar-4: rgb(140, 160, 120);
   --calendar-5: rgb(200, 180, 110);
+}
+
+/* The dial in one column, the layout's first section beside it, and the
+   rest across the page under them */
+:root[data-theme="night"]:not([data-layout="night"]) .dashboard__main {
+  display: grid;
+  grid-template-columns: minmax(0, min(32.5rem, 55%)) minmax(0, 1fr);
+  align-content: start;
+  gap: 1.5rem 3rem;
+}
+:root[data-theme="night"] .dashboard__main > * {
+  grid-column: 1 / -1;
+}
+:root[data-theme="night"] .night-header__dial {
+  grid-row: 1;
+  max-width: 32.5rem;
+}
+:root[data-theme="night"] .dashboard__main > :is(.night-desk, .lead-row, .lead-card, .feature, .night-header + .overview-pane_group) {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: center;
+}
+:root[data-theme="night"] .open-settings {
+  border: 0;
+  background: var(--page-bg);
+}
+
+/* Labels as words, quiet, without rules or icons */
+:root[data-theme="night"] :is(.divider-label, .lead-card__label, .feature__label, .urgent__label) {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 1.25rem;
+  color: var(--ink-60);
+}
+:root[data-theme="night"] .lead-card__label .iconify {
+  display: none;
+}
+:root[data-theme="night"] .night-desk .divider-label {
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-sm);
+}
+:root[data-theme="night"] .night-desk .divider-label > :is(.iconify, .updates__title) {
+  display: none;
+}
+:root[data-theme="night"] .night-desk .overview-pane_group {
+  gap: 0.25rem;
+}
+:root[data-theme="night"] .summary__text {
+  font-size: 1.8rem;
+  font-weight: 300;
+  line-height: 1.36;
+}
+:root[data-theme="night"] .summary__priority {
+  font-weight: 400;
+}
+
+/* News: a line each */
+:root[data-theme="night"] .news-section .divider-label {
+  display: none;
+}
+:root[data-theme="night"] .news-list {
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0 0 0 3.75rem;
+  mask-image: none;
+}
+:root[data-theme="night"] .news-item {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: none;
+  padding: 0;
+}
+:root[data-theme="night"] .news-item__title {
+  font-size: 1.15rem;
+  color: var(--ink-70);
+}
+:root[data-theme="night"] .news-item__meta {
+  margin: 0;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* The lead sections: text on black, split by hairlines */
+:root[data-theme="night"] :is(.lead-card, .feature__hero) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-theme="night"] .lead-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+:root[data-theme="night"] .lead-row > .lead-card + .lead-card {
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink-10);
+}
+:root[data-theme="night"] :is(.tomorrow__time, .tonight__title, .feature__title, .weather__headline) {
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+:root[data-theme="night"] .tomorrow__first {
+  flex-wrap: wrap;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+:root[data-theme="night"] .tomorrow__time {
+  font-size: 3.6rem;
+}
+:root[data-theme="night"] .tomorrow__rest {
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.25rem;
+}
+:root[data-theme="night"] .tomorrow__weather {
+  color: var(--ink-70);
+}
+:root[data-theme="night"] .tonight__poster {
+  width: 5rem;
+  opacity: 0.75;
+}
+:root[data-theme="night"] .tonight__title {
+  font-size: 2.6rem;
+}
+:root[data-theme="night"] .tonight__meta {
+  font-size: 1.15rem;
+}
+:root[data-theme="night"] .lead-button {
+  border-color: var(--ink-40);
+  border-radius: var(--radius-pill);
+  background: none;
+  font-weight: 400;
+  color: var(--ink-100);
+}
+:root[data-theme="night"] .urgent {
+  padding: 0 0 0 3.75rem;
+  border: 0;
+  background: none;
+}
+:root[data-theme="night"] .urgent__icon {
+  color: var(--accent);
+}
+:root[data-theme="night"] .urgent__email {
+  font-size: 1.25rem;
+  color: var(--ink-70);
+}
+:root[data-theme="night"] .urgent__email strong {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+:root[data-theme="night"] .weather__headline {
+  font-size: 2.4rem;
+  line-height: 1.15;
+}
+/* Three across: there's half a column beside the dial */
+:root[data-theme="night"] .weather__slots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+:root[data-theme="night"] .weather__slot--now {
+  background: rgba(var(--accent-rgb), 0.14);
+}
+:root[data-theme="night"] .plans {
+  gap: 2.5rem;
+}
+:root[data-theme="night"] .plans__title {
+  font-weight: 400;
+}
+:root[data-theme="night"] .feature__hero {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+:root[data-theme="night"] .feature__title {
+  font-size: 3.6rem;
+}
+:root[data-theme="night"] .feature__poster {
+  width: 7rem;
+}
+:root[data-theme="night"] .feature .divider-label {
+  padding-bottom: 0;
+  border: 0;
+}
+:root[data-theme="night"] .feature .divider-label .iconify,
+:root[data-theme="night"] .feature__item:nth-child(n + 3) {
+  display: none;
+}
+:root[data-theme="night"] .feature__item-title {
+  font-weight: 400;
+}
+:root[data-theme="night"] :is(.feature__poster, .feature__thumb) {
+  opacity: 0.75;
+}
+:root[data-theme="night"] .feature__more {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Night: the same dial, with the words beside it */
+:root[data-theme="night"] .night {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, min(32.5rem, 55%)) minmax(0, 1fr);
+  grid-template-rows: 1fr repeat(5, auto) 1fr;
+  gap: 1rem 3rem;
+  text-align: left;
+}
+:root[data-theme="night"] .night > .night-dial {
+  grid-row: 1 / -1;
+  align-self: center;
+}
+:root[data-theme="night"] .night > :not(.night-dial) {
+  grid-column: 2;
+  justify-self: start;
+}
+:root[data-theme="night"] .night__greeting {
+  grid-row: 2;
+}
+:root[data-theme="night"] .night__date {
+  grid-row: 3;
+}
+:root[data-theme="night"] .night .lead-button {
+  grid-row: 5;
+}
+:root[data-theme="night"] .night .urgent {
+  grid-row: 6;
+}
+:root[data-theme="night"] .night__tomorrow strong {
+  font-weight: 400;
+}
+:root[data-theme="night"] .night__tomorrow {
+  grid-row: 4;
+  margin: 0;
+  font-weight: 300;
+}
+:root[data-theme="night"] .night .urgent {
+  margin-top: 1rem;
+  padding: 0;
+}
+
+/* The devices are lamps: a bulb that glows as much as the light does */
+:root[data-theme="night"] .control-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+:root[data-theme="night"] .control-grid > * {
+  grid-column: auto;
+  aspect-ratio: auto;
+}
+:root[data-theme="night"] .light-control {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.25rem;
+  height: 4.1rem;
+  padding: 0 0 0 0.75rem;
+  border: 0;
+  background: none;
+}
+:root[data-theme="night"] .light-control--light::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1.5px solid var(--ink-30);
+  border-radius: 50%;
+}
+:root[data-theme="night"] .light-control--light.light-control--on::before {
+  border: 0;
+  background: rgb(255, 176, 96);
+  box-shadow: 0 0 2rem 0.6rem rgba(255, 150, 60, 0.4);
+  opacity: calc(35% + var(--level) * 0.55);
+}
+:root[data-theme="night"] .light-control--light .light-control__icon {
+  display: none;
+}
+:root[data-theme="night"] .light-control__icon {
+  font-size: 1.4rem !important;
+}
+:root[data-theme="night"] .light-control__text {
+  flex: 1;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+:root[data-theme="night"] .light-control__name {
+  overflow: hidden;
+  font-size: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-60);
+}
+:root[data-theme="night"] .light-control--on .light-control__name {
+  color: var(--ink-100);
+}
+:root[data-theme="night"] .light-control__detail {
+  font-size: 1.25rem;
+  color: var(--lume);
+}
+:root[data-theme="night"] .media-player {
+  margin-bottom: 0.5rem;
+  padding: 0 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--ink-10);
+  border-radius: 0;
+  background: none;
+}
+:root[data-theme="night"] .media-player__btn {
+  background: none;
+}
+:root[data-theme="night"] .media-player__track {
+  height: 3px;
+}
+:root[data-theme="night"] .media-player__name {
+  font-size: 1.3rem;
+}
+:root[data-theme="night"] .action-items-sidebar {
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+:root[data-theme="night"] .side-pager__dots {
+  justify-content: space-between;
+}
+:root[data-theme="night"] .side-pager__dot {
+  color: var(--ink-60);
+}
+:root[data-theme="night"] .side-pager__dot--active {
+  background: none;
+  color: var(--ink-100);
+}
+
+/* One column: the dial, then everything under it */
+@media (width < 48rem) {
+  :root[data-theme="night"]:not([data-layout="night"]) .dashboard__main,
+  :root[data-theme="night"] .night {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  :root[data-theme="night"] .dashboard__main > :is(.night-desk, .lead-row, .lead-card, .feature, .night-header + .overview-pane_group),
+  :root[data-theme="night"] .night-header__dial,
+  :root[data-theme="night"] .night > .night-dial {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  :root[data-theme="night"] .night > :not(.night-dial) {
+    grid-column: 1;
+  }
+  :root[data-theme="night"] :is(.news-list, .urgent) {
+    padding-left: 0;
+  }
+  :root[data-theme="night"] .news-item__meta {
+    display: none;
+  }
 }

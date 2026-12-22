@@ -7,6 +7,7 @@ Self-hosted copies of the Google Fonts files the app used to load:
 - **Playfair Display** by Claus Eggers Sørensen, https://github.com/clauseggers/Playfair
 - **Geist Mono** and **Geist Pixel** by Vercel, https://github.com/vercel/geist-font
 - **Newsreader** by Production Type, https://github.com/productiontype/Newsreader
+- **Barlow** and **Barlow Condensed** by Jeremy Tribby, https://github.com/jpt/barlow
 
 All are licensed under the SIL Open Font License 1.1:
 https://openfontlicense.org/open-font-license-official-text/
