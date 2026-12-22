@@ -189,14 +189,18 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   so the agent sees what the screen shows. Details: `docs/mcp.md`.
 - Context is split: `general_context` (time, weather, calendar, todos),
   `home_context` (lights, TV, other panel devices) and `settings_context`.
-  Email isn't on the MCP at all: the inbox syncs over IMAP, and agents use
-  their own mail access.
+  Mail isn't on the MCP (only email settings are): the inbox syncs over
+  IMAP, and agents use their own mail access.
 - Reminders: `list_todo_items`, `add_todo_item`, `update_todo_item`,
   `complete_todo_item`, `delete_todo_items`, `move_todo_item`. HA writes go
   through `server/utils/todos.ts` (shared with `POST /api/todos`); lists
   carry `supports` from HA's `supported_features`. Details: `docs/mcp.md`.
-- Settings tools (`server/utils/mcpSettings.ts`): household settings go
-  through Settings' own `PUT` routes; the frame's per-device settings go out
+- Settings tools (`server/utils/mcpSettings.ts`): one `SETTINGS` registry
+  entry per setting (`about`, `input`, `read`, `write`) builds both
+  `settings_context` and `update_settings`; add a setting there. No
+  passwords or API keys over MCP, and nothing that changes where a saved
+  one is sent (server, username, address). Household settings go
+  through Settings' own routes; the frame's per-device settings go out
   as a `{ kind: 'frameSettings' }` HomeUpdate only the frame applies, and come
   back in its `/api/kiosk/state` report. Shared rules:
   `shared/utils/deviceSettings.ts`. Details: `docs/mcp.md#settings`.
@@ -217,7 +221,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 
 - The inbox comes only from IMAP accounts (Settings > Email,
   household-wide), merged and filtered in `server/utils/emailFeed.ts`. Email
-  is deliberately not on the MCP server (no `set_emails`, not in context).
+  is deliberately not on the MCP server (no `set_emails`, not in context;
+  only account names/folders and hidden senders, via `update_settings`).
 - `server/utils/imapSync.ts`: one imapflow connection per account, mailbox
   opened read-only (EXAMINE), IDLE events + 5 min poll, then a
   `{ kind: 'emails' }` HomeUpdate when the merged list changes.

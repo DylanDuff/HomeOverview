@@ -4,7 +4,7 @@ The dashboard exposes an MCP server so an agent can read the household's
 state and act on it. It runs inside the Nuxt app at `/mcp` (Streamable HTTP,
 stateless). Code: `server/routes/mcp.ts` and `server/utils/mcpServer.ts`.
 
-Email isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and agents that need mail use their own mail access.
+Mail isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and agents that need mail use their own mail access. Only the email settings are (accounts' names and folders, hidden senders; see [Settings](#settings)).
 
 ## Tools
 
@@ -15,8 +15,8 @@ Email isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and 
 | `control_screen` | Wake, dim or sleep the wall frame, optionally until a wake time, or set its brightness. Sent over the live stream; only the kiosk acts on it. See `docs/kiosk.md`. |
 | `set_summary` | Publishes the "Latest Updates" catch-up paragraph (`text` plus `priorities`). Validated against `docs/summary-format.md`. Anything over the limits (length, markup, priorities) is rejected. Style issues come back as warnings. Pushed to open dashboards live. |
 | `add_calendar_event` | Creates an event via HA `calendar.create_event`. Timed (ISO 8601) or all-day. |
-| `settings_context` | Read-only. What Settings shows: theme, side panel page order, Home page devices (and every device that could go there), shown calendars, News feeds, and the wall frame's own settings as it last reported them. See [Settings](#settings). |
-| `update_settings` | Changes any of those. Pass only what should change; lists replace the whole setting. See [Settings](#settings). |
+| `settings_context` | Read-only. Every setting Settings shows, keyed like `update_settings` (theme, panel pages, Home page devices, calendars, News feeds, background photo, email accounts, hidden senders, Seerr / Sonarr / Radarr, the wall frame's own settings). Never passwords or keys. See [Settings](#settings). |
+| `update_settings` | Changes any of those. Pass only what should change; lists replace the whole setting. No passwords or keys. See [Settings](#settings). |
 | `list_todo_items` | Read-only. Every HA todo list (or one) with its items: uid, text, status, due, description. Open items only unless `includeCompleted`. Each list carries `supports` (which fields it can store). |
 | `add_todo_item` | Adds an item to a list, with optional due (date or date and time) and description. |
 | `update_todo_item` | Renames, completes or reopens (`status`), sets or clears (`null` / `""`) due and description. Only the fields passed change. |
@@ -55,37 +55,68 @@ Nitro server asset). Edit that file to change how the agent writes.
 ## Settings
 
 `settings_context` and `update_settings` (`server/utils/mcpSettings.ts`,
-registered from `mcpServer.ts`) cover the settings an agent might sensibly
-change. Two kinds, handled differently:
+registered from `mcpServer.ts`) are both built from one registry,
+`SETTINGS`. Each entry is one setting:
 
-- **Household-wide** (`theme`, `panelPages`, `homePanel`, `hiddenCalendars`,
-  `newsFeeds`). Written through the same `PUT` routes Settings uses
-  (`/api/theme`, `/api/side-pages`, `/api/ha/panel`, `/api/calendars`,
-  `/api/feeds`), so the same checks apply (feeds are fetched and must parse,
-  panel ids need a panel domain, unknown calendars are dropped) and the
-  usual live update reaches every dashboard. `homePanel: null` resets the
-  Home page to the default (TV and every light). A rejected setting comes
-  back with the route's message; the others in the same call still apply.
-- **The wall frame's own** (`frame`: `effects`, `panelMode`, `sleepAt`,
-  `wakeAt`, `idleDimMinutes`, `presenceEntity`). These live in the frame's
-  localStorage, so the tool sends a `{ kind: 'frameSettings', settings }`
-  update on the live stream. Only a page inside the kiosk applies it
-  (`plugins/haLive.client.ts`, through `useSettingsStore().apply()`), and
-  `plugins/kiosk.client.ts` reports the result back with its screen state
-  (`POST /api/kiosk/state`), which is what `settings_context` shows. If the
-  frame is offline nothing applies; there's no queue. Brightness stays on
-  `control_screen`.
+```ts
+theme: setting({
+  about: 'Household theme, …',        // the field's description for agents
+  input: z.enum(THEMES),               // update_settings shape (made optional)
+  read: async () => …,                 // what settings_context shows
+  write: async theme => put('/api/theme', { theme }), // throws a readable message
+}),
+```
+
+To expose a new setting, add an entry; both tools pick it up. A read that
+fails (Home Assistant down, say) shows as `{ unavailable: message }` and
+the others still come back. In `update_settings` each setting given is
+written in turn; a rejected one comes back with its message and doesn't
+stop the rest.
+
+### Household settings
+
+Read and written through the routes the Settings page uses, so the same
+checks apply and the usual live update reaches every dashboard:
+
+| Key | Route | Notes |
+|---|---|---|
+| `theme` | `/api/theme` | |
+| `panelPages` | `/api/side-pages` | Order only; pages left out go on the end. |
+| `homePanel` | `/api/ha/panel` | Complete list of entity ids; `null` resets to TV and every light. Reads include every candidate (`/api/ha/entities`). |
+| `hiddenCalendars` | `/api/calendars` | Complete hidden list; reads show every calendar with `shown`. |
+| `newsFeeds` | `/api/feeds` | Each feed is fetched and must parse. |
+| `backdrop` | `/api/backdrop/config` | `source`, `unsplashPhotoId`, `topic`, `intervalMinutes`. Uploading stays in Settings. |
+| `emailAccounts` | `/api/email/accounts/:id` | Per account by id: `label`, `mailbox`, `show`, or `remove: true`. |
+| `hiddenSenders` | `/api/email/hidden` | `{ hide, unhide }` address lists. |
+| `seerr`, `sonarr`, `radarr` | `/api/seerr/config`, `/api/arr/:service/config` | Read the address; `null` removes the server. |
+
+### Secrets stay in Settings
+
+No password or API key goes through MCP in either direction, so none ends
+up in an agent's transcript. An agent also can't change where a saved
+secret is sent: an email account's server, port, security or username, or a
+service's address. Pointed at a host it controls, it would receive the
+password or key. Adding an account or service, an Unsplash key, and those
+fields are Settings only. To change this, widen the entry's `input`.
+
+### The wall frame's own settings
+
+`frame`: `effects`, `panelMode`, `panelOpen`, `sleepAt`, `wakeAt`,
+`idleDimMinutes`, `presenceEntity`. These live in the frame's localStorage,
+so the tool sends a `{ kind: 'frameSettings', settings }` update on the
+live stream. Only a page inside the kiosk applies it
+(`plugins/haLive.client.ts`, through `useSettingsStore().apply()`), and
+`plugins/kiosk.client.ts` reports the result back with its screen state
+(`POST /api/kiosk/state`), which is what `settings_context` shows. If the
+frame is offline nothing applies; there's no queue. Brightness stays on
+`control_screen`; `debugPanel` (the sky tuning panel) isn't exposed.
 
 The fields and their validation are shared
 (`shared/utils/deviceSettings.ts`, `FRAME_SETTING_KEYS`): the store loads
 localStorage with them, the server checks the frame's reports with them,
 and the frame checks incoming updates with them. To let agents change
 another per-device setting, add its key to `FRAME_SETTING_KEYS` and a field
-to `SETTINGS_INPUT.frame`.
-
-Left out on purpose: email accounts, hidden senders, Seerr / Sonarr /
-Radarr and the background photo (credentials or uploads), and
-`panelOpen` / `debugPanel` (for whoever is at the screen).
+to the `frame` entry's `input`.
 
 ## Auth
 

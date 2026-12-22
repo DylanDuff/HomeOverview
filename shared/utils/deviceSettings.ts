@@ -44,9 +44,9 @@ export const DEVICE_SETTINGS_DEFAULTS: DeviceSettings = {
 
 // The wall frame's settings that it reports to the server and that an agent
 // can change remotely (a `frameSettings` update on the live stream).
-// Brightness is set with MCP control_screen; panelOpen and debugPanel stay
-// with whoever is standing at the screen.
-export const FRAME_SETTING_KEYS = ['effects', 'panelMode', 'sleepAt', 'wakeAt', 'idleDimMinutes', 'presenceEntity'] as const
+// Brightness is set with MCP control_screen; debugPanel (a tuning panel)
+// is only useful to whoever is standing at the screen.
+export const FRAME_SETTING_KEYS = ['effects', 'panelMode', 'panelOpen', 'sleepAt', 'wakeAt', 'idleDimMinutes', 'presenceEntity'] as const
 export type FrameSettings = Pick<DeviceSettings, typeof FRAME_SETTING_KEYS[number]>
 
 export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
