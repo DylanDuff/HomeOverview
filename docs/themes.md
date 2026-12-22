@@ -10,7 +10,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `default` | Sky   | White ink over the live WebGL sky                           |
 | `ink`     | Ink   | A newspaper: Newsreader, charcoal on warm off-white, rules and column lines, no shadows or colour. [Details](#ink) |
 | `paper`   | Paper | A desk under a cut-paper landscape that follows the daylight: tear-off calendar, index card, sticky notes, news clippings, Shantell Sans for handwriting. [Details](#paper) |
-| `linen`   | Linen | Oat and sand on a woven texture (`textures/linen.png`), sage accents, light greeting |
+| `linen`   | Linen | Embroidery on oat linen: weather in a hoop, the day as a stitched thread, lights as sewn-on buttons, Cormorant Garamond. [Details](#linen) |
 | `night`   | Night | A luminous clock face with today's events on its rim, dim amber on near-black, Barlow. [Details](#night) |
 | `bauhaus` | Bauhaus | A poster from edge to edge: red, yellow and blue blocks, heavy black rules, Jost, weather as shapes. [Details](#bauhaus) |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
@@ -307,6 +307,24 @@ the scene falls behind the page's own background. Shadows inside the scene
 are the same shape drawn again a few pixels up, not blurs. The summary's
 line height and the card's rules share `--line`.
 
+### Linen
+
+Embroidery on the woven texture (`textures/linen.png`). The default order
+suits it, so the weekday `main` part only adds the thread. Large type is
+Cormorant Garamond through `--font-display`; dashed lines are stitching.
+
+| Piece | Where |
+| ----- | ----- |
+| Greeting, the coming days, and the hoop; smaller and without the days outside weekdays | `linen/Header.vue` (part `header`) |
+| Weather now in a hoop, over a wreath | `linen/Hoop.vue` |
+| Today from 6am to 10pm: sewn up to now (the needle), a flower per timed event, green once it's over | `linen/DayThread.vue`, in `linen/Morning.vue` (part `main.weekday`) |
+| Patches, the woven TV label, lights as buttons in their thread colour while on | `linen.css` |
+
+Thread colours are tokens (`--leaf`, `--clay`, `--dusk`, `--gold`…) shared by
+the hoop, the thread and the buttons. The thread's positions depend on the
+local time zone, so it only renders once mounted. Labels less than three
+hours or so apart alternate above and below it.
+
 ### Reader popover
 
 Article previews render in a sandboxed `srcdoc` iframe that can't see the
@@ -354,9 +372,9 @@ component; add a part instead.
 | Part | Replaces | Used by |
 | ---- | -------- | ------- |
 | `decor` | Nothing: decoration around every page, Settings included | Christmas, HUD |
-| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, Christmas, HUD, Ink, Night, Paper |
+| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, Christmas, HUD, Ink, Linen, Night, Paper |
 | `nightClock` | The time in the `night` layout | Night, Paper |
-| `main` | The whole main column, header included, per layout | Bauhaus, Ink, Night and Paper (`weekday`), Christmas (`weekday`, `weekdayEvening`) |
+| `main` | The whole main column, header included, per layout | Bauhaus, Ink, Linen, Night and Paper (`weekday`), Christmas (`weekday`, `weekdayEvening`) |
 
 - `<ThemePart name="…">` renders the current theme's part, or its slot (the
   default) when there isn't one. A theme that lists nothing is the standard

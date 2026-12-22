@@ -1,12 +1,28 @@
-/* Linen: oat and sand on a woven texture, with sage for accents. Softer
-   contrast than Paper and a light-weight greeting. The weave is one small
+/* Linen: embroidery on oat linen. Cormorant Garamond for anything set
+   large (loaded only while this theme is on), dashed lines as stitching,
+   a cream panel sewn on, and lights as buttons. The weave is one small
    pre-rendered tile (textures/linen.png) under the page, painted once:
-   nothing per frame. No sky. See docs/themes.md. */
+   nothing per frame. No sky. See docs/themes.md#linen. */
 :root[data-theme="linen"] {
-  --ink-rgb: 84, 72, 60;
+  --ink-rgb: 74, 63, 52;
   --inverse-rgb: 246, 241, 233;
   --color-scheme: light;
-  --display-weight: 300;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --display-weight: 500;
+
+  /* Threads, wood and the needle */
+  --leaf: rgb(125, 143, 105);
+  --leaf-light: rgb(152, 168, 132);
+  --leaf-dark: rgb(102, 120, 90);
+  --clay: rgb(184, 106, 85);
+  --dusk: rgb(111, 133, 150);
+  --amber: rgb(196, 147, 95);
+  --gold: rgb(217, 164, 65);
+  --wood: rgb(196, 154, 105);
+  --wood-dark: rgb(156, 116, 69);
+  --steel: rgb(141, 138, 132);
+  --stitch: rgba(84, 72, 60, 0.36);
+  --sewn-shadow: rgba(70, 52, 34, 0.17);
 
   --radius-sm: 6px;
   --radius-lg: 10px;
@@ -21,11 +37,11 @@
   --surface-edge: rgba(84, 72, 60, 0.12);
   --scrim: rgba(120, 104, 84, 0.25);
   --shadow-overlay: 0 24px 60px rgba(84, 72, 60, 0.16);
-  --shadow-panel: none;
-  --shadow-card: none;
+  --shadow-panel: 0 2px 6px rgba(84, 72, 60, 0.18);
+  --shadow-card: 0 2px 6px rgba(84, 72, 60, 0.16);
 
-  --glass: rgba(250, 246, 239, 0.72);
-  --glass-edge: rgba(84, 72, 60, 0.1);
+  --glass: rgb(244, 238, 226);
+  --glass-edge: transparent;
   --glass-outline: transparent;
   --tile: rgba(84, 72, 60, 0.05);
   --tile-edge: rgba(84, 72, 60, 0.06);
@@ -34,8 +50,8 @@
   --tile-on-icon: rgb(107, 83, 50);
   --tile-on-text: rgb(74, 58, 38);
   --tile-on-detail: rgba(74, 58, 38, 0.7);
-  --media-rgb: 110, 124, 94;
-  --media-on: rgb(213, 217, 203);
+  --media-rgb: 251, 247, 239;
+  --media-on: rgb(105, 120, 88);
   --media-on-edge: transparent;
   --selected: rgba(84, 72, 60, 0.12);
   --on-selected: rgb(84, 72, 60);
@@ -60,4 +76,277 @@
    it's relative to), so the weave is set on body directly */
 :root[data-theme="linen"] body {
   background-image: url("../../textures/linen.png");
+}
+
+/* Stitching: a dashed line just inside the edge */
+:root[data-theme="linen"] :is(.action-items-sidebar, .media-player, .open-settings, .lead-card, .feature__hero, .urgent) {
+  outline: 2px dashed var(--stitch);
+  outline-offset: -9px;
+}
+:root[data-theme="linen"] .dashboard__main {
+  gap: 1.5rem;
+}
+:root[data-theme="linen"] .dashboard__main > * {
+  flex-shrink: 0;
+}
+
+/* The summary, straight on the cloth */
+:root[data-theme="linen"] :is(.updates__title, .overview-pane_group > .divider-label > .iconify) {
+  display: none;
+}
+:root[data-theme="linen"] .dashboard__main .divider-label {
+  border-bottom: 2px dashed var(--stitch);
+}
+:root[data-theme="linen"] .dashboard__main > .overview-pane_group > .divider-label {
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-theme="linen"] .summary__text {
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: 2.05rem;
+  font-weight: 500;
+  line-height: 1.24;
+  color: var(--ink-80);
+}
+:root[data-theme="linen"] .summary__priority {
+  padding: 0;
+  border-bottom: 2px dashed var(--leaf);
+  border-radius: 0;
+  font-weight: 600;
+}
+
+/* News, in two columns under a row of stitching */
+:root[data-theme="linen"] .news-section .divider-label {
+  display: none;
+}
+:root[data-theme="linen"] .news-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1rem 2.5rem;
+  margin: 0;
+  padding: 1.1rem 0 0;
+  overflow: visible;
+  mask-image: none;
+}
+:root[data-theme="linen"] .news-section {
+  width: calc(100% - 3.75rem);
+  margin-left: 3.75rem;
+  border-top: 2px dashed var(--stitch);
+}
+:root[data-theme="linen"] .news-item {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root[data-theme="linen"] .news-item__title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.08;
+}
+:root[data-theme="linen"] .news-item__meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  color: var(--ink-80);
+}
+
+/* The other layouts: patches sewn onto the cloth */
+:root[data-theme="linen"] :is(.lead-card, .feature__hero, .urgent) {
+  padding: 1.6rem 1.8rem;
+  border: 0;
+  border-radius: 6px;
+}
+:root[data-theme="linen"] :is(.lead-card__label, .feature__label, .urgent__label) {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-80);
+}
+:root[data-theme="linen"] .lead-card__label .iconify {
+  display: none;
+}
+:root[data-theme="linen"] .tomorrow__first {
+  flex-direction: column;
+  gap: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+:root[data-theme="linen"] .tomorrow__time {
+  font-size: 4.4rem;
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+}
+:root[data-theme="linen"] .tomorrow__rest {
+  border-top: 2px dashed var(--stitch);
+}
+:root[data-theme="linen"] :is(.tonight__title, .feature__title, .weather__headline) {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+:root[data-theme="linen"] .tonight__title {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+:root[data-theme="linen"] .tonight__poster {
+  width: 7rem;
+}
+:root[data-theme="linen"] .weather__headline {
+  font-size: 2.2rem;
+}
+:root[data-theme="linen"] .feature__title {
+  font-size: clamp(3rem, 10cqw, 6.5rem);
+  line-height: 0.9;
+}
+:root[data-theme="linen"] .feature__poster {
+  width: 11rem;
+}
+:root[data-theme="linen"] :is(.tonight__poster, .feature__poster, .feature__thumb) {
+  border-radius: 3px;
+}
+:root[data-theme="linen"] .urgent {
+  background: rgb(240, 222, 205);
+  outline-color: var(--clay);
+}
+:root[data-theme="linen"] .urgent__label {
+  color: var(--ink-100);
+}
+:root[data-theme="linen"] .night__time {
+  font-family: var(--font-display);
+  font-size: clamp(6.5rem, 24cqw, 13rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums;
+}
+:root[data-theme="linen"] :is(.night__greeting, .night__tomorrow) {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+:root[data-theme="linen"] .night__greeting {
+  font-size: 1.9rem;
+  font-style: italic;
+}
+:root[data-theme="linen"] .night__tomorrow {
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+
+/* Lights and devices: buttons, coloured while on */
+:root[data-theme="linen"] .control-grid {
+  gap: 1.1rem 0.5rem;
+}
+:root[data-theme="linen"] .control-grid > .light-control {
+  --button: 4.75rem;
+  --button-on: var(--leaf);
+  position: relative;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  height: auto;
+  padding: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+}
+:root[data-theme="linen"] .control-grid > .light-control:nth-child(3n) {
+  --button-on: var(--amber);
+}
+:root[data-theme="linen"] .control-grid > .light-control:nth-child(7n) {
+  --button-on: var(--dusk);
+}
+:root[data-theme="linen"] .light-control::before {
+  content: "";
+  width: var(--button);
+  height: var(--button);
+  border-radius: 50%;
+  background: rgb(230, 220, 203) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84'%3E%3Ccircle cx='42' cy='42' r='31' fill='none' stroke='%233c2d1e' stroke-opacity='.2' stroke-width='2.2'/%3E%3Cg fill='%2332261a' fill-opacity='.55'%3E%3Ccircle cx='34' cy='34' r='5'/%3E%3Ccircle cx='50' cy='34' r='5'/%3E%3Ccircle cx='34' cy='50' r='5'/%3E%3Ccircle cx='50' cy='50' r='5'/%3E%3C/g%3E%3Cpath d='M34 34 50 50M50 34 34 50' stroke='%23b9ac98' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") 50% / 100% no-repeat;
+  box-shadow: 0 4px 0 var(--sewn-shadow);
+}
+:root[data-theme="linen"] .light-control--on::before {
+  background: var(--button-on) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84'%3E%3Ccircle cx='42' cy='42' r='31' fill='none' stroke='%233c2d1e' stroke-opacity='.35' stroke-width='2.2'/%3E%3Cg fill='%2332261a' fill-opacity='.55'%3E%3Ccircle cx='34' cy='34' r='5'/%3E%3Ccircle cx='50' cy='34' r='5'/%3E%3Ccircle cx='34' cy='50' r='5'/%3E%3Ccircle cx='50' cy='50' r='5'/%3E%3C/g%3E%3Cpath d='M34 34 50 50M50 34 34 50' stroke='%23fbf7ef' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") 50% / 100% no-repeat;
+}
+:root[data-theme="linen"] .light-control__icon {
+  position: absolute;
+  top: calc(var(--button) / 2 - 0.875rem);
+  font-size: 1.75rem !important;
+}
+:root[data-theme="linen"] .light-control--light .light-control__icon {
+  display: none;
+}
+:root[data-theme="linen"] .light-control:not(.light-control--light)::before {
+  background-image: none;
+  outline: 2px dashed var(--stitch);
+  outline-offset: -8px;
+}
+:root[data-theme="linen"] .light-control--on .light-control__icon {
+  color: var(--on-accent);
+}
+:root[data-theme="linen"] .light-control .light-control__name {
+  font-weight: 600;
+  color: var(--ink-100);
+}
+:root[data-theme="linen"] .light-control .light-control__detail {
+  color: var(--ink-80);
+}
+
+/* A woven label */
+:root[data-theme="linen"] .media-player {
+  --ink-100: rgb(251, 247, 239);
+  --ink-80: rgba(251, 247, 239, 0.9);
+  --ink-70: rgba(251, 247, 239, 0.85);
+  --ink-60: rgba(251, 247, 239, 0.85);
+  --ink-50: rgba(251, 247, 239, 0.8);
+  --ink-40: rgba(251, 247, 239, 0.8);
+  border-radius: 3px;
+  outline: 1.5px dashed rgba(var(--media-rgb), 0.6);
+  outline-offset: -5px;
+}
+:root[data-theme="linen"] .media-player__name {
+  color: var(--ink-100);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+}
+:root[data-theme="linen"] .action-items-sidebar {
+  border-radius: 10px;
+}
+:root[data-theme="linen"] .open-settings {
+  background: rgb(244, 238, 226);
+  opacity: 1;
+  outline-width: 1.5px;
+  outline-offset: -4px;
+}
+:root[data-theme="linen"] .side-pager__dot--active {
+  background: var(--ink-100);
+  color: var(--surface);
+}
+
+@media (width < 48rem) {
+  :root[data-theme="linen"] .news-section {
+    width: 100%;
+    margin-left: 0;
+  }
+  :root[data-theme="linen"] .news-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-theme="linen"] .summary__text {
+    font-size: 1.6rem;
+  }
+  :root[data-theme="linen"] .feature__poster {
+    width: 7.5rem;
+  }
 }
