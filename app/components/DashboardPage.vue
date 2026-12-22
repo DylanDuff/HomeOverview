@@ -94,8 +94,8 @@ watch(() => props.shown, (shown) => {
       <div ref="overview" class="overview-pane dashboard__main gap-10">
         <LeadNightClock v-if="layout === 'night'" />
         <template v-else>
-          <SummaryHeader />
-          <HudStatus v-if="theme === 'hud'" />
+          <HudHeader v-if="theme === 'hud'" />
+          <SummaryHeader v-else />
           <template v-if="layout === 'weekday'">
             <LatestUpdates />
             <News />

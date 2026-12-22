@@ -73,7 +73,8 @@ interface LayoutSchedule {
 
 ## Picking by hand
 
-Long press the greeting (or "Good night" on the night clock) for
+Long press the greeting ("Good night" on the night clock, the date on
+HUD, which has no greeting) for
 `LayoutPicker`: follow the schedule, or any layout. A picked layout holds
 on that screen until the schedule moves to a different layout, then the
 schedule takes over again. Not saved.
@@ -94,6 +95,8 @@ page in the side panel is unchanged.
    one (`LayoutSchedule`, `completeLayoutSchedule`, Settings > Layouts, the
    MCP `layouts` input).
 3. Add its branch to `DashboardPage.vue`'s main column, and its greeting
-   line to `SummaryHeader.vue`'s `compactLine` (or reuse `weekday`).
+   line to `SummaryHeader.vue`'s `compactLine` (or reuse `weekday`). HUD
+   shows `HudHeader` instead, cut down to the clock, weather and next event
+   in every layout but `weekday`.
 4. Lead sections are components in `components/lead/` on `LeadCard`, and
    size to the column (`@container`), not the viewport.

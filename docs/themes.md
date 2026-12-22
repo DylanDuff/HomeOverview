@@ -15,7 +15,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
 | `christmas` | Christmas | Pine green, cream ink, Playfair Display italic greeting, twinkling garland, falling snow, snowdrift, bauble tiles, holly, countdown to Christmas Day, festive icons |
-| `hud` | HUD | Film instrument screen: colours chosen in Settings, components as transparent layers with thin line work, Geist Mono with Geist Pixel for large type, day tape along the top, row of live readouts |
+| `hud` | HUD | Film instrument screen: one huge Geist Pixel clock over small all-capitals Geist Mono tables in shared-border cells, its own header, day tape along the top, colours chosen in Settings |
 
 The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
 in the project's shared files.
@@ -192,8 +192,20 @@ stronger when something is on or urgent (`--hud-layer`, `--hud-layer-on`,
 (`--hud-hairline`), a few structural strokes (`--hud-line`: section
 anchors, readout tops, side panel brackets, hour ticks) and one cut corner
 on tiles. Keep lines to 1 or 2px and leave out textures; the first version
-had more and was too busy. The cut's diagonal is a gradient in `--tile` /
-`--media-on`, so anything new that uses `--tile` needs the `clip-path` too.
+had more and was too busy. The one cut corner is on `.summary-context`.
+
+Scale and density are what make it read as an instrument, more than colour:
+
+- One very large thing, the clock. Everything else is small: the theme
+  overrides Tailwind's `--text-*` scale to run 12 to 18px, and sizes in
+  between are left out on purpose.
+- Capitals with wide tracking on `body`. Fields, mail, articles and
+  settings help text opt out, where case matters or there's prose to read.
+- Data is label and value rows, in cells that share borders. Home panel
+  tiles become full-width rows, with a light's brightness along the foot
+  (`LightControl`'s `level` prop, exposed as `--level`). News is a log, a
+  line a headline.
+- One solid bar: the next event, within an hour of it.
 
 Real-world colour stays (light swatches, sender logos, posters). Geist
 Pixel (Square cut) is for large type and readouts; it's hard to read small,
@@ -202,9 +214,10 @@ so everything else is Geist Mono.
 | Piece | Where |
 | ----- | ----- |
 | Day tape: midnight to midnight, layers for the hours gone and today's timed events, a line at now | `HudDecor.vue`, rendered by `app.vue` |
-| Readouts: next event (strongest within the hour), lights on, open to-dos, next sunrise or sunset, wind, humidity | `HudStatus.vue`, in `DashboardPage` under the header |
+| Header, in place of `SummaryHeader`: clock (long press dims), date (long press picks a layout), weather now, next event, today's counts, lights, sun, wind | `HudHeader.vue`, in `DashboardPage` |
+| Forecast table: each day's low to high as a bar on a shared scale | `HudForecast.vue` |
 
-Every readout is real data; don't add filler numbers. Nothing animates, so
+Every value is real data; don't add filler numbers. Nothing animates, so
 the theme costs the frame no per-frame work. The tape is opaque and sits
 above the page's scroll but under the side panel (`z-index: 4`). Its marks
 depend on the local time zone, so they only render once mounted.

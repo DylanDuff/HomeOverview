@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { now, hour, formattedTime, formattedDate } = useDateTime()
+const { hour, formattedTime, formattedDate } = useDateTime()
 
 // Long-press the time to dim the screen; a tap wakes it. Settings opens
 // from the button in the bottom-left corner (OpenSettingsButton).
@@ -17,8 +17,6 @@ const { active: layout } = storeToRefs(useLayoutStore())
 const compact = computed(() => layout.value !== 'weekday')
 const today = useDayEvents(0)
 const tomorrow = useDayEvents(1)
-const { emails } = storeToRefs(useEmailStore())
-const { events } = storeToRefs(useCalendarStore())
 
 const greeting = computed(() => {
   const h = hour.value
@@ -28,17 +26,7 @@ const greeting = computed(() => {
   return 'Good night'
 })
 
-// Read messages (an account showing its latest) don't need attention
-const emailCount = computed(() => emails.value.filter(email => email.unread).length)
-
-// Events still to come today, from the calendar itself. Uses the shared
-// clock so SSR and hydration agree.
-const calendarCount = computed(() => {
-  const today = new Date(now.value).toLocaleDateString('en-CA')
-  return (events.value ?? []).filter(event => event.allDay
-    ? event.start <= today && today < event.end
-    : new Date(event.start).toLocaleDateString('en-CA') <= today && new Date(event.end).getTime() > now.value).length
-})
+const { calendarCount, emailCount } = useTodayCounts()
 
 function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? '' : 's'}`

@@ -3,12 +3,16 @@
    urgent), --hud-line-rgb and --inverse-rgb (background) are written on
    <html> from shared/utils/themeColours.ts, so they aren't set here.
    Everything below is one of those four at some opacity.
+   Type and spacing are the theme's own too: one very large thing (the
+   clock), everything else small, in capitals and widely tracked, set in
+   rows and cells that share their borders. Resist adding sizes between.
    Components are flat translucent layers with thin line work on top:
-   hairline edges, one cut corner, brackets on the side panel. Keep lines at
+   shared cell borders, a cut corner on the summary's
+   context, brackets on the side panel. Keep lines at
    1 or 2px and no textures; an earlier version with more was too busy.
    Geist Mono for text, Geist Pixel for the large type and readouts, both
    loaded only while this theme is on. The day tape along the top is
-   HudDecor.vue; the readouts under the header are HudStatus.vue. Everything
+   HudDecor.vue; the header is HudHeader.vue with HudForecast.vue. Everything
    here is static, so the frame repaints nothing for it. See docs/themes.md. */
 :root[data-theme="hud"] {
   /* The layers: at rest, on, needs attention */
@@ -33,7 +37,17 @@
   --font-body: "Geist Mono", ui-monospace, "Roboto Mono", monospace;
   --font-display: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
   --display-tracking: -0.02em;
-  --rule: var(--hud-hairline);
+  --rule: var(--hud-line);
+
+  /* A flatter, smaller scale than Tailwind's: the small sizes do nearly all
+     the work */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.0625rem;
+  --text-2xl: 1.125rem;
+  --text-3xl: 1.375rem;
 
   --radius-sm: 0;
   --radius-lg: 0;
@@ -62,15 +76,15 @@
   --glass-blur: none;
   --scrim-blur: none;
 
-  --tile: var(--hud-cut), var(--hud-layer);
+  --tile: var(--hud-layer);
   --tile-edge: var(--hud-hairline);
-  --tile-on: var(--hud-cut), var(--hud-layer-on);
+  --tile-on: var(--hud-layer-on);
   --tile-on-edge: var(--hud-hairline);
   --tile-on-icon: rgb(var(--hud-active-rgb));
   --tile-on-text: var(--ink-100);
   --tile-on-detail: var(--ink-90);
   --media-rgb: var(--hud-active-rgb);
-  --media-on: var(--hud-cut), rgba(var(--hud-active-rgb), 0.16);
+  --media-on: rgba(var(--hud-active-rgb), 0.16);
   --media-on-edge: var(--hud-hairline);
 
   --bubble: var(--hud-layer);
@@ -97,31 +111,66 @@
   --priority-mark-pad: 0.3em;
 }
 
-/* The greeting is the quiet label, what today holds is the value */
-:root[data-theme="hud"] h2.summary-greeting {
-  color: var(--ink-50);
+/* Capitals everywhere, except where case carries meaning or there's prose
+   to read: fields, mail, articles. Buttons don't inherit it by themselves */
+:root[data-theme="hud"] body {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+:root[data-theme="hud"] button {
+  text-transform: inherit;
+}
+:root[data-theme="hud"] :is(input, textarea, .reader-dialog__body, .settings-item__subtitle, .settings-row__hint, .settings-group__description, .settings-page__description) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* iOS zooms the page into a focused field smaller than this */
+:root[data-theme="hud"]:not([data-frame]) :is(input, textarea) {
+  font-size: 1rem;
 }
 
 /* Pixel type where it's large enough to read as pixels */
-:root[data-theme="hud"] .glance__temp,
-:root[data-theme="hud"] .up-next__title,
+:root[data-theme="hud"] :is(.night__time, .tomorrow__time, .feature__title) {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
 :root[data-theme="hud"] .settings-page__title,
 :root[data-theme="hud"] .settings-page__heading {
   font-family: var(--font-display);
+  font-size: 2rem;
   font-weight: 400;
+}
+
+/* Close to the edges and to each other */
+:root[data-theme="hud"] main {
+  --page-padding: 1rem;
+  --panel-gap: 1rem;
+}
+:root[data-theme="hud"] .dashboard__main {
+  gap: 1.25rem;
+}
+:root[data-theme="hud"] .overview-pane .overview-pane_group {
+  gap: 0.75rem;
+}
+/* The header is a frame, so on phones only its date line clears the
+   pull-down's pill, which sits inside the corner */
+:root[data-theme="hud"]:not([data-frame]) .dashboard__main > .hud-header:first-child {
+  padding-right: 0;
 }
 
 /* The side panel, and the phone's pull-down pill, start below the tape */
 :root[data-theme="hud"] .dashboard__panel {
-  top: calc(var(--decor-top) + 0.75rem);
+  top: calc(var(--decor-top) + var(--page-padding));
 }
 :root[data-theme="hud"]:not([data-frame]) main .shade-chevron {
-  top: calc(var(--page-padding) + var(--decor-top) + env(safe-area-inset-top));
+  top: calc(var(--page-padding) + var(--decor-top) + 0.6rem + env(safe-area-inset-top));
+  right: calc(var(--page-padding) + 0.75rem);
 }
 
 /* Text scrolls under the corner button, so it needs to be opaque */
 :root[data-theme="hud"] .open-settings {
   background: var(--surface);
+  opacity: 1;
 }
 
 /* A short heavier stroke anchors each section's rule */
@@ -129,15 +178,122 @@
   background: linear-gradient(var(--hud-line), var(--hud-line)) 0 100% / 2.5rem 2px no-repeat;
 }
 
+/* News as a log: source and age, then the headline, a line each */
+:root[data-theme="hud"] .news-list {
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  mask-image: none;
+}
 :root[data-theme="hud"] .news-item {
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--hud-hairline);
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 0 1rem;
+  align-items: center;
+  max-width: none;
+  padding: 0;
+  border-bottom: 1px solid var(--hud-hairline);
+}
+:root[data-theme="hud"] .news-item__title {
+  order: 1;
+  padding: 0.65rem 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-theme="hud"] .news-item__meta {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (width < 48rem) {
+  :root[data-theme="hud"] .news-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    padding: 0.6rem 0;
+  }
+  :root[data-theme="hud"] .news-item__title {
+    padding: 0;
+    white-space: normal;
+  }
 }
 
-/* Everything filled with --tile, so its --hud-cut has a corner to close */
-:root[data-theme="hud"] .control-item-simple,
-:root[data-theme="hud"] .control-item-complex,
+/* The panel's controls are full-width rows sharing borders, not tiles:
+   name, value, and a light's level along its foot */
+:root[data-theme="hud"] .control-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+:root[data-theme="hud"] .control-grid > * {
+  grid-column: auto;
+  aspect-ratio: auto;
+}
+:root[data-theme="hud"] .control-grid > * + * {
+  margin-top: -1px;
+}
+:root[data-theme="hud"] .light-control {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  height: 3.25rem;
+  padding: 0 0.75rem;
+}
+/* AppIcon sizes inline */
+:root[data-theme="hud"] .light-control__icon {
+  font-size: 1.25rem !important;
+}
+:root[data-theme="hud"] .light-control__text {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+:root[data-theme="hud"] .light-control__detail {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+:root[data-theme="hud"] .light-control--on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--level, 0);
+  height: 3px;
+  background: rgb(var(--hud-active-rgb));
+}
+:root[data-theme="hud"] .media-player {
+  padding: 0.75rem;
+}
+/* The bar below shows the volume this may cut off */
+:root[data-theme="hud"] .media-player__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The pages' tabs: one strip of cells */
+:root[data-theme="hud"] .side-pager__dots {
+  gap: 0;
+}
+:root[data-theme="hud"] .side-pager__dot {
+  flex: 1;
+  border: 1px solid var(--hud-hairline);
+}
+:root[data-theme="hud"] .side-pager__dot + .side-pager__dot {
+  border-left: 0;
+}
+
+/* The one cut corner, its outline closed by --hud-cut */
 :root[data-theme="hud"] .summary-context {
+  background: var(--hud-cut), var(--hud-layer);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
 
