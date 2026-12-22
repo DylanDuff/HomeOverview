@@ -16,7 +16,11 @@ export interface ThemeDetails {
 // what's drawn behind the page in themeBackdrop() (shared/types/theme.ts)
 export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   default: { label: 'Sky', hint: 'Live sky that follows the time and weather.' },
-  ink: { label: 'Ink', hint: 'Soft charcoal ink on warm paper. No animation, lightest on the frame.' },
+  ink: {
+    label: 'Ink',
+    hint: 'A newspaper in charcoal on warm paper: a masthead, your next event as the headline and the news in columns.',
+    font: '/fonts/newsreader.css',
+  },
   paper: { label: 'Paper', hint: 'Warm paper with rounded cards and a little colour: butter for lights, cornflower for media, coral for today.' },
   linen: { label: 'Linen', hint: 'Oat and sand on a woven texture, softer contrast. Calm and light on the frame.' },
   night: { label: 'Night', hint: 'Near-black with dim amber text, so the screen doesn\'t light up the room.' },

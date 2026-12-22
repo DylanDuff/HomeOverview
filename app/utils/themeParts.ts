@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { LazyChristmasCountdown, LazyChristmasDecor, LazyHudDecor, LazyHudHeader } from '#components'
+import { LazyChristmasCountdown, LazyChristmasDecor, LazyHudDecor, LazyHudHeader, LazyInkFrontPage, LazyInkHeader } from '#components'
 import type { LayoutKey } from '#shared/utils/layouts'
 import type { ThemeId } from '#shared/types/theme'
 
@@ -28,7 +28,8 @@ export type ThemePartName = keyof ThemeParts
 // Lazy, so a theme's parts only load while it's on
 export const THEME_PARTS: Partial<Record<ThemeId, ThemeParts>> = {
   christmas: { decor: LazyChristmasDecor, headerBadge: LazyChristmasCountdown },
-  hud: { decor: LazyHudDecor, header: LazyHudHeader },
+  ink: { header: LazyInkHeader, main: { weekday: LazyInkFrontPage } },
+  hud: { decor: LazyHudDecor, header: LazyHudHeader, LazyInkFrontPage, LazyInkHeader },
 }
 
 export function themePart(theme: ThemeId, name: ThemePartName, layout: LayoutKey): Component | undefined {

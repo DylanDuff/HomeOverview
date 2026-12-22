@@ -8,7 +8,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | Id        | Label | Look                                                        |
 | --------- | ----- | ----------------------------------------------------------- |
 | `default` | Sky   | White ink over the live WebGL sky                           |
-| `ink`     | Ink   | Charcoal ink on warm off-white, soft grey rules, near-square corners, no sky, shadows or colour |
+| `ink`     | Ink   | A newspaper: Newsreader, charcoal on warm off-white, rules and column lines, no shadows or colour. [Details](#ink) |
 | `paper`   | Paper | Warm paper, rounded white cards, butter lights, cornflower media, coral today, highlighted priorities |
 | `linen`   | Linen | Oat and sand on a woven texture (`textures/linen.png`), sage accents, light greeting |
 | `night`   | Night | Near-black, dim amber text, nothing brighter than about 80% |
@@ -224,6 +224,24 @@ above the page's scroll but under the side panel (`z-index: 4`). Its marks
 depend on the local time zone, so they only render once mounted.
 `--surface` is a layered `background` value here, not a plain colour.
 
+### Ink
+
+A newspaper front page. Newsreader throughout (self-hosted, loaded only
+while the theme is on), with its own larger `--text-*` scale because the
+face runs small. Hierarchy comes from type size, rules and column lines;
+something on is a solid ink block with paper-coloured text.
+
+| Piece | Where |
+| ----- | ----- |
+| Folio line and masthead: date, the day in a line, sunrise and sunset, greeting between the time and weather boxes | `ink/Header.vue` (part `header`) |
+| Weekday front page: next event as the headline, the summary with a drop cap, the week's weather beside it, news under | `ink/FrontPage.vue` (part `main.weekday`), `ink/Forecast.vue` |
+| The other layouts, news columns, devices as a printed list | `ink.css`, on the default components |
+
+News shows eight headlines, two full rows on the frame, so the weekday page
+doesn't need to scroll. Column lines are drawn in the gap to an item's left
+and the first in each row is clipped by the parent, so columns can wrap at
+any width.
+
 ### Reader popover
 
 Article previews render in a sandboxed `srcdoc` iframe that can't see the
@@ -271,9 +289,9 @@ component; add a part instead.
 | Part | Replaces | Used by |
 | ---- | -------- | ------- |
 | `decor` | Nothing: decoration around every page, Settings included | Christmas, HUD |
-| `header` | `SummaryHeader`, in every layout but `night` | HUD |
+| `header` | `SummaryHeader`, in every layout but `night` | HUD, Ink |
 | `headerBadge` | Nothing: sits beside the date in `SummaryHeader` | Christmas |
-| `main` | The whole main column, header included, per layout | |
+| `main` | The whole main column, header included, per layout | Ink (`weekday`) |
 
 - `<ThemePart name="…">` renders the current theme's part, or its slot (the
   default) when there isn't one. A theme that lists nothing is the standard
@@ -282,8 +300,16 @@ component; add a part instead.
   (`defineProps<ThemePartProps>()`, keys in `docs/layouts.md`). CSS can match
   it too: `<html data-layout="weekdayEvening">` sits beside `data-theme`.
 - Parts are `Lazy` components, so they only load while their theme is on.
-- `header` and `main` replace the long presses in the default: keep
-  `useScreenDim` on the time and `LayoutPicker` somewhere.
+- `header` and `main` replace the long presses in the default: bind
+  `useHeaderPress()`'s `timePress` to the time and `pickPress` to the
+  greeting or date, and render `<LayoutPicker v-model:open="picking" />`.
+- The headers' words and next event come from shared composables, so a
+  theme only draws them: `useGreeting(() => props.layout)` (`greeting`,
+  `counts`, `dayLine`), `useNextEvent()` (`next`, `countdown`, `soon`) and
+  `useDateTime()` (`clock`, `meridiem`).
+- On phones a chevron sits at the top right: pad a header's first line with
+  `var(--chevron-space)` (0 everywhere else).
+- Components only one theme uses live in `app/components/<theme>/`.
 - To let themes replace something else, add its name to `ThemeParts` and wrap
   the default in `<ThemePart>`.
 
