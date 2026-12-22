@@ -26,6 +26,12 @@ again (or another phrase) closes or swaps it, and it closes itself after
 interface Summary {
   text: string                                 // one paragraph
   priorities: Record<string, SummaryPriority>  // keyed by <em id>
+  urgent?: SummaryUrgentEmail[]                // usually omitted, at most 2
+}
+
+interface SummaryUrgentEmail {
+  from: string     // 1 to 4 words: "Origin Energy"
+  context: string  // what's needed and by when, 25 words at most
 }
 
 interface SummaryPriority {
@@ -59,6 +65,7 @@ Example:
 | Priorities | At most 3. Every `<em id>` has an entry, every entry is marked once |
 | `context` | 25 words at most |
 | `when` | `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm` |
+| `urgent` | At most 2. `context` 25 words at most |
 
 Warnings (published anyway, agent told): more than 5 sentences, a title
 over 4 words, dashes or semicolons.
@@ -88,6 +95,23 @@ over 4 words, dashes or semicolons.
 4. `source` names where the detail came from, so the reader knows how much
    to trust it.
 
+## Rules: urgent emails
+
+The dashboard hides email in the evenings, at night and on days off
+(`docs/layouts.md`). `urgent` is the only way an email reaches the screen
+then, as a "Can't wait till morning" card.
+
+1. **Only what can't wait until the next working morning**: a failed
+   payment with a deadline tomorrow, a change to tonight's plans, a
+   security alert that needs action now. Not bills due next week,
+   newsletters or work mail.
+2. Usually leave it out. At most 2.
+3. `from` is the sender as the reader knows them. `context` says what's
+   needed and by when, in one sentence.
+4. Never put account numbers, balances or payslip details in it: the
+   screen is in a shared space.
+5. Drop it in the next summary once it's dealt with.
+
 ## Header count
 
 The header's "You have N events" counts today's remaining events from the
@@ -102,7 +126,7 @@ summary is published. Tap the scenario pill next to the heading, or use
 | Name | Exercises |
 |---|---|
 | `morning` | A normal day with three priorities. Default before 3pm |
-| `evening` | Looking at tomorrow, two priorities. Default after 3pm |
+| `evening` | Looking at tomorrow, two priorities, one urgent email. Default after 3pm |
 | `quiet` | Nothing marked |
 | `alert` | Severe weather leads |
 

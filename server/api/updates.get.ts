@@ -46,6 +46,8 @@ const SCENARIOS: Record<SummaryScenario, (d: DateOffset) => Summary> = {
       gym: { title: 'Gym class', when: d(1, '06:30'), context: 'Strength class at Anytime Fitness Penrith. Pack the towel and water bottle tonight.', source: 'Family calendar' },
       dinner: { title: 'Dinner with Sam', when: d(1, '19:00'), context: 'Booked at Hera in Penrith for two. Sam is driving.', source: 'Family calendar' },
     },
+    // One email that can't wait (shown by the evening layouts)
+    urgent: [{ from: 'Origin Energy', context: 'The direct debit failed. Pay by tomorrow to avoid a $15 late fee. The pay link is in their email.' }],
   }),
 
   // Almost nothing: should read as calm, with nothing marked

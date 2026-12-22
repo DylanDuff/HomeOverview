@@ -12,9 +12,21 @@ export interface SummaryPriority {
   source?: string
 }
 
+// An email that can't wait for the morning. Outside weekday daytime the
+// dashboard hides email, so these are the only messages it shows then
+// (UrgentEmails.vue). The agent decides from its own mail access.
+export interface SummaryUrgentEmail {
+  // Who it's from, 1 to 4 words ("Origin Energy")
+  from: string
+  // What's needed and by when, 25 words at most
+  context: string
+}
+
 export interface Summary {
   text: string
   priorities: Record<string, SummaryPriority>
+  // Usually empty or missing. At most 2
+  urgent?: SummaryUrgentEmail[]
 }
 
 // A summary published by an agent (MCP set_summary)
