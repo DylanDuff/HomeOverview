@@ -28,9 +28,10 @@ await Promise.race([
 // override the :root tokens.
 const themeStore = useThemeStore()
 await Promise.all([themeStore.ready(), useSidePagesStore().ready()])
-const { theme, details: themeDetails, backdrop } = storeToRefs(themeStore)
+const { theme, details: themeDetails, backdrop, colourStyle } = storeToRefs(themeStore)
 useHead({
-  htmlAttrs: { 'data-theme': theme },
+  // style: a theme's own colours (shared/utils/themeColours.ts), over its CSS
+  htmlAttrs: { 'data-theme': theme, 'style': colourStyle },
   // A theme's own typeface, only while it's on
   link: computed(() => themeDetails.value.font ? [{ rel: 'stylesheet', href: themeDetails.value.font }] : []),
 })

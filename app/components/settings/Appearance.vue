@@ -42,6 +42,9 @@ const effectsHint = computed(() => hintFor(EFFECTS_OPTIONS, effects.value))
     </SettingsRow>
   </SettingsGroup>
 
+  <!-- For any theme with colours of its own to change -->
+  <SettingsThemeColours />
+
   <!-- One set of photo settings, shown for any theme that draws the photo -->
   <SettingsBackdropPhoto v-if="backdrop === 'photo'" />
 

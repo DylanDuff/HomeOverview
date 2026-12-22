@@ -6,6 +6,7 @@ import type { FrameSettings } from '#shared/utils/deviceSettings'
 import type { SeerrFeed } from '#shared/types/seerr'
 import type { PublishedSummary } from '#shared/types/summary'
 import type { ThemeId } from '#shared/types/theme'
+import type { SavedThemeColours } from '#shared/utils/themeColours'
 import type { SidePages } from '#shared/utils/sidePages'
 
 // Home Assistant entities as the dashboard sees them. Shared by the REST
@@ -134,6 +135,8 @@ export type HomeUpdate =
   | ({ kind: 'pages' } & SidePages)
   // The household theme changed (Settings or Home Assistant)
   | { kind: 'theme', theme: ThemeId }
+  // The household changed a theme's own colours; every theme's, not a patch
+  | { kind: 'themeColours', colours: SavedThemeColours }
   // The background photo changed (settings, or topic rotation)
   | { kind: 'backdrop', photo: BackdropPhoto | null }
 

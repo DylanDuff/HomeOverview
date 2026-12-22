@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The HUD theme's row of readouts under the header (DashboardPage, only
 // while that theme is on): live facts the rest of the page doesn't show.
-// Each cell is a layer of the ink, stronger while its thing is on and
+// Each cell is a translucent layer, stronger while its thing is on and
 // strongest when it needs attention.
 interface Readout {
   label: string
@@ -68,6 +68,8 @@ const readouts = computed<Readout[]>(() => {
 .hud-status {
   display: grid;
   flex-shrink: 0;
+  /* The first is wider: "Tomorrow 9:30am" */
+  grid-template-columns: 1.6fr;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 0.25rem;
@@ -80,6 +82,7 @@ const readouts = computed<Readout[]>(() => {
   gap: 0.1rem;
   min-width: 0;
   padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--hud-line);
   background: var(--hud-layer);
 }
 
@@ -117,7 +120,7 @@ const readouts = computed<Readout[]>(() => {
 @container (width < 48rem) {
   .hud-status {
     grid-auto-flow: row;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .hud-status__cell {

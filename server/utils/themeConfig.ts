@@ -1,4 +1,5 @@
 import { DEFAULT_THEME, isThemeId, type ThemeId } from '#shared/types/theme'
+import { resolveColours, type ColourSet, type SavedThemeColours } from '#shared/utils/themeColours'
 
 // The household's theme, shared by every device (like the news feeds).
 // Stored in the `config` mount; changing it reaches every open dashboard
@@ -36,4 +37,20 @@ export async function setTheme(theme: ThemeId): Promise<ThemeId> {
   // Topic photos only rotate while a photo theme is on
   restartBackdrop().catch(() => {})
   return theme
+}
+
+// The colours the household picked for themes that offer it
+// (shared/utils/themeColours.ts), kept per theme so switching away and back
+// doesn't lose them.
+const COLOURS_KEY = 'theme-colours'
+
+export async function getThemeColours(): Promise<SavedThemeColours> {
+  return await useStorage('config').getItem<SavedThemeColours>(COLOURS_KEY) ?? {}
+}
+
+export async function setThemeColours(theme: ThemeId, colours: ColourSet): Promise<SavedThemeColours> {
+  const saved = { ...await getThemeColours(), [theme]: resolveColours(theme, colours) }
+  await useStorage('config').setItem(COLOURS_KEY, saved)
+  publishHomeUpdate({ kind: 'themeColours', colours: saved })
+  return saved
 }

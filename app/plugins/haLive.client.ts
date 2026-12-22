@@ -49,6 +49,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       else if (update.kind === 'calendar') calendar.refresh()
       else if (update.kind === 'pages') sidePages.applyPages({ order: update.order, unavailable: update.unavailable })
       else if (update.kind === 'theme') theme.applyTheme(update.theme)
+      else if (update.kind === 'themeColours') theme.applyColours(update.colours)
       else if (update.kind === 'backdrop') backdrop.applyPhoto(update.photo)
       else if (update.kind === 'screen') applyScreen(update.command)
       else if (update.kind === 'frameSettings' && kiosk.available) settings.apply(update.settings, FRAME_SETTING_KEYS)
