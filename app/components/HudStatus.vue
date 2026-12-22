@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // The HUD theme's row of readouts under the header (DashboardPage, only
 // while that theme is on): live facts the rest of the page doesn't show.
-// A cell fills amber while its thing is on, red when it needs attention.
+// Each cell is a layer of the ink, stronger while its thing is on and
+// strongest when it needs attention.
 interface Readout {
   label: string
   value: string
   state?: 'on' | 'alert'
 }
 
-// An event this close turns its readout red
+// An event this close strengthens its readout
 const SOON_MS = 60 * 60 * 1000
 const METRES_PER_SECOND_TO_KMH = 3.6
 
@@ -69,12 +70,8 @@ const readouts = computed<Readout[]>(() => {
   flex-shrink: 0;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  /* The red shows through the gaps as the rules between cells */
-  gap: 1px;
+  gap: 0.25rem;
   margin: 0;
-  border: 1px solid var(--hud-red);
-  background: var(--hud-red);
-  text-transform: uppercase;
 }
 
 .hud-status__cell {
@@ -83,18 +80,18 @@ const readouts = computed<Readout[]>(() => {
   gap: 0.1rem;
   min-width: 0;
   padding: 0.5rem 0.75rem;
-  background: var(--page-bg);
+  background: var(--hud-layer);
 }
 
 .hud-status__label {
   font-size: var(--text-xs);
-  letter-spacing: 0.06em;
-  color: var(--hud-green);
+  color: var(--ink-60);
 }
 
 .hud-status__value {
   margin: 0;
   overflow: hidden;
+  font-family: var(--font-display);
   font-size: var(--text-xl);
   line-height: 1.2;
   color: var(--ink-100);
@@ -102,16 +99,18 @@ const readouts = computed<Readout[]>(() => {
   white-space: nowrap;
 }
 
-.hud-status__cell--on .hud-status__value {
-  color: var(--hud-amber);
+.hud-status__cell--on {
+  background: var(--hud-layer-on);
 }
 
 .hud-status__cell--alert {
-  background: var(--hud-red);
+  background: var(--hud-layer-alert);
+}
 
-  .hud-status__label {
-    color: var(--on-accent);
-  }
+/* The stronger layers need full ink to stay readable */
+.hud-status__cell--on .hud-status__label,
+.hud-status__cell--alert .hud-status__label {
+  color: var(--ink-100);
 }
 
 /* Same breakpoint as SummaryHeader (@3xl) */
