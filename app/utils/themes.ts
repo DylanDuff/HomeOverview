@@ -38,8 +38,8 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   },
   hud: {
     label: 'HUD',
-    hint: 'A film-style instrument screen: red frames, green labels, amber for anything on, a timeline of today along the top and a row of live readouts.',
-    font: '/fonts/share-tech-mono.css',
+    hint: 'A film-style instrument screen: one colour on near-black, layered by transparency, with pixel type, a timeline of today along the top and a row of live readouts.',
+    font: '/fonts/geist.css',
   },
 }
 

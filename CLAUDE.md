@@ -357,8 +357,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - Themes: Sky (`default`), Ink (was `paper` until Dec 2026; the stored
   value moved to key `theme-id` with a one-time paper→ink migration),
   Paper, Linen, Night, Bauhaus, Gallery, Christmas (falling snow, paused
-  through `--ambient-motion` under `data-lite`), HUD (red = structure,
-  green = labels, white = values, amber = on; `HudDecor` day tape,
+  through `--ambient-motion` under `data-lite`), HUD (one colour,
+  `--ink-rgb`, layered by transparency, no outlines; Geist Mono + Pixel; `HudDecor` day tape,
   `HudStatus` readouts, real data only).
 - Background photo: one household setting for every `photo` theme
   (Gallery today). Upload, one Unsplash photo, or Unsplash search results
