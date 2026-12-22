@@ -1,22 +1,31 @@
-/* Ink: charcoal ink on warm off-white paper, like a printed page or an
-   e-ink display. No sky (THEME_DETAILS.ink.sky is false), no shadows, no
-   colour: hierarchy comes from shades of ink, soft rules and inverted fills.
-   Solid full-strength ink is kept for text; edges and fills use lighter
-   steps so the page stays easy on the eyes.
-   Corners are nearly square.
-   Only overrides tokens from main.css :root; see docs/themes.md. */
+/* Ink: a newspaper in charcoal on warm off-white. Newsreader throughout
+   (loaded only while this theme is on), hierarchy from type size, rules and
+   column lines, never colour or shadow. Something on is inverted: a solid
+   ink block. The masthead is InkHeader, the weekday front page InkFrontPage;
+   the other layouts are the default sections, set as columns below. See
+   docs/themes.md#ink. */
 :root[data-theme="ink"] {
   --ink-rgb: 44, 41, 37;
 
-  /* Near-square corners everywhere (Tailwind's scale plus pills/circles) */
-  --radius-sm: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 3px;
-  --radius-2xl: 3px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
-  --radius-pill: 3px;
-  --radius-round: 2px;
+  --font-body: "Newsreader", Georgia, serif;
+  --font-display: "Newsreader", Georgia, serif;
+  --rule: var(--ink-100);
+  /* The face is small for its size, so the scale runs larger */
+  --text-xs: 0.9375rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.4rem;
+  --text-2xl: 1.6rem;
+
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --radius-pill: 0;
+  --radius-round: 0;
 
   --inverse-rgb: 243, 239, 231;
   --color-scheme: light;
@@ -30,9 +39,9 @@
   --shadow-panel: none;
   --shadow-card: none;
 
-  /* Side panel: a slightly lighter sheet with a soft rule */
-  --glass: rgba(255, 255, 255, 0.35);
-  --glass-edge: var(--ink-20);
+  /* Side panel: another column of the page */
+  --glass: transparent;
+  --glass-edge: var(--ink-100);
   --glass-outline: transparent;
   --tile: rgba(var(--ink-rgb), 0.04);
   --tile-edge: var(--ink-10);
@@ -61,4 +70,290 @@
   --calendar-3: var(--ink-40);
   --calendar-4: var(--ink-30);
   --calendar-5: var(--ink-20);
+}
+
+/* Section labels in sentence case, like the rest of the page */
+:root[data-theme="ink"] :is(.divider-label, .lead-card__label, .feature__label, .urgent__label) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-theme="ink"] .overview-pane .divider-label {
+  font-size: var(--text-sm);
+}
+:root[data-theme="ink"] .dashboard__main {
+  gap: 1.15rem;
+  padding-top: 1.25rem;
+}
+
+/* News in columns under a heavy rule */
+:root[data-theme="ink"] .news-section .divider-label {
+  display: none;
+}
+:root[data-theme="ink"] .news-list {
+  display: grid;
+  flex-shrink: 0;
+  gap: 1.1rem 2rem;
+  margin: 0;
+  padding: 0.9rem 0 0;
+  overflow: hidden;
+  border-top: 3px solid var(--ink-100);
+  mask-image: none;
+}
+/* Two full rows on the frame, so the page needs no scrolling */
+:root[data-theme="ink"] .news-item:nth-child(n + 9) {
+  display: none;
+}
+:root[data-theme="ink"] .news-item {
+  max-width: none;
+  padding: 0;
+}
+@container (width >= 30rem) {
+  :root[data-theme="ink"] .news-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (width >= 48rem) {
+  :root[data-theme="ink"] .news-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A line between columns, drawn in the gap to the left; the parent's
+   overflow clips the first one in each row */
+:root[data-theme="ink"] :is(.news-item, .lead-row > .lead-card, .plans > .lead-card) {
+  position: relative;
+}
+:root[data-theme="ink"] :is(.news-item, .lead-row > .lead-card, .plans > .lead-card)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--column-gap, 2rem) / -2);
+  border-left: 1px solid var(--ink-40);
+}
+:root[data-theme="ink"] .news-item__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--ink-100);
+}
+:root[data-theme="ink"] .news-item__meta {
+  margin-top: 0.3rem;
+  font-size: var(--text-sm);
+  font-style: italic;
+  letter-spacing: 0;
+  color: var(--ink-70);
+}
+
+/* The other layouts' sections: columns split by a line, not cards */
+:root[data-theme="ink"] .lead-card {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root[data-theme="ink"] .lead-card__label {
+  font-size: var(--text-xl);
+  font-style: italic;
+}
+:root[data-theme="ink"] .lead-card__label .iconify {
+  display: none;
+}
+:root[data-theme="ink"] :is(.lead-row, .plans) {
+  --column-gap: 3.2rem;
+  flex-shrink: 0;
+  gap: 1.75rem var(--column-gap);
+  overflow: hidden;
+}
+/* The leads carry the page, so they read at story size */
+:root[data-theme="ink"] :is(.tomorrow__weather, .tomorrow__rest, .tonight__meta, .plans__items, .urgent__email) {
+  font-size: var(--text-xl);
+}
+:root[data-theme="ink"] .tomorrow__rest {
+  gap: 0.75rem;
+  padding-top: 1.1rem;
+}
+:root[data-theme="ink"] .tonight__poster {
+  width: 8rem;
+}
+:root[data-theme="ink"] .tomorrow__first {
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  font-size: 3.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+:root[data-theme="ink"] .tomorrow__time {
+  font-size: 1em;
+  font-weight: 600;
+}
+:root[data-theme="ink"] :is(.tonight__title, .weather__headline, .plans__title) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="ink"] :is(.tonight__title, .weather__headline) {
+  font-size: 3.2rem;
+  line-height: 1;
+}
+:root[data-theme="ink"] .weather__slot--now {
+  background: none;
+  outline: 1px solid var(--ink-100);
+  outline-offset: -1px;
+}
+:root[data-theme="ink"] .feature__hero {
+  padding: 1.5rem 0;
+  border: solid var(--ink-100);
+  border-width: 0 0 1px;
+}
+:root[data-theme="ink"] .feature__title {
+  font-size: clamp(2.75rem, 9cqw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+/* A boxed notice */
+:root[data-theme="ink"] .urgent {
+  border: 1px solid var(--ink-100);
+  outline: 3px solid var(--ink-100);
+  outline-offset: -7px;
+  padding: 1.25rem 1.5rem;
+  background: none;
+}
+:root[data-theme="ink"] :is(.urgent__icon, .urgent__label) {
+  color: var(--ink-100);
+}
+:root[data-theme="ink"] .urgent__label {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+:root[data-theme="ink"] .night__time {
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+:root[data-theme="ink"] .night__greeting,
+:root[data-theme="ink"] .night__date {
+  font-style: italic;
+}
+
+/* The side panel is the last column, ruled off from the page */
+:root[data-theme="ink"] .action-items-sidebar {
+  border-width: 0 0 0 1px;
+}
+/* The devices are a printed list: name, dotted leader, level */
+:root[data-theme="ink"] .control-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+:root[data-theme="ink"] .control-grid::before {
+  content: "Around the house";
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ink-100);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="ink"] .control-grid > * {
+  grid-column: auto;
+  aspect-ratio: auto;
+}
+:root[data-theme="ink"] .light-control {
+  flex-direction: row;
+  align-items: center;
+  height: 3.5rem;
+  padding: 0;
+  border: solid var(--ink-20);
+  border-width: 0 0 1px;
+  background: none;
+  transition: none;
+}
+:root[data-theme="ink"] .light-control--on {
+  padding: 0 0.75rem;
+  border-color: var(--inverse);
+  background: var(--ink-100);
+  color: var(--inverse);
+}
+:root[data-theme="ink"] .light-control--light .light-control__icon {
+  display: none;
+}
+:root[data-theme="ink"] .light-control__icon {
+  margin-right: 0.6rem;
+  font-size: 1.4rem !important;
+}
+:root[data-theme="ink"] .light-control__text {
+  flex: 1;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+:root[data-theme="ink"] .light-control__name {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-80);
+}
+:root[data-theme="ink"] .light-control--on .light-control__name {
+  color: var(--inverse);
+}
+:root[data-theme="ink"] .light-control--light .light-control__text::before {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted currentColor;
+  opacity: 0.7;
+}
+:root[data-theme="ink"] .light-control__detail {
+  order: 2;
+  margin-left: auto;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink-80);
+}
+:root[data-theme="ink"] .light-control--on .light-control__detail {
+  color: var(--inverse);
+}
+:root[data-theme="ink"] .light-control--light:not(.light-control--on) .light-control__text:not(:has(.light-control__detail))::after {
+  content: "off";
+  order: 2;
+  font-size: var(--text-lg);
+  color: var(--ink-70);
+}
+:root[data-theme="ink"] .media-player {
+  margin: 0 4px 1.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ink-100);
+  outline: 1px solid var(--ink-100);
+  outline-offset: 3px;
+  background: none;
+}
+:root[data-theme="ink"] .media-player__name {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.15;
+}
+:root[data-theme="ink"] .media-player__sub {
+  overflow: hidden;
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-70);
+}
+:root[data-theme="ink"] .side-pager__dots {
+  justify-content: space-between;
+  border-top: 1px solid var(--ink-100);
+}
+:root[data-theme="ink"] .side-pager__dot {
+  color: var(--ink-70);
+}
+:root[data-theme="ink"] .side-pager__dot--active {
+  background: var(--ink-100);
+  color: var(--inverse);
+}
+/* Text scrolls under it */
+:root[data-theme="ink"] .open-settings {
+  border: 0;
+  background: var(--page-bg);
+  opacity: 1;
 }

@@ -61,6 +61,9 @@ export function useDateTime() {
     hour: computed(() => state.value.hour),
     weekday: computed(() => state.value.weekday),
     formattedTime: computed(() => state.value.formattedTime),
+    // "1:42pm" in its two parts, for headers that set them apart
+    clock: computed(() => state.value.formattedTime.slice(0, -2)),
+    meridiem: computed(() => state.value.formattedTime.slice(-2)),
     formattedDate: computed(() => state.value.formattedDate),
     // Re-read the clock now, e.g. after the kiosk screen wakes (timers don't
     // run while it's off, so the minute tick may be stale)

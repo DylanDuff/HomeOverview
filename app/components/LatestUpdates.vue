@@ -11,7 +11,7 @@ const updatedAt = computed(() => (data.value?.generatedAt ? `Updated ${shortTime
   <div class="overview-pane_group">
     <div class="divider-label">
       <AppIcon name="document-text" :size="13" />
-      Latest Updates
+      <span class="updates__title">Latest Updates</span>
       <ClientOnly>
         <span v-if="updatedAt" class="updated-at">{{ updatedAt }}</span>
       </ClientOnly>

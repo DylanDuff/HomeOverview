@@ -210,6 +210,9 @@ main {
 .dashboard__main {
   --main-padding-right: calc(var(--page-padding) + var(--panel-peek) * 0.5);
   --bleed-right: var(--main-padding-right);
+  /* What a header's first line leaves free at its right end: the phone
+     layout's chevron sits there */
+  --chevron-space: 0px;
   height: 100%;
   min-width: 0;
   /* Extra room at the foot so the last of News scrolls clear of the
@@ -432,9 +435,8 @@ main {
     gap: 1.75rem;
   }
 
-  /* Keep the header (SummaryHeader's root) clear of the chevron */
-  :root:not([data-frame]) .dashboard__main > :first-child {
-    padding-right: 2.5rem;
+  :root:not([data-frame]) .dashboard__main {
+    --chevron-space: 2.5rem;
   }
 
   /* The pager takes the height left above the grabber */

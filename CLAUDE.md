@@ -376,8 +376,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `THEME_BACKDROPS` (`shared/types/theme.ts`: `sky`, `photo` or `none`;
   only `sky` runs WebGL) and an entry in `THEME_DETAILS` (`utils/themes.ts`,
   `font` = a stylesheet loaded only while it's on).
-- Themes: Sky (`default`), Ink (was `paper` until Dec 2026; the stored
-  value moved to key `theme-id` with a one-time paper→ink migration),
+- Themes: Sky (`default`), Ink (newspaper front page, `components/ink/`,
+  `docs/themes.md#ink`; was `paper` until Dec 2026, the stored value moved
+  to key `theme-id` with a one-time paper→ink migration),
   Paper, Linen, Night, Bauhaus, Gallery, Christmas (falling snow, paused
   through `--ambient-motion` under `data-lite`), HUD (translucent
   layers with thin line work; Geist Mono + Pixel; `HudDecor` day tape,
@@ -385,7 +386,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   row layouts, see `docs/themes.md#hud`).
 - A theme can supply its own components (header, decoration, the main
   column per layout) in `THEME_PARTS` (`app/utils/themeParts.ts`), rendered
-  by `<ThemePart name>` with the default in its slot; each gets the current
+  by `<ThemePart name>` with the default in its slot; draw headers from
+  `useGreeting`, `useNextEvent` and `useHeaderPress`; each gets the current
   `layout`. Never branch on the theme id in a component. `<html>` also has
   `data-layout` for CSS. Details: `docs/themes.md#theme-parts`.
 - A theme can expose its own colours: slots and presets in `THEME_COLOURS`

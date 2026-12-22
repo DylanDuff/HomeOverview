@@ -6,6 +6,7 @@ Self-hosted copies of the Google Fonts files the app used to load:
 - **Jost** by Owen Earl (indestructible type*), https://github.com/indestructible-type/Jost
 - **Playfair Display** by Claus Eggers Sørensen, https://github.com/clauseggers/Playfair
 - **Geist Mono** and **Geist Pixel** by Vercel, https://github.com/vercel/geist-font
+- **Newsreader** by Production Type, https://github.com/productiontype/Newsreader
 
 All are licensed under the SIL Open Font License 1.1:
 https://openfontlicense.org/open-font-license-official-text/
