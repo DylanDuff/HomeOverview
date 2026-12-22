@@ -15,7 +15,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
 | `christmas` | Christmas | Pine green, cream ink, Playfair Display italic greeting, twinkling garland, falling snow, snowdrift, bauble tiles, holly, countdown to Christmas Day, festive icons |
-| `hud` | HUD | Film instrument screen: one colour on near-black, components as transparent layers, Geist Mono with Geist Pixel for large type, day tape along the top, row of live readouts |
+| `hud` | HUD | Film instrument screen: colours chosen in Settings, components as transparent layers with thin line work, Geist Mono with Geist Pixel for large type, day tape along the top, row of live readouts |
 
 The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
 in the project's shared files.
@@ -181,13 +181,23 @@ far one.
 
 ### HUD
 
-One colour, `--ink-rgb`, on near-black. Change that line in `hud.css` and
-the whole theme follows. Components are told apart by transparency alone:
-flat layers of the ink with no outlines or decoration, stronger when
-something is on or urgent (`--hud-layer`, `--hud-layer-on`,
-`--hud-layer-alert`). Real-world colour stays (light swatches, sender
-logos, posters). Geist Pixel (Square cut) is for large type and readouts;
-it's hard to read small, so everything else is Geist Mono.
+Four colours, all the household's to change (see
+[Theme colours](#theme-colours)): text, active, lines and background. The
+default is one orange on near-black. Everything in `hud.css` is one of the
+four at some opacity.
+
+Components are told apart by transparency first: flat translucent layers,
+stronger when something is on or urgent (`--hud-layer`, `--hud-layer-on`,
+`--hud-layer-alert`). Thin line work sits on top: hairline edges
+(`--hud-hairline`), a few structural strokes (`--hud-line`: section
+anchors, readout tops, side panel brackets, hour ticks) and one cut corner
+on tiles. Keep lines to 1 or 2px and leave out textures; the first version
+had more and was too busy. The cut's diagonal is a gradient in `--tile` /
+`--media-on`, so anything new that uses `--tile` needs the `clip-path` too.
+
+Real-world colour stays (light swatches, sender logos, posters). Geist
+Pixel (Square cut) is for large type and readouts; it's hard to read small,
+so everything else is Geist Mono.
 
 | Piece | Where |
 | ----- | ----- |
@@ -211,6 +221,31 @@ The iframe's `color-scheme` must match the app's. When the two differ,
 Chrome paints an opaque canvas (white for a light iframe) behind the frame
 instead of letting it stay transparent, so in a dark theme (Sky, Night,
 Gallery) the light ink sat on white and articles looked blank.
+
+## Theme colours
+
+A theme can let the household change some of its colours, in Settings >
+Appearance > Colours or over MCP (`themeColours`). HUD does; the others can
+opt in.
+
+| Piece | Where |
+| ----- | ----- |
+| Slots, presets, defaults, validation, inline style | `shared/utils/themeColours.ts` (`THEME_COLOURS`) |
+| Saved per theme (`config` mount, key `theme-colours`) | `server/utils/themeConfig.ts` (`getThemeColours`, `setThemeColours`) |
+| `GET /api/theme-colours`, `PUT` with `{ theme, colours: { slot: '#rrggbb' } }` | `server/api/theme-colours.*.ts` |
+| Live update `{ kind: 'themeColours', colours }` | `/api/ha/stream`, `applyColours()` |
+| `colours`, `colourStyle`, `setColours()` | `app/stores/theme.ts` |
+| Picker | `app/components/settings/ThemeColours.vue` |
+
+Each slot names one CSS token, written as `r, g, b` in the `style` of
+`<html>` during SSR, so it beats the theme's block and doesn't flash. The
+first preset is the default, and the only place default values live: don't
+repeat them in the theme's CSS. A slot called `background` also sets
+`--color-scheme`, so native inputs and the article reader follow a light one.
+
+To give another theme its own colours, add an entry to `THEME_COLOURS`
+with its slots and at least one preset, and build its CSS from those
+tokens. Settings, MCP, storage and live sync pick it up.
 
 ## Adding a theme
 

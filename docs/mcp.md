@@ -81,6 +81,7 @@ checks apply and the usual live update reaches every dashboard:
 | Key | Route | Notes |
 |---|---|---|
 | `theme` | `/api/theme` | |
+| `themeColours` | `/api/theme-colours` | `theme` plus a `preset`, `colours` by slot, or both. See [Theme colours](themes.md#theme-colours). |
 | `panelPages` | `/api/side-pages` | Order only; pages left out go on the end. |
 | `homePanel` | `/api/ha/panel` | Complete list of entity ids; `null` resets to TV and every light. Reads include every candidate (`/api/ha/entities`). |
 | `hiddenCalendars` | `/api/calendars` | Complete hidden list; reads show every calendar with `shown`. |

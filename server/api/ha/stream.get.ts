@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
   for (const update of haSnapshot()) push(update)
   // Not HA state, but part of the snapshot so a waking frame catches up
   push({ kind: 'theme', theme: await getTheme() })
+  push({ kind: 'themeColours', colours: await getThemeColours() })
   push({ kind: 'backdrop', photo: currentBackdrop() })
   push({ kind: 'pages', ...await getSidePages() })
   const seerr = currentSeerrFeed()

@@ -9,6 +9,7 @@ import type { FeedSource } from '#shared/types/news'
 import type { SeerrConfigView } from '#shared/types/seerr'
 import { THEMES } from '#shared/types/theme'
 import { EFFECTS_MODES } from '#shared/utils/effects'
+import { COLOURED_THEMES, resolveColours, themeColourOptions, type SavedThemeColours } from '#shared/utils/themeColours'
 import { TIME_PATTERN } from '#shared/utils/deviceSettings'
 import { SIDE_PAGE_KEYS, type SidePages } from '#shared/utils/sidePages'
 
@@ -68,6 +69,26 @@ const SETTINGS = {
     input: z.enum(THEMES),
     read: async () => ({ current: await $fetch<string>('/api/theme'), options: THEMES }),
     write: async theme => void await put('/api/theme', { theme }),
+  }),
+
+  themeColours: setting({
+    about: 'The colours of a theme that lets them be changed (themeColours lists those themes, their slots and presets). Give a preset, colours (#rrggbb by slot), or both: colours go on top of the preset, or of the current ones without a preset. Kept per theme; doesn\'t switch to it.',
+    input: z.object({
+      theme: z.enum(COLOURED_THEMES),
+      preset: z.string().optional(),
+      colours: z.record(z.string(), z.string()).optional(),
+    }),
+    read: async () => {
+      const saved = await $fetch<SavedThemeColours>('/api/theme-colours')
+      return COLOURED_THEMES.map(theme => ({ theme, current: resolveColours(theme, saved[theme]), ...themeColourOptions(theme)! }))
+    },
+    write: async ({ theme, preset: presetKey, colours }) => {
+      const { presets } = themeColourOptions(theme)!
+      const preset = presets.find(({ key }) => key === presetKey)
+      if (presetKey && !preset) throw new Error(`No preset "${presetKey}" for ${theme}. Presets: ${presets.map(({ key }) => key).join(', ')}.`)
+      const base = preset?.colours ?? resolveColours(theme, (await $fetch<SavedThemeColours>('/api/theme-colours'))[theme])
+      await put('/api/theme-colours', { theme, colours: { ...base, ...colours } })
+    },
   }),
 
   panelPages: setting({

@@ -1,19 +1,26 @@
-/* HUD: a film-prop instrument screen in one colour on near-black. The
-   colour is --ink-rgb: change that line and the whole theme follows.
-   Components are told apart by transparency alone: each is a flat layer of
-   the ink, stronger when it's on or urgent. No outlines, corner details or
-   textures; keep it that way. Geist Mono for text, Geist Pixel for the
-   large type and readouts, both loaded only while this theme is on. The day
-   tape along the top is HudDecor.vue; the readouts under the header are
-   HudStatus.vue. Everything here is static, so the frame repaints nothing
-   for it. See docs/themes.md. */
+/* HUD: a film-prop instrument screen. Its colours are the household's to
+   change: --ink-rgb (text and resting layers), --hud-active-rgb (on or
+   urgent), --hud-line-rgb and --inverse-rgb (background) are written on
+   <html> from shared/utils/themeColours.ts, so they aren't set here.
+   Everything below is one of those four at some opacity.
+   Components are flat translucent layers with thin line work on top:
+   hairline edges, one cut corner, brackets on the side panel. Keep lines at
+   1 or 2px and no textures; an earlier version with more was too busy.
+   Geist Mono for text, Geist Pixel for the large type and readouts, both
+   loaded only while this theme is on. The day tape along the top is
+   HudDecor.vue; the readouts under the header are HudStatus.vue. Everything
+   here is static, so the frame repaints nothing for it. See docs/themes.md. */
 :root[data-theme="hud"] {
-  --ink-rgb: 255, 106, 44;
-  --inverse-rgb: 8, 7, 6;
   /* The layers: at rest, on, needs attention */
   --hud-layer: rgba(var(--ink-rgb), 0.08);
-  --hud-layer-on: rgba(var(--ink-rgb), 0.28);
-  --hud-layer-alert: rgba(var(--ink-rgb), 0.36);
+  --hud-layer-on: rgba(var(--hud-active-rgb), 0.28);
+  --hud-layer-alert: rgba(var(--hud-active-rgb), 0.36);
+  /* Lines: the few that carry structure, and hairline edges */
+  --hud-line: rgba(var(--hud-line-rgb), 0.75);
+  --hud-hairline: rgba(var(--hud-line-rgb), 0.3);
+  /* Closes the outline where a component cuts its bottom right corner
+     (clip-path, below): 12px along each edge is 8.5px in */
+  --hud-cut: linear-gradient(-45deg, transparent 8.5px, var(--hud-hairline) 8.5px 9.5px, transparent 9.5px) border-box;
   /* A saturated ink reads darker than white at the same opacity, so the
      text steps sit higher than the default scale */
   --ink-40: rgba(var(--ink-rgb), 0.52);
@@ -22,11 +29,11 @@
   --ink-70: rgba(var(--ink-rgb), 0.8);
   --ink-80: rgba(var(--ink-rgb), 0.88);
   --ink-90: rgba(var(--ink-rgb), 0.95);
-  --color-scheme: dark;
 
   --font-body: "Geist Mono", ui-monospace, "Roboto Mono", monospace;
   --font-display: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
   --display-tracking: -0.02em;
+  --rule: var(--hud-hairline);
 
   --radius-sm: 0;
   --radius-lg: 0;
@@ -43,40 +50,40 @@
   /* Opaque, but the same strength as --glass */
   --surface: linear-gradient(var(--glass), var(--glass)), var(--inverse);
   --surface-popover: linear-gradient(var(--glass), var(--glass)), var(--inverse);
-  --surface-edge: transparent;
+  --surface-edge: var(--hud-line);
   --scrim: rgba(var(--inverse-rgb), 0.9);
   --shadow-overlay: none;
   --shadow-panel: -24px 0 48px rgba(0, 0, 0, 0.6);
   --shadow-card: none;
 
   --glass: rgba(var(--ink-rgb), 0.06);
-  --glass-edge: transparent;
+  --glass-edge: var(--hud-hairline);
   --glass-outline: transparent;
   --glass-blur: none;
   --scrim-blur: none;
 
-  --tile: var(--hud-layer);
-  --tile-edge: transparent;
-  --tile-on: var(--hud-layer-on);
-  --tile-on-edge: transparent;
-  --tile-on-icon: var(--ink-100);
+  --tile: var(--hud-cut), var(--hud-layer);
+  --tile-edge: var(--hud-hairline);
+  --tile-on: var(--hud-cut), var(--hud-layer-on);
+  --tile-on-edge: var(--hud-hairline);
+  --tile-on-icon: rgb(var(--hud-active-rgb));
   --tile-on-text: var(--ink-100);
   --tile-on-detail: var(--ink-90);
-  --media-rgb: var(--ink-rgb);
-  --media-on: rgba(var(--ink-rgb), 0.16);
-  --media-on-edge: transparent;
+  --media-rgb: var(--hud-active-rgb);
+  --media-on: var(--hud-cut), rgba(var(--hud-active-rgb), 0.16);
+  --media-on-edge: var(--hud-hairline);
 
   --bubble: var(--hud-layer);
   --bubble-mine: var(--hud-layer-on);
   --selected: var(--hud-layer-on);
 
-  --accent-rgb: var(--ink-rgb);
+  --accent-rgb: var(--hud-active-rgb);
   --on-accent: var(--inverse);
-  --control-accent: var(--ink-100);
-  --level-fill: rgba(var(--ink-rgb), 0.7);
+  --control-accent: rgb(var(--hud-active-rgb));
+  --level-fill: rgba(var(--hud-active-rgb), 0.7);
   --on-level-fill: var(--inverse);
   --level-track: var(--ink-10);
-  --danger-rgb: var(--ink-rgb);
+  --danger-rgb: var(--hud-active-rgb);
   --rain: var(--ink-70);
   --link: var(--ink-100);
   /* Calendars differ by strength */
@@ -86,7 +93,7 @@
   --calendar-4: rgba(var(--ink-rgb), 0.3);
   --calendar-5: rgba(var(--ink-rgb), 0.2);
 
-  --priority-mark: linear-gradient(var(--ink-20), var(--ink-20)) 0 55% / 100% 1.25em no-repeat;
+  --priority-mark: linear-gradient(rgba(var(--hud-active-rgb), 0.24), rgba(var(--hud-active-rgb), 0.24)) 0 55% / 100% 1.25em no-repeat;
   --priority-mark-pad: 0.3em;
 }
 
@@ -115,4 +122,36 @@
 /* Text scrolls under the corner button, so it needs to be opaque */
 :root[data-theme="hud"] .open-settings {
   background: var(--surface);
+}
+
+/* A short heavier stroke anchors each section's rule */
+:root[data-theme="hud"] .overview-pane .divider-label {
+  background: linear-gradient(var(--hud-line), var(--hud-line)) 0 100% / 2.5rem 2px no-repeat;
+}
+
+:root[data-theme="hud"] .news-item {
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--hud-hairline);
+}
+
+/* Everything filled with --tile, so its --hud-cut has a corner to close */
+:root[data-theme="hud"] .control-item-simple,
+:root[data-theme="hud"] .control-item-complex,
+:root[data-theme="hud"] .summary-context {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+
+/* Brackets on two opposite corners of the side panel. Over the content
+   (which scrolls to the panel's edge), and lets taps through */
+:root[data-theme="hud"] .action-items-sidebar::before {
+  --stroke: linear-gradient(var(--hud-line), var(--hud-line));
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  pointer-events: none;
+  background-image: var(--stroke), var(--stroke), var(--stroke), var(--stroke);
+  background-position: 0 0, 0 0, 100% 100%, 100% 100%;
+  background-size: 24px 2px, 2px 24px, 24px 2px, 2px 24px;
+  background-repeat: no-repeat;
 }

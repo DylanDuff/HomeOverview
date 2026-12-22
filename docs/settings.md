@@ -73,7 +73,7 @@ the dashboard: 455 ms when it was rebuilt, about 120 ms kept alive with
 
 | Key          | Component                     | Scope                     |
 | ------------ | ----------------------------- | ------------------------- |
-| `appearance` | `settings/Appearance.vue`     | Theme (household), side panel reveal and performance mode (this screen) |
+| `appearance` | `settings/Appearance.vue`     | Theme and its own colours (household), side panel reveal and performance mode (this screen) |
 | `home-panel` | `settings/HomePanel.vue`      | Household (`/api/ha/panel`) |
 | `panel-pages` | `settings/PanelPages.vue`    | Household (`/api/side-pages`), see [side-panel.md](side-panel.md#pages) |
 | `calendars`  | `settings/Calendars.vue`      | Household (`/api/calendars`) |
