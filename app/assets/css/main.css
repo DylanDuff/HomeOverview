@@ -168,6 +168,9 @@ body {
   background-color: var(--page-bg);
   background-image: var(--page-texture);
   color-scheme: var(--color-scheme);
+  /* Here rather than on main, so overlays teleported to body (brightness,
+     climate) get the theme's face too */
+  font-family: var(--font-body);
 }
 
 /* Wall-mounted touchscreen and phones: stop taps, drags and long presses
@@ -207,7 +210,6 @@ main {
   min-width: 100%;
   display: flex;
   flex-direction: column;
-  font-family: var(--font-body);
   color: var(--ink-80);
 }
 .action-items-sidebar {
