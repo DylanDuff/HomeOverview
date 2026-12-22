@@ -47,6 +47,10 @@ watch(pageOrder, (keys) => {
 const settings = useSettingsStore()
 const { panelMode, panelOpen } = storeToRefs(settings)
 
+// Household-wide (Settings > Appearance). Hidden, the button's size is zeroed
+// too, so the column (and themes that draw a corner for it) keep no room.
+const { visible: settingsButtonVisible } = storeToRefs(useSettingsButtonStore())
+
 // Transitions switch on only after saved settings are applied (app.vue loads
 // them right after this mounts), so a panel left open last visit is simply
 // there on load instead of sliding in
@@ -89,6 +93,7 @@ watch(() => props.shown, (shown) => {
     <section
       class="dashboard"
       :class="[`dashboard--${panelMode}`, { 'dashboard--narrow': panelMode === 'resize' && panelOpen, 'dashboard--animated': animated }]"
+      :style="settingsButtonVisible ? undefined : { '--open-settings-size': '0px' }"
     >
       <div ref="overview" class="overview-pane dashboard__main gap-10">
         <!-- A theme can supply the header or, per layout, the whole column
@@ -163,7 +168,7 @@ watch(() => props.shown, (shown) => {
           </button>
         </div>
       </div>
-      <OpenSettingsButton />
+      <OpenSettingsButton v-if="settingsButtonVisible" />
     </section>
     <ScreenDimmer />
   </main>

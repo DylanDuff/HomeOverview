@@ -11,6 +11,9 @@ const lightsStore = useLightsStore()
 const { lights } = storeToRefs(lightsStore)
 const { effectiveState, brightnessOf, setBrightness, setColor, toggle } = lightsStore
 const devicesStore = useDevicesStore()
+// While the dashboard's settings button is hidden, the link at the foot of
+// this page stands in for it
+const { visible: settingsButtonVisible } = storeToRefs(useSettingsButtonStore())
 const { byId: devicesById } = storeToRefs(devicesStore)
 
 type Tile =
@@ -94,9 +97,9 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
     </template>
   </div>
 
-  <NuxtLink class="control-edit" to="/settings/home-panel">
-    <AppIcon name="tuning-2" :size="18" />
-    Edit devices
+  <NuxtLink class="control-edit" :to="settingsButtonVisible ? '/settings/home-panel' : '/settings'">
+    <AppIcon :name="settingsButtonVisible ? 'tuning-2' : 'settings'" :size="18" />
+    {{ settingsButtonVisible ? 'Edit devices' : 'Open settings' }}
   </NuxtLink>
 
   <!-- Teleported so the overlay isn't clipped by the sidebar -->
@@ -124,7 +127,7 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
 </template>
 
 <style scoped>
-/* At least as tall as the page's visible area, so "Edit devices" always
+/* At least as tall as the page's visible area, so the settings link always
    sits below the fold and only appears once the list is scrolled. Rows
    keep their own height (no stretching into the extra space). */
 .control-grid {

@@ -19,6 +19,7 @@ export default defineEventHandler(async (event) => {
   push({ kind: 'themeColours', colours: await getThemeColours() })
   push({ kind: 'backdrop', photo: currentBackdrop() })
   push({ kind: 'pages', ...await getSidePages() })
+  push({ kind: 'settingsButton', ...await getSettingsButton() })
   const seerr = currentSeerrFeed()
   if (seerr) push({ kind: 'seerr', feed: seerr })
   const arr = currentArrFeed()

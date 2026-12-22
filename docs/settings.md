@@ -8,9 +8,28 @@ How to get there:
 - The settings button in the dashboard's bottom-left corner
   (`OpenSettingsButton.vue`, a glass chip in the theme's tokens).
   Long-pressing the time line used to open settings; it now dims the
-  screen (see `docs/kiosk.md`).
+  screen (see `docs/kiosk.md`). It can be hidden, see
+  [Hiding the settings button](#hiding-the-settings-button).
 - "Edit devices" under the side panel's Home tiles opens `/settings/home-panel`.
+  While the settings button is hidden it reads "Open settings" and opens
+  `/settings` instead. It's then the frame's only way in, so don't remove it
+  without adding another.
 - "Dashboard" (top left) goes back to `/`.
+
+## Hiding the settings button
+
+Settings > Appearance > Home screen shows or hides the button on every
+screen in the house (default: shown).
+
+- Stored in the `config` mount by `server/utils/settingsButtonConfig.ts`,
+  `GET/PUT /api/settings-button` (`{ visible }`), live
+  `{ kind: 'settingsButton', visible }` update (also in the stream's
+  on-connect snapshot), `stores/settingsButton.ts`, and MCP
+  `update_settings` `settingsButton`. Fetched during SSR, so a hidden button
+  never flashes.
+- While hidden, `DashboardPage` sets `--open-settings-size: 0px` on
+  `.dashboard`, so the column's foot padding and Bauhaus's corner block close
+  up. Theme CSS that leaves room for the button must use that variable.
 
 ## Layout
 
@@ -73,7 +92,7 @@ the dashboard: 455 ms when it was rebuilt, about 120 ms kept alive with
 
 | Key          | Component                     | Scope                     |
 | ------------ | ----------------------------- | ------------------------- |
-| `appearance` | `settings/Appearance.vue`     | Theme and its own colours (household), side panel reveal and performance mode (this screen) |
+| `appearance` | `settings/Appearance.vue`     | Theme and its own colours, settings button (household), side panel reveal and performance mode (this screen) |
 | `home-panel` | `settings/HomePanel.vue`      | Household (`/api/ha/panel`) |
 | `panel-pages` | `settings/PanelPages.vue`    | Household (`/api/side-pages`), see [side-panel.md](side-panel.md#pages) |
 | `layouts`    | `settings/Layouts.vue`        | Household (`/api/layouts`), see [layouts.md](layouts.md) |
