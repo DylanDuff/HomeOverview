@@ -1,10 +1,10 @@
-/* Christmas: pine green with cream ink, cranberry for today, gold for
-   lights that are on, an italic serif greeting (Playfair Display, loaded
-   only while this theme is on: THEME_DETAILS.christmas.font). Lights that
-   are on are gold baubles with a hanger cap, playing media a cranberry
-   one, and holly sits on the side panel's corner. The garland, its
-   twinkling bulbs and the snowdrift are ChristmasDecor.vue; the countdown
-   is ChristmasCountdown.vue; festive icons are THEME_DETAILS icons. No sky.
+/* Christmas: pine green with cream ink, cranberry and gold, Playfair
+   Display for the big things (loaded only while this theme is on). Weekdays
+   are an advent calendar with the summary as a letter (ChristmasMorning),
+   evenings gift tags over the doors left (ChristmasEvening), and lights
+   hang as baubles. Cream paper is .christmas-paper below. The garland, its
+   twinkling bulbs and the snowdrift are ChristmasDecor; festive icons are
+   THEME_DETAILS icons. No sky.
 
    Snow: two pre-rendered tiles (textures/snow-*.png) on body's ::before and
    ::after, fixed behind the page content. Each layer is one element
@@ -29,6 +29,20 @@
   --radius-2xl: 18px;
   --radius-3xl: 24px;
   --radius-4xl: 28px;
+
+  --gold-rgb: 240, 192, 90;
+  --gold: rgb(var(--gold-rgb));
+  --on-gold: rgb(58, 29, 5);
+  --old-gold: rgb(125, 90, 28);
+  --cranberry: rgb(150, 34, 48);
+  --cranberry-bright: rgb(196, 58, 67);
+  --pine: rgb(29, 90, 65);
+  --pine-bright: rgb(42, 115, 80);
+  --paper: rgb(248, 240, 222);
+  /* The advent calendar: its box, an opened door, and today's */
+  --box: rgb(11, 34, 25);
+  --door-open: rgb(26, 68, 52);
+  --door-lit: rgb(251, 227, 164);
 
   --page-bg: rgb(16, 46, 36);
   /* A soft warm glow under the garland */
@@ -81,21 +95,318 @@
   background-repeat: no-repeat;
 }
 
-/* The bauble's hanger: a small gold cap over the top edge of a light
-   that's on */
-:root[data-theme="christmas"] .light-control--on {
-  position: relative;
+/* Dark ink on cream: a letter, a gift tag. The ink steps are worked out on
+   <html>, so they're set again here from the paper's own ink */
+:root[data-theme="christmas"] :is(.christmas-paper, .tomorrow, .plans > .lead-card:first-child, .dashboard__main > .lead-card) {
+  --ink-rgb: 43, 42, 34;
+  --ink-10: rgba(var(--ink-rgb), 0.1);
+  --ink-20: rgba(var(--ink-rgb), 0.2);
+  --ink-40: rgba(var(--ink-rgb), 0.4);
+  --ink-60: rgba(var(--ink-rgb), 0.76);
+  --ink-70: rgba(var(--ink-rgb), 0.8);
+  --ink-80: rgba(var(--ink-rgb), 0.86);
+  --ink-90: rgba(var(--ink-rgb), 0.94);
+  --ink-100: rgb(var(--ink-rgb));
+  --tile: rgba(var(--ink-rgb), 0.06);
+  --tile-edge: rgba(var(--ink-rgb), 0.12);
+  --rule: rgb(185, 168, 131);
+  --rain: rgb(48, 98, 122);
+  --label: rgb(150, 35, 47);
+  --tag: var(--paper);
+  color: var(--ink-100);
 }
-:root[data-theme="christmas"] .light-control--on::before {
+
+:root[data-theme="christmas"] .dashboard__main {
+  gap: 1.5rem;
+  padding-top: 3.6rem;
+}
+:root[data-theme="christmas"] .dashboard__main > * {
+  flex-shrink: 0;
+}
+:root[data-theme="christmas"] .open-settings {
+  border: 0;
+  background: var(--box);
+  opacity: 1;
+}
+
+/* Gift tags: cut corners at the string's end, and the hole it goes through */
+:root[data-theme="christmas"] .lead-card {
+  position: relative;
+  padding: 1.5rem 1.75rem 1.5rem 4.1rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--tag, var(--cranberry));
+  clip-path: polygon(2.75rem 0, 100% 0, 100% 100%, 2.75rem 100%, 0 calc(100% - 3.5rem), 0 3.5rem);
+}
+:root[data-theme="christmas"] .lead-card::before {
   content: "";
   position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 18px;
-  height: 8px;
-  margin-left: -9px;
-  border-radius: 3px 3px 1px 1px;
-  background: linear-gradient(90deg, rgb(150, 120, 60), rgb(246, 226, 160), rgb(150, 120, 60));
+  top: calc(50% - 0.7rem);
+  left: 1.25rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--page-bg);
+  box-shadow: 0 0 0 4px rgb(200, 154, 69);
+}
+:root[data-theme="christmas"] .plans > .lead-card:nth-child(3) {
+  --tag: var(--pine);
+}
+:root[data-theme="christmas"] .lead-card__label {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--label, rgb(255, 223, 159));
+}
+:root[data-theme="christmas"] .lead-card__label .iconify {
+  display: none;
+}
+:root[data-theme="christmas"] :is(.tomorrow__time, .tonight__title, .weather__headline, .plans__title, .feature__title) {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+}
+:root[data-theme="christmas"] .tomorrow__first {
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+:root[data-theme="christmas"] :is(.tomorrow__time, .tonight__title) {
+  font-size: 3.2rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+:root[data-theme="christmas"] .tomorrow__rest {
+  border-top: 1.5px dashed var(--rule);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+:root[data-theme="christmas"] .tomorrow__reminder .iconify {
+  font-size: 1.1rem !important;
+  color: var(--pine-bright);
+}
+:root[data-theme="christmas"] .tomorrow__later {
+  font-weight: 400;
+}
+:root[data-theme="christmas"] :is(.tonight__meta, .tv-button__playing) {
+  font-size: var(--text-lg);
+  color: var(--ink-90);
+}
+:root[data-theme="christmas"] .tonight__poster {
+  width: 6.5rem;
+}
+:root[data-theme="christmas"] .lead-button {
+  border-radius: 1.5rem;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 700;
+}
+:root[data-theme="christmas"] .urgent {
+  padding: 0 0 0 3.75rem;
+  border: 0;
+  background: none;
+}
+:root[data-theme="christmas"] .urgent__label {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-theme="christmas"] :is(.urgent__icon, .urgent__label, .urgent__email strong) {
+  color: var(--gold);
+}
+
+:root[data-theme="christmas"] .weather__headline {
+  font-size: 2.2rem;
+  font-weight: 600;
+}
+:root[data-theme="christmas"] .weather__slot--now {
+  background: var(--door-lit);
+}
+:root[data-theme="christmas"] .plans__title {
+  font-weight: 600;
+}
+
+/* Weekend evening: the pick is a present, the ribbon crossing behind the
+   poster */
+:root[data-theme="christmas"] .feature__hero {
+  align-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, transparent calc(100% - 7.6rem), var(--gold) 0 calc(100% - 5.4rem), transparent 0), linear-gradient(180deg, transparent calc(50% - 1.1rem), var(--gold) 0 calc(50% + 1.1rem), transparent 0) 100% 0 / 13rem 100% no-repeat, var(--cranberry);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+/* No room for the band behind a small poster */
+@container (width < 36rem) {
+  :root[data-theme="christmas"] .feature__hero {
+    background: linear-gradient(90deg, transparent calc(100% - 5.4rem), var(--gold) 0 calc(100% - 3.6rem), transparent 0), var(--cranberry);
+  }
+}
+:root[data-theme="christmas"] .feature__label {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(255, 223, 159);
+}
+:root[data-theme="christmas"] .feature__title {
+  font-size: clamp(2.6rem, 8cqw, 5.5rem);
+}
+:root[data-theme="christmas"] .feature__poster {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* News: headlines in two columns */
+:root[data-theme="christmas"] .news-section .divider-label {
+  display: none;
+}
+:root[data-theme="christmas"] .news-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.1rem 1.75rem;
+  margin: 0;
+  padding: 0 0 0 3.75rem;
+  overflow: visible;
+  mask-image: none;
+}
+:root[data-theme="christmas"] .news-item {
+  max-width: none;
+  padding: 0;
+}
+:root[data-theme="christmas"] .news-item__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-100);
+}
+:root[data-theme="christmas"] .news-item__meta {
+  margin: 0.15rem 0 0;
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  color: var(--ink-80);
+}
+
+:root[data-theme="christmas"] .night__time {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  color: var(--gold);
+}
+:root[data-theme="christmas"] .night__greeting {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-style: italic;
+  color: var(--ink-100);
+}
+
+/* The lights: baubles on strings of different lengths, off ones clear
+   glass, on ones brighter with the light. ::before is the ball, ::after the
+   string and cap over it. */
+:root[data-theme="christmas"] .control-grid {
+  row-gap: 0;
+}
+:root[data-theme="christmas"] .control-grid > .light-control {
+  --string: 1.6rem;
+  --ball: 4.9rem;
+  --ball-light: rgb(240, 192, 90);
+  --ball-dark: rgb(154, 94, 24);
+  position: relative;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  height: 10.6rem;
+  padding: calc(var(--string) + 0.4rem) 0 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: center;
+}
+:root[data-theme="christmas"] .control-grid > .light-control:nth-child(odd) {
+  --string: 2.5rem;
+}
+:root[data-theme="christmas"] .control-grid > .light-control:nth-child(3n) {
+  --string: 2.1rem;
+  --ball-light: rgb(217, 71, 79);
+  --ball-dark: rgb(125, 22, 34);
+}
+:root[data-theme="christmas"] .control-grid > .light-control:nth-child(7n) {
+  --ball-light: rgb(232, 238, 240);
+  --ball-dark: rgb(127, 154, 166);
+}
+:root[data-theme="christmas"] .light-control::before {
+  content: "";
+  flex-shrink: 0;
+  width: var(--ball);
+  height: var(--ball);
+  border-radius: 50%;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1.5px var(--ink-40);
+}
+:root[data-theme="christmas"] .light-control--on::before {
+  background:
+    radial-gradient(ellipse 85% 40% at 50% 14%, transparent 93%, rgba(255, 250, 235, 0.65) 95% 99%, transparent),
+    radial-gradient(ellipse 85% 40% at 50% 36%, transparent 93%, rgba(255, 250, 235, 0.65) 95% 99%, transparent),
+    radial-gradient(circle at 34% 28%, rgb(255, 243, 208), var(--ball-light) 22%, var(--ball-dark) 82%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 240, 210, 0.5), 0 0 1.4rem rgba(var(--gold-rgb), 0.35);
+  opacity: calc(62% + var(--level, 100%) * 0.38);
+}
+:root[data-theme="christmas"] .light-control::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 0.5rem);
+  width: 1rem;
+  height: calc(var(--string) + 0.6rem);
+  background:
+    linear-gradient(90deg, rgb(150, 120, 60), rgb(246, 226, 160), rgb(150, 120, 60)) 0 100% / 100% 0.6rem no-repeat,
+    linear-gradient(rgb(216, 181, 106), rgb(216, 181, 106)) 50% 0 / 1.5px 100% no-repeat;
+}
+:root[data-theme="christmas"] .light-control__icon {
+  position: absolute;
+  top: calc(var(--string) + 0.4rem + var(--ball) / 2 - 0.875rem);
+  font-size: 1.75rem !important;
+}
+:root[data-theme="christmas"] .light-control--light .light-control__icon {
+  display: none;
+}
+:root[data-theme="christmas"] .light-control__text {
+  gap: 0;
+}
+:root[data-theme="christmas"] .light-control .light-control__name {
+  font-weight: 600;
+  color: var(--ink-100);
+}
+:root[data-theme="christmas"] .light-control .light-control__detail {
+  color: var(--ink-80);
+}
+:root[data-theme="christmas"] .media-player {
+  border-radius: 8px;
+}
+:root[data-theme="christmas"] .media-player__name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+:root[data-theme="christmas"] .side-pager__dot {
+  color: var(--ink-80);
+}
+:root[data-theme="christmas"] .side-pager__dot--active {
+  background: var(--paper);
+  color: var(--page-bg);
+}
+
+@media (width < 48rem) {
+  :root[data-theme="christmas"] :is(.news-list, .urgent) {
+    padding-left: 0;
+  }
 }
 
 /* Holly on the side panel's top corner. Over the content (it's small and
