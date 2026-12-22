@@ -130,6 +130,10 @@
 }
 
 /* Pixel type where it's large enough to read as pixels */
+:root[data-theme="hud"] :is(.night__time, .tomorrow__time, .feature__title) {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
 :root[data-theme="hud"] .settings-page__title,
 :root[data-theme="hud"] .settings-page__heading {
   font-family: var(--font-display);

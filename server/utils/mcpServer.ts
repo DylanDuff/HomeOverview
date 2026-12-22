@@ -96,6 +96,10 @@ const SUMMARY_INPUT = {
     context: z.string().describe('Shown when the phrase is tapped. 25 words at most.'),
     source: z.string().optional().describe('Where it came from, e.g. "Family calendar".'),
   })).describe('Context per priority id used in text. At most 3. Empty object when nothing needs flagging.'),
+  urgent: z.array(z.object({
+    from: z.string().describe('Who it is from, 1 to 4 words.'),
+    context: z.string().describe('What is needed and by when, 25 words at most.'),
+  })).optional().describe('Emails that cannot wait for the morning, from your own mail access. At most 2. Usually omitted. The dashboard hides email in the evenings and on days off, so only these show then.'),
 }
 
 export async function createMcpServer(): Promise<McpServer> {
@@ -166,8 +170,8 @@ export async function createMcpServer(): Promise<McpServer> {
     title: 'Publish the dashboard summary',
     description: `Publish the "Latest Updates" summary shown on the household dashboard. It replaces the current one and appears on screen immediately. First call general_context (and home_context if devices are relevant) and write only from what they return. Never invent items. It is rejected with errors if it breaks the limits below. Fix them and call it again. Style issues are returned as warnings but still published. Follow this spec exactly:\n\n${summaryGuide}`,
     inputSchema: SUMMARY_INPUT,
-  }, async ({ text: paragraph, priorities }) => {
-    const summary: Summary = { text: paragraph.trim(), priorities }
+  }, async ({ text: paragraph, priorities, urgent }) => {
+    const summary: Summary = { text: paragraph.trim(), priorities, ...(urgent?.length ? { urgent } : {}) }
     const { errors, warnings } = checkSummary(summary)
     if (errors.length) return failure(`Not published. Fix these and call set_summary again:\n- ${errors.join('\n- ')}`)
     const published = await publishSummary(summary)

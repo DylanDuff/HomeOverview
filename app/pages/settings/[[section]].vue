@@ -18,6 +18,7 @@ const SECTIONS: SettingsSection[] = [
   { key: 'appearance', label: 'Appearance', icon: 'pallete-2', description: 'Theme, background photo, the side panel and performance mode.', component: resolveComponent('SettingsAppearance') },
   { key: 'home-panel', label: 'Home panel', icon: 'home-2', description: 'The Home Assistant devices on the side panel\'s Home page.', component: resolveComponent('SettingsHomePanel') },
   { key: 'panel-pages', label: 'Panel pages', icon: 'posts-carousel-horizontal', description: 'The order of the side panel\'s pages.', component: resolveComponent('SettingsPanelPages') },
+  { key: 'layouts', label: 'Layouts', icon: 'clock-circle', description: 'When each dashboard layout shows, days off and holiday mode.', component: resolveComponent('SettingsLayouts') },
   { key: 'calendars', label: 'Calendars', icon: 'calendar', description: 'Which Home Assistant calendars the dashboard shows.', component: resolveComponent('SettingsCalendars') },
   { key: 'email', label: 'Email', icon: 'letter', description: 'The email accounts behind the Email page.', component: resolveComponent('SettingsEmail') },
   { key: 'media', label: 'Media', icon: 'clapperboard-play', description: 'Seerr, Sonarr and Radarr, behind the Media page.', component: resolveComponent('SettingsMedia') },

@@ -56,6 +56,14 @@ function reset() {
 }
 defineExpose({ reset })
 watch(() => props.pages.map(page => page.key).join(), jumpToActive, { flush: 'post' })
+
+// Set from outside (the dashboard's layout picks a page): jump there. A
+// change that came from scrolling already matches the page in view.
+watch(active, (key) => {
+  const el = pager.value
+  if (!el || el.clientWidth === 0) return
+  if (props.pages[Math.round(el.scrollLeft / el.clientWidth)]?.key !== key) jumpToActive()
+}, { flush: 'post' })
 </script>
 
 <template>

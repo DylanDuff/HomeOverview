@@ -297,6 +297,23 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   HomeUpdates, so HA sees what actually happened. No kiosk app changes.
 - Theme options come from `THEMES` in `shared/types/theme.ts`.
 
+## Layouts by time of day
+
+- The main column's content depends on `useLayoutStore().active`:
+  `weekday` (catch-up paragraph and news, unchanged), `weekdayEvening`
+  (`LeadTomorrow` + `LeadTonight`), `weekendDay` (`LeadWeather`,
+  `LeadPlans`), `weekendEvening` (`LeadFeature`), `night`
+  (`LeadNightClock` instead of the header). Lead sections live in
+  `components/lead/`. Rules in `shared/utils/layouts.ts` (`layoutAt`):
+  evenings and nights follow what tomorrow is (Fri night = weekend).
+- Household schedule, day-off calendars and holiday mode:
+  `server/utils/layoutConfig.ts`, `GET/PUT /api/layouts` (PUT is partial),
+  live `{ kind: 'layouts' }`, Settings > Layouts, MCP `update_settings`
+  `layouts`. Long press the greeting to pick one by hand (`LayoutPicker`).
+- "Tomorrow" counts from the layout day (`useLayoutDate`), so at 1am it's
+  the day about to start. Email is hidden outside `weekday` except the
+  agent's `Summary.urgent` (`LeadUrgentEmails`). Details: `docs/layouts.md`.
+
 ## Settings and side panel
 
 - Settings is a page, `/settings/:section?` (`pages/settings/[[section]].vue`),

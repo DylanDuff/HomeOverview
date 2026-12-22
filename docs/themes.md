@@ -214,7 +214,7 @@ so everything else is Geist Mono.
 | Piece | Where |
 | ----- | ----- |
 | Day tape: midnight to midnight, layers for the hours gone and today's timed events, a line at now | `HudDecor.vue`, rendered by `app.vue` |
-| Header, in place of `SummaryHeader`: clock (long press dims), weather now, next event, today's counts, lights, sun, wind | `HudHeader.vue`, in `DashboardPage` |
+| Header, in place of `SummaryHeader`: clock (long press dims), date (long press picks a layout), weather now, next event, today's counts, lights, sun, wind | `HudHeader.vue`, in `DashboardPage` |
 | Forecast table: each day's low to high as a bar on a shared scale | `HudForecast.vue` |
 
 Every value is real data; don't add filler numbers. Nothing animates, so

@@ -18,7 +18,7 @@ await Promise.race([
   Promise.all([
     useWeatherStore(), useUpdatesStore(), useEmailStore(),
     useTodosStore(), useLightsStore(), useMediaPlayerStore(), useCalendarStore(),
-    useDevicesStore(), useHomePanelStore(), useSeerrStore(), useArrStore(),
+    useDevicesStore(), useHomePanelStore(), useSeerrStore(), useArrStore(), useLayoutStore(),
   ].map(store => store.ready())),
   new Promise(resolve => setTimeout(resolve, INITIAL_DATA_TIMEOUT_MS)),
 ])

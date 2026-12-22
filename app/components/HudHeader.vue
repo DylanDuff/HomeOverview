@@ -31,6 +31,15 @@ const timePress = useLongPress({ onTap: () => {}, onLongPress: dim })
 const clock = computed(() => formattedTime.value.slice(0, -2))
 const meridiem = computed(() => formattedTime.value.slice(-2))
 
+// Long-press the date to pick another layout by hand (LayoutPicker)
+const picking = ref(false)
+const datePress = useLongPress({ onTap: () => {}, onLongPress: () => { picking.value = true } })
+
+// Every layout but the weekday one counts no email and leads with its own
+// section, so only the clock, weather and next event stay
+const { active: layout } = storeToRefs(useLayoutStore())
+const compact = computed(() => layout.value !== 'weekday')
+
 const nextEvent = computed(() => (events.value ?? [])
   .filter(event => !event.allDay && eventStart(event) > now.value)
   .reduce<CalendarEvent | null>((soonest, event) => (soonest && eventStart(soonest) <= eventStart(event) ? soonest : event), null))
@@ -62,14 +71,14 @@ const cells = computed<Reading[]>(() => {
 </script>
 
 <template>
-  <section class="hud-header">
+  <section class="hud-header" :class="{ 'hud-header--compact': compact }">
     <div class="hud-header__top">
-      <div class="hud-header__time" v-on="timePress">
-        <span class="hud-header__caption">{{ weekday }} <span class="hud-header__label">{{ formattedDate }}</span></span>
-        <h1 class="hud-header__clock">{{ clock }}<span class="hud-header__meridiem">{{ meridiem }}</span></h1>
+      <div class="hud-header__time">
+        <span class="hud-header__date" v-on="datePress">{{ weekday }} <span class="hud-header__label">{{ formattedDate }}</span></span>
+        <h1 class="hud-header__clock" v-on="timePress">{{ clock }}<span class="hud-header__meridiem">{{ meridiem }}</span></h1>
       </div>
       <div v-if="current" class="hud-header__weather">
-        <span class="hud-header__caption">{{ current.weather[0]!.description }}</span>
+        <span>{{ current.weather[0]!.description }}</span>
         <span class="hud-header__temp">{{ Math.round(current.main.temp) }}°</span>
         <span v-if="today" class="hud-header__label">Max {{ today.high }}° Min {{ today.low }}°</span>
       </div>
@@ -84,20 +93,21 @@ const cells = computed<Reading[]>(() => {
             <span v-if="nextEvent" class="hud-header__countdown">{{ startsIn(eventStart(nextEvent), now) }}</span>
           </dd>
         </div>
-        <div v-for="reading in readings" :key="reading.label" class="hud-header__row">
+        <div v-for="reading in (compact ? [] : readings)" :key="reading.label" class="hud-header__row">
           <dt class="hud-header__label">{{ reading.label }}:</dt>
           <dd class="hud-header__value">{{ reading.value }}</dd>
         </div>
       </dl>
-      <HudForecast />
+      <HudForecast v-if="!compact" />
     </div>
 
-    <dl v-if="cells.length" class="hud-header__cells">
+    <dl v-if="!compact && cells.length" class="hud-header__cells">
       <div v-for="cell in cells" :key="cell.label" class="hud-header__cell">
         <dt class="hud-header__label">{{ cell.label }}:</dt>
         <dd class="hud-header__value">{{ cell.value }}</dd>
       </div>
     </dl>
+    <LayoutPicker v-model:open="picking" />
   </section>
 </template>
 
@@ -142,6 +152,15 @@ const cells = computed<Reading[]>(() => {
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -0.03em;
+}
+
+/* Padded out to a comfortable long press, without moving anything. Above
+   the clock, whose glyph boxes overhang its line and would take the press */
+.hud-header__date {
+  position: relative;
+  z-index: 1;
+  margin: -0.75rem 0;
+  padding: 0.75rem 0;
 }
 
 /* The one large thing on the page */
@@ -231,6 +250,26 @@ const cells = computed<Reading[]>(() => {
 
   & + & {
     border-left: 1px solid var(--hud-line);
+  }
+}
+
+/* The layouts that lead with their own section */
+.hud-header--compact {
+  .hud-header__clock {
+    font-size: clamp(5.5rem, 11cqw, 7.5rem);
+  }
+
+  .hud-header__tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hud-header__readings {
+    padding: 0;
+    border: 0;
+  }
+
+  .hud-header__row {
+    height: 2.25rem;
   }
 }
 
