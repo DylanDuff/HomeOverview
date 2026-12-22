@@ -48,7 +48,7 @@ const settings = useSettingsStore()
 const { panelMode, panelOpen } = storeToRefs(settings)
 
 // Household-wide (Settings > Appearance). Hidden, the button's size is zeroed
-// too, so the column (and themes that draw a corner for it) keep no room.
+// too, so nothing keeps room for it (see --open-settings-room below).
 const { visible: settingsButtonVisible } = storeToRefs(useSettingsButtonStore())
 
 // Transitions switch on only after saved settings are applied (app.vue loads
@@ -206,6 +206,9 @@ main {
 .dashboard {
   position: relative;
   height: 100%;
+  /* The button and a gap beside it, for theme rows that sit level with it.
+     Gaps use min() so they go with the button when its size is 0. */
+  --open-settings-room: calc(var(--open-settings-size) + min(1rem, var(--open-settings-size)));
 }
 
 /* Full screen width, scrolling to the screen's edges. The right padding
@@ -222,7 +225,7 @@ main {
   min-width: 0;
   /* Extra room at the foot so the last of News scrolls clear of the
      settings button in the corner */
-  padding: calc(var(--page-padding) + var(--decor-top)) var(--main-padding-right) calc(var(--page-padding) * 2 + var(--open-settings-size)) var(--page-padding);
+  padding: calc(var(--page-padding) + var(--decor-top)) var(--main-padding-right) calc(var(--page-padding) + var(--open-settings-size) + min(var(--page-padding), var(--open-settings-size))) var(--page-padding);
   /* Children size to the column, not the viewport: it narrows on phones and
      in resize mode with the panel open (SummaryHeader, WeatherGlance) */
   container-type: inline-size;

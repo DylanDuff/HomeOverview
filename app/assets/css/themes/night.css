@@ -126,7 +126,7 @@
   flex-direction: column;
   gap: 0.5rem;
   margin: 0;
-  padding: 0 0 0 3.75rem;
+  padding: 0 0 0 var(--open-settings-room);
   mask-image: none;
 }
 :root[data-theme="night"] .news-item {
@@ -201,7 +201,7 @@
   color: var(--ink-100);
 }
 :root[data-theme="night"] .urgent {
-  padding: 0 0 0 3.75rem;
+  padding: 0 0 0 var(--open-settings-room);
   border: 0;
   background: none;
   color: var(--ink-100);

@@ -130,8 +130,8 @@
   mask-image: none;
 }
 :root[data-theme="linen"] .news-section {
-  width: calc(100% - 3.75rem);
-  margin-left: 3.75rem;
+  width: calc(100% - var(--open-settings-room));
+  margin-left: var(--open-settings-room);
   border-top: 2px dashed var(--stitch);
 }
 :root[data-theme="linen"] .news-item {
