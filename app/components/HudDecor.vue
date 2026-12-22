@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The HUD theme's day tape, rendered by app.vue only while that theme is
-// on: midnight to midnight across the top edge in stacked layers of the one
-// ink: the strip, the hours gone, today's events, and a line at now.
+// on: midnight to midnight across the top edge in stacked translucent
+// layers: the strip, the hours gone, today's events, and a line at now.
 // Opaque and above the page's own scrolling, so content slides under it,
 // but below the side panel. Nothing animates. docs/themes.md.
 const HOURS_LABELLED = [3, 6, 9, 12, 15, 18, 21]
@@ -53,7 +53,11 @@ const blocks = computed(() => {
   right: 0;
   height: var(--decor-top);
   overflow: hidden;
-  background: var(--surface);
+  /* A tick on the hour, along the foot */
+  background:
+    repeating-linear-gradient(90deg, var(--hud-line) 0 1px, transparent 1px calc(100% / 24)) 0 100% / 100% 4px no-repeat,
+    var(--surface);
+  border-bottom: 1px solid var(--hud-hairline);
   color: var(--ink-60);
   font-family: var(--font-body);
   pointer-events: none;
@@ -78,7 +82,7 @@ const blocks = computed(() => {
 .day-tape__now {
   width: 2px;
   margin-left: -1px;
-  background: var(--ink-100);
+  background: rgb(var(--hud-active-rgb));
 }
 
 /* Centred on its hour */
