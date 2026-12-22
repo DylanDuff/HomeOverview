@@ -12,7 +12,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `paper`   | Paper | Warm paper, rounded white cards, butter lights, cornflower media, coral today, highlighted priorities |
 | `linen`   | Linen | Oat and sand on a woven texture (`textures/linen.png`), sage accents, light greeting |
 | `night`   | Night | Near-black, dim amber text, nothing brighter than about 80% |
-| `bauhaus` | Bauhaus | Flat red / yellow / blue, 3px black rules, square corners, Jost, tricolour band along the top |
+| `bauhaus` | Bauhaus | A poster from edge to edge: red, yellow and blue blocks, heavy black rules, Jost, weather as shapes. [Details](#bauhaus) |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
 | `christmas` | Christmas | Pine green, cream ink, Playfair Display italic greeting, twinkling garland, falling snow, snowdrift, bauble tiles, holly, countdown to Christmas Day, festive icons |
 | `hud` | HUD | Film instrument screen: one huge Geist Pixel clock over small all-capitals Geist Mono tables in shared-border cells, its own header, day tape along the top, colours chosen in Settings |
@@ -121,7 +121,7 @@ QR code and the live-site iframe background stay white.
 | `--rule`, `--rule-width`                | Rule under section labels (Latest updates, News)       |
 | `--priority-mark`, `--priority-mark-pad` | Highlighter behind summary priority phrases (`none` = weight only) |
 | `--decor-top`                           | Extra room above the dashboard and Settings for decoration along the top edge (Christmas's garland: 14px, HUD's day tape: 26px) |
-| `--page-texture`                        | Image or gradient over `--page-bg` on `body` (Bauhaus's band, Christmas's bulbs) |
+| `--page-texture`                        | Image or gradient over `--page-bg` on `body` (Christmas's bulbs) |
 | `--ambient-motion`                      | `animation-play-state` for decorative loops (Christmas's snow): `paused` under `data-lite` and `prefers-reduced-motion` |
 | `--photo-scrim`, `--photo-scrim-narrow`, `--photo-text-shadow` | Photo themes: shade over the photo (wide / under 48rem) and text shadow |
 
@@ -242,6 +242,26 @@ doesn't need to scroll. Column lines are drawn in the gap to an item's left
 and the first in each row is clipped by the parent, so columns can wrap at
 any width.
 
+### Bauhaus
+
+One poster, edge to edge. `.dashboard` gets `--page-padding: 0` and
+`--panel-gap: 0`, so every section is a block that fills its row, the side
+panel is flush with the screen, and the settings button is the corner
+block. Blocks are flat `--poster-red`, `--poster-yellow` and
+`--poster-blue`, split by `--rule-line`. Labels are lowercase; events, news
+and prose keep their case.
+
+| Piece | Where |
+| ----- | ----- |
+| Top row: the time in a red block (blue in the evening layouts), the weather as a shape beside it | `bauhaus/Header.vue` (part `header`) |
+| Weather cut from circles, half circles, bars and triangles, by OpenWeather condition id | `bauhaus/Shape.vue` |
+| Weekday poster: header, date and summary, the week in shapes, news | `bauhaus/Poster.vue` (part `main.weekday`) |
+| The other layouts, lights as discs filled by brightness (`--level`), night in black | `bauhaus.css`, on the default components |
+
+The last block in the column has a yellow strip down its left for the
+settings button (`:last-child` rules in `bauhaus.css`), so a new last
+section should be added there.
+
 ### Reader popover
 
 Article previews render in a sandboxed `srcdoc` iframe that can't see the
@@ -289,9 +309,9 @@ component; add a part instead.
 | Part | Replaces | Used by |
 | ---- | -------- | ------- |
 | `decor` | Nothing: decoration around every page, Settings included | Christmas, HUD |
-| `header` | `SummaryHeader`, in every layout but `night` | HUD, Ink |
+| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, HUD, Ink |
 | `headerBadge` | Nothing: sits beside the date in `SummaryHeader` | Christmas |
-| `main` | The whole main column, header included, per layout | Ink (`weekday`) |
+| `main` | The whole main column, header included, per layout | Bauhaus and Ink (`weekday`) |
 
 - `<ThemePart name="…">` renders the current theme's part, or its slot (the
   default) when there isn't one. A theme that lists nothing is the standard
