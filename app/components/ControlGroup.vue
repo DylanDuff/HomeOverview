@@ -42,8 +42,8 @@ function lightDetail(light: Light): string | undefined {
   return light.dimmable && effectiveState(light) ? `${brightnessOf(light)}%` : undefined
 }
 
-function lightLevel(light: Light): number | undefined {
-  if (!effectiveState(light)) return undefined
+function lightLevel(light: Light): number {
+  if (!effectiveState(light)) return 0
   return light.dimmable ? brightnessOf(light) : 100
 }
 

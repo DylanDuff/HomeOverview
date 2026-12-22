@@ -10,10 +10,7 @@ const { timed } = useDayEvents(1)
 const lightsStore = useLightsStore()
 const { lights } = storeToRefs(lightsStore)
 
-const { dim } = useScreenDim()
-const timePress = useLongPress({ onTap: () => {}, onLongPress: dim })
-const picking = ref(false)
-const greetingPress = useLongPress({ onTap: () => {}, onLongPress: () => { picking.value = true } })
+const { timePress, pickPress, picking } = useHeaderPress()
 
 const now = computed(() => current.value ? `${Math.round(current.value.main.temp)}°, ${current.value.weather[0]!.description}` : '')
 const first = computed(() => timed.value[0] ?? null)
@@ -28,7 +25,7 @@ const turnOff = () => Promise.all(lit.value.map(light => lightsStore.toggle(ligh
 
 <template>
   <section class="night" aria-label="Night">
-    <p class="night__greeting" v-on="greetingPress">Good night, Dylan.</p>
+    <p class="night__greeting" v-on="pickPress">Good night, Dylan.</p>
     <p class="night__time" v-on="timePress">{{ formattedTime }}</p>
     <p class="night__date">{{ [formattedDate, now].filter(Boolean).join(' · ') }}</p>
     <p class="night__tomorrow">

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { CalendarEvent } from '#shared/types/home'
 import type { ThemePartProps } from '~/utils/themeParts'
 
 // The HUD theme's header, in place of SummaryHeader (utils/themeParts.ts): one
@@ -13,39 +12,23 @@ interface Reading {
 
 const props = defineProps<ThemePartProps>()
 
-// An event this close turns its row into the solid bar
-const SOON_MS = 60 * 60 * 1000
 const METRES_PER_SECOND_TO_KMH = 3.6
 
-const { now, weekday, formattedTime, formattedDate } = useDateTime()
+const { weekday, clock, meridiem, formattedDate } = useDateTime()
 const { calendarCount, emailCount } = useTodayCounts()
 const { data: weather } = storeToRefs(useWeatherStore())
 const { current, today } = useForecast()
-const { events } = storeToRefs(useCalendarStore())
 const { lists } = storeToRefs(useTodosStore())
 const lightsStore = useLightsStore()
 const { lights } = storeToRefs(lightsStore)
 
-// Long press dims the screen, as on the default header
-const { dim } = useScreenDim()
-const timePress = useLongPress({ onTap: () => {}, onLongPress: dim })
-
-// "1:42pm" as its large and small parts
-const clock = computed(() => formattedTime.value.slice(0, -2))
-const meridiem = computed(() => formattedTime.value.slice(-2))
-
-// Long-press the date to pick another layout by hand (LayoutPicker)
-const picking = ref(false)
-const datePress = useLongPress({ onTap: () => {}, onLongPress: () => { picking.value = true } })
+const { timePress, pickPress, picking } = useHeaderPress()
 
 // Every layout but the weekday one counts no email and leads with its own
 // section, so only the clock, weather and next event stay
 const compact = computed(() => props.layout !== 'weekday')
 
-const nextEvent = computed(() => (events.value ?? [])
-  .filter(event => !event.allDay && eventStart(event) > now.value)
-  .reduce<CalendarEvent | null>((soonest, event) => (soonest && eventStart(soonest) <= eventStart(event) ? soonest : event), null))
-const soon = computed(() => nextEvent.value !== null && eventStart(nextEvent.value) - now.value <= SOON_MS)
+const { next: nextEvent, soon, countdown } = useNextEvent()
 
 const readings = computed<Reading[]>(() => {
   const lightsOn = (lights.value ?? []).filter(light => lightsStore.effectiveState(light)).length
@@ -76,7 +59,7 @@ const cells = computed<Reading[]>(() => {
   <section class="hud-header" :class="{ 'hud-header--compact': compact }">
     <div class="hud-header__top">
       <div class="hud-header__time">
-        <span class="hud-header__date" v-on="datePress">{{ weekday }} <span class="hud-header__label">{{ formattedDate }}</span></span>
+        <span class="hud-header__date" v-on="pickPress">{{ weekday }} <span class="hud-header__label">{{ formattedDate }}</span></span>
         <h1 class="hud-header__clock" v-on="timePress">{{ clock }}<span class="hud-header__meridiem">{{ meridiem }}</span></h1>
       </div>
       <div v-if="current" class="hud-header__weather">
@@ -92,7 +75,7 @@ const cells = computed<Reading[]>(() => {
           <dt class="hud-header__label">Next event:</dt>
           <dd class="hud-header__value" :class="{ 'hud-header__value--soon': soon }">
             <span class="hud-header__event">{{ nextEvent?.title ?? 'None' }}</span>
-            <span v-if="nextEvent" class="hud-header__countdown">{{ startsIn(eventStart(nextEvent), now) }}</span>
+            <span v-if="nextEvent" class="hud-header__countdown">{{ countdown }}</span>
           </dd>
         </div>
         <div v-for="reading in (compact ? [] : readings)" :key="reading.label" class="hud-header__row">
@@ -115,6 +98,7 @@ const cells = computed<Reading[]>(() => {
 
 <style scoped>
 .hud-header {
+  padding-right: var(--chevron-space);
   flex-shrink: 0;
   border: 1px solid var(--hud-line);
   font-size: var(--text-base);
