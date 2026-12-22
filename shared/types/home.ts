@@ -142,6 +142,13 @@ export type HomeUpdate =
   | { kind: 'backdrop', photo: BackdropPhoto | null }
   // The layout schedule changed (Settings > Layouts)
   | { kind: 'layouts', config: LayoutConfig }
+  // The dashboard's settings button was shown or hidden (Settings > Appearance)
+  | ({ kind: 'settingsButton' } & SettingsButton)
+
+// Whether the dashboard shows its settings button (GET/PUT /api/settings-button)
+export interface SettingsButton {
+  visible: boolean
+}
 
 // A Home Assistant calendar and whether the dashboard shows it
 // (GET/PUT /api/calendars)

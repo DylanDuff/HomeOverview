@@ -4,7 +4,7 @@ import type { ArrConfigView } from '#shared/types/arr'
 import { ARR_SERVICES } from '#shared/types/arr'
 import { BACKDROP_INTERVALS, BACKDROP_SOURCES, type BackdropConfigView } from '#shared/types/backdrop'
 import type { EmailAccountInput, EmailAccountsResponse } from '#shared/types/email'
-import type { CalendarSource, PanelCandidate } from '#shared/types/home'
+import type { CalendarSource, PanelCandidate, SettingsButton } from '#shared/types/home'
 import type { FeedSource } from '#shared/types/news'
 import type { SeerrConfigView } from '#shared/types/seerr'
 import { THEMES } from '#shared/types/theme'
@@ -90,6 +90,13 @@ const SETTINGS = {
       const base = preset?.colours ?? resolveColours(theme, (await $fetch<SavedThemeColours>('/api/theme-colours'))[theme])
       await put('/api/theme-colours', { theme, colours: { ...base, ...colours } })
     },
+  }),
+
+  settingsButton: setting({
+    about: 'Whether every screen\'s dashboard shows the settings button in its bottom-left corner. While hidden, "Edit devices" becomes "Open settings" at the foot of the side panel\'s Home page.',
+    input: z.boolean(),
+    read: async () => (await $fetch<SettingsButton>('/api/settings-button')).visible,
+    write: async visible => void await put('/api/settings-button', { visible }),
   }),
 
   panelPages: setting({

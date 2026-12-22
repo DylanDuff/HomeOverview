@@ -23,11 +23,11 @@ await Promise.race([
   new Promise(resolve => setTimeout(resolve, INITIAL_DATA_TIMEOUT_MS)),
 ])
 
-// Theme and side panel page order: read from local storage on the server,
+// Theme, side panel page order and settings button: read from local storage on the server,
 // so never worth racing. The theme attribute goes on <html> so theme blocks
 // override the :root tokens, and the layout beside it so they can suit each.
 const themeStore = useThemeStore()
-await Promise.all([themeStore.ready(), useSidePagesStore().ready()])
+await Promise.all([themeStore.ready(), useSidePagesStore().ready(), useSettingsButtonStore().ready()])
 const { theme, details: themeDetails, backdrop, colourStyle } = storeToRefs(themeStore)
 const { active: layout } = storeToRefs(useLayoutStore())
 useHead({

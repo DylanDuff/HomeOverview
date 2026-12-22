@@ -317,7 +317,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 ## Settings and side panel
 
 - Settings is a page, `/settings/:section?` (`pages/settings/[[section]].vue`),
-  opened from the bottom-left `OpenSettingsButton` or "Edit devices". Sections
+  opened from the bottom-left `OpenSettingsButton` or "Edit devices" (which
+  becomes "Open settings", the only way in, while the button is hidden:
+  household-wide, `/api/settings-button`, Settings > Appearance). Sections
   are entries in its `SECTIONS` list, each a component in
   `components/settings/` (auto-imported as `Settings*`), built from
   `SettingsGroup` / `SettingsRow` / `SettingsItem` / `SettingsButton` /

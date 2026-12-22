@@ -5,7 +5,8 @@ import { THEMES, type ThemeId } from '#shared/types/theme'
 import { THEME_DETAILS } from '~/utils/themes'
 
 // Settings page section: theme (household-wide), the background photo for
-// themes that show one, and how the side panel opens and how much it
+// themes that show one, whether the dashboard shows its settings button
+// (household-wide too), and how the side panel opens and how much it
 // renders (this screen only).
 const { panelMode, effects } = storeToRefs(useSettingsStore())
 
@@ -16,6 +17,13 @@ const selectedTheme = computed({
   get: () => theme.value,
   set: (id: ThemeId) => { themeStore.setTheme(id) },
 })
+
+const settingsButton = useSettingsButtonStore()
+const settingsButtonVisible = computed({
+  get: () => settingsButton.visible,
+  set: (visible: boolean) => { settingsButton.setVisible(visible) },
+})
+const SETTINGS_BUTTON_OPTIONS = [{ value: true, label: 'Show' }, { value: false, label: 'Hide' }]
 
 const PANEL_OPTIONS: { value: PanelMode, label: string, hint: string }[] = [
   { value: 'overlay', label: 'Overlay', hint: 'Slides over the page. Smoothest on the frame.' },
@@ -47,6 +55,16 @@ const effectsHint = computed(() => hintFor(EFFECTS_OPTIONS, effects.value))
 
   <!-- One set of photo settings, shown for any theme that draws the photo -->
   <SettingsBackdropPhoto v-if="backdrop === 'photo'" />
+
+  <SettingsGroup title="Home screen" description="Shared by every screen in the house.">
+    <SettingsRow
+      label="Settings button"
+      hint="While it's hidden, get back here from the side panel: scroll down its Home page and tap Open settings."
+      inline
+    >
+      <SegmentedControl v-model="settingsButtonVisible" :options="SETTINGS_BUTTON_OPTIONS" label="Settings button" />
+    </SettingsRow>
+  </SettingsGroup>
 
   <SettingsGroup title="Side panel" description="This screen only.">
     <SettingsRow label="Reveal" :hint="panelHint">

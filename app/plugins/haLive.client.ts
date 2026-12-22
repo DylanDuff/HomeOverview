@@ -32,6 +32,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const calendar = useCalendarStore()
     const sidePages = useSidePagesStore()
     const layout = useLayoutStore()
+    const settingsButton = useSettingsButtonStore()
     const kiosk = useKiosk()
     const settings = useSettingsStore()
 
@@ -50,6 +51,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       else if (update.kind === 'calendar') { calendar.refresh(); layout.refresh() }
       else if (update.kind === 'layouts') layout.applyConfig(update.config)
       else if (update.kind === 'pages') sidePages.applyPages({ order: update.order, unavailable: update.unavailable })
+      else if (update.kind === 'settingsButton') settingsButton.applyVisible(update.visible)
       else if (update.kind === 'theme') theme.applyTheme(update.theme)
       else if (update.kind === 'themeColours') theme.applyColours(update.colours)
       else if (update.kind === 'backdrop') backdrop.applyPhoto(update.photo)
