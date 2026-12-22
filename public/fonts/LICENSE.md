@@ -9,6 +9,7 @@ Self-hosted copies of the Google Fonts files the app used to load:
 - **Newsreader** by Production Type, https://github.com/productiontype/Newsreader
 - **Barlow** and **Barlow Condensed** by Jeremy Tribby, https://github.com/jpt/barlow
 - **Shantell Sans** by Shantell Martin and Arrow Type, https://github.com/arrowtype/shantell-sans
+- **Cormorant Garamond** by Christian Thalmann (Catharsis Fonts), https://github.com/CatharsisFonts/Cormorant
 
 All are licensed under the SIL Open Font License 1.1:
 https://openfontlicense.org/open-font-license-official-text/

@@ -26,7 +26,11 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
     hint: 'A desk under a cut-paper landscape that follows the daylight: a tear-off calendar, sticky notes, an index card and news clippings.',
     font: '/fonts/shantell-sans.css',
   },
-  linen: { label: 'Linen', hint: 'Oat and sand on a woven texture, softer contrast. Calm and light on the frame.' },
+  linen: {
+    label: 'Linen',
+    hint: 'Embroidery on oat linen: the weather in a hoop, the day as a line of stitches, and lights as sewn-on buttons.',
+    font: '/fonts/cormorant-garamond.css',
+  },
   night: {
     label: 'Night',
     hint: 'A luminous clock face with your events around its rim, in dim amber on near-black so the screen doesn\'t light up the room.',

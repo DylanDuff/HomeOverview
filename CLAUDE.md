@@ -379,7 +379,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - Themes: Sky (`default`), Ink (newspaper front page, `components/ink/`,
   `docs/themes.md#ink`; was `paper` until Dec 2026, the stored value moved
   to key `theme-id` with a one-time paper→ink migration),
-  Paper (cut paper, `components/paper/`, `docs/themes.md#paper`), Linen, Night (clock dial, `components/night/`,
+  Paper (cut paper, `components/paper/`, `docs/themes.md#paper`), Linen (embroidery, `components/linen/`,
+  `docs/themes.md#linen`), Night (clock dial, `components/night/`,
   `docs/themes.md#night`), Bauhaus (edge-to-edge poster,
   `components/bauhaus/`, `docs/themes.md#bauhaus`), Gallery, Christmas (advent calendar,
   `components/christmas/`, `docs/themes.md#christmas`; falling snow, paused

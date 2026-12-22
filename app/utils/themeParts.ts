@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { LazyBauhausHeader, LazyBauhausPoster, LazyChristmasDecor, LazyChristmasEvening, LazyChristmasHeader, LazyChristmasMorning, LazyHudDecor, LazyHudHeader, LazyInkFrontPage, LazyInkHeader, LazyNightDesk, LazyNightDial, LazyNightHeader, LazyPaperDesk, LazyPaperHeader, LazyPaperNightClock } from '#components'
+import { LazyBauhausHeader, LazyBauhausPoster, LazyChristmasDecor, LazyChristmasEvening, LazyChristmasHeader, LazyChristmasMorning, LazyHudDecor, LazyHudHeader, LazyInkFrontPage, LazyInkHeader, LazyNightDesk, LazyLinenHeader, LazyLinenMorning, LazyNightDial, LazyNightHeader, LazyPaperDesk, LazyPaperHeader, LazyPaperNightClock } from '#components'
 import type { LayoutKey } from '#shared/utils/layouts'
 import type { ThemeId } from '#shared/types/theme'
 
@@ -34,6 +34,7 @@ export const THEME_PARTS: Partial<Record<ThemeId, ThemeParts>> = {
   },
   bauhaus: { header: LazyBauhausHeader, main: { weekday: LazyBauhausPoster } },
   ink: { header: LazyInkHeader, main: { weekday: LazyInkFrontPage } },
+  linen: { header: LazyLinenHeader, main: { weekday: LazyLinenMorning } },
   night: { header: LazyNightHeader, main: { weekday: LazyNightDesk }, nightClock: LazyNightDial },
   paper: { header: LazyPaperHeader, main: { weekday: LazyPaperDesk }, nightClock: LazyPaperNightClock },
   hud: { decor: LazyHudDecor, header: LazyHudHeader },
