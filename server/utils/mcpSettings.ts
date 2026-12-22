@@ -11,6 +11,7 @@ import { THEMES } from '#shared/types/theme'
 import { EFFECTS_MODES } from '#shared/utils/effects'
 import { TIME_PATTERN } from '#shared/utils/deviceSettings'
 import { SIDE_PAGE_KEYS, type SidePages } from '#shared/utils/sidePages'
+import { DATE_PATTERN, LAYOUT_DETAILS, layoutAt, onHoliday, type LayoutConfig } from '#shared/utils/layouts'
 
 // MCP tools for the dashboard's settings: everything Settings shows, read
 // and changed by an agent. Both tools are built from SETTINGS below, one
@@ -106,6 +107,29 @@ const SETTINGS = {
     input: z.array(z.object({ url: z.string(), label: z.string() })),
     read: () => $fetch<FeedSource[]>('/api/feeds'),
     write: async feeds => void await put('/api/feeds', feeds),
+  }),
+
+  layouts: setting({
+    about: 'When each dashboard layout shows on every screen: weekday, weekday evening, weekend day, weekend evening, night. Weekends, all-day events in dayOffCalendars and holiday mode use the weekend layouts; evenings and nights follow what tomorrow is. Pass only what should change. Times are HH:MM local; a night time earlier than dayStart means after midnight.',
+    input: z.object({
+      dayStart: TIME.optional().describe('The day\'s layouts start and the night ends.'),
+      eveningStart: TIME.optional().describe('The evening layouts start.'),
+      nightStart: TIME.optional().describe('The night layout starts before a working day (Sun to Thu).'),
+      lateNightStart: TIME.optional().describe('The night layout starts before a day off (Fri, Sat, a holiday eve).'),
+      dayOffCalendars: z.array(z.string()).optional().describe('Calendar entity ids (from hiddenCalendars) whose all-day events are days off, like public holidays or leave. The complete list.'),
+      holidayUntil: z.string().regex(DATE_PATTERN, 'YYYY-MM-DD').nullable().optional().describe('Holiday mode: weekend layouts every day up to and including this date. null turns it off.'),
+    }),
+    read: async () => {
+      const config = await $fetch<LayoutConfig>('/api/layouts')
+      const now = new Date()
+      return {
+        ...config.schedule,
+        holidayMode: onHoliday(config.schedule, now),
+        showingNow: LAYOUT_DETAILS[layoutAt(now, config)].label,
+        upcomingDaysOff: config.daysOff,
+      }
+    },
+    write: async schedule => void await put('/api/layouts', schedule),
   }),
 
   backdrop: setting({

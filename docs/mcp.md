@@ -13,9 +13,9 @@ Mail isn't exposed here: the inbox syncs over IMAP ([email.md](email.md)), and a
 | `general_context` | Read-only. Local time, compact weather, calendar events, open todo items, and when the summary was last published. |
 | `home_context` | Read-only. Every light (state, brightness), the TV (power, open app, volume, mute), the other devices on the side panel (switches, climate, scenes…; see `docs/home-assistant.md`), the wall frame's screen state, and presence (people, motion sensors). |
 | `control_screen` | Wake, dim or sleep the wall frame, optionally until a wake time, or set its brightness. Sent over the live stream; only the kiosk acts on it. See `docs/kiosk.md`. |
-| `set_summary` | Publishes the "Latest Updates" catch-up paragraph (`text` plus `priorities`). Validated against `docs/summary-format.md`. Anything over the limits (length, markup, priorities) is rejected. Style issues come back as warnings. Pushed to open dashboards live. |
+| `set_summary` | Publishes the "Latest Updates" catch-up paragraph (`text` plus `priorities`, and `urgent` emails for the evening and weekend layouts). Validated against `docs/summary-format.md`. Anything over the limits (length, markup, priorities) is rejected. Style issues come back as warnings. Pushed to open dashboards live. |
 | `add_calendar_event` | Creates an event via HA `calendar.create_event`. Timed (ISO 8601) or all-day. |
-| `settings_context` | Read-only. Every setting Settings shows, keyed like `update_settings` (theme, panel pages, Home page devices, calendars, News feeds, background photo, email accounts, hidden senders, Seerr / Sonarr / Radarr, the wall frame's own settings). Never passwords or keys. See [Settings](#settings). |
+| `settings_context` | Read-only. Every setting Settings shows, keyed like `update_settings` (theme, panel pages, Home page devices, calendars, News feeds, layout schedule and holiday mode, background photo, email accounts, hidden senders, Seerr / Sonarr / Radarr, the wall frame's own settings). Never passwords or keys. See [Settings](#settings). |
 | `update_settings` | Changes any of those. Pass only what should change; lists replace the whole setting. No passwords or keys. See [Settings](#settings). |
 | `list_todo_items` | Read-only. Every HA todo list (or one) with its items: uid, text, status, due, description. Open items only unless `includeCompleted`. Each list carries `supports` (which fields it can store). |
 | `add_todo_item` | Adds an item to a list, with optional due (date or date and time) and description. |
@@ -85,6 +85,7 @@ checks apply and the usual live update reaches every dashboard:
 | `homePanel` | `/api/ha/panel` | Complete list of entity ids; `null` resets to TV and every light. Reads include every candidate (`/api/ha/entities`). |
 | `hiddenCalendars` | `/api/calendars` | Complete hidden list; reads show every calendar with `shown`. |
 | `newsFeeds` | `/api/feeds` | Each feed is fetched and must parse. |
+| `layouts` | `/api/layouts` | Layout times, `dayOffCalendars` and holiday mode (`holidayUntil`). Fields left out keep their value. Reads add `holidayMode`, `showingNow` and `upcomingDaysOff`. See `docs/layouts.md`. |
 | `backdrop` | `/api/backdrop/config` | `source`, `unsplashPhotoId`, `topic`, `intervalMinutes`. Uploading stays in Settings. |
 | `emailAccounts` | `/api/email/accounts/:id` | Per account by id: `label`, `mailbox`, `show`, or `remove: true`. |
 | `hiddenSenders` | `/api/email/hidden` | `{ hide, unhide }` address lists. |
