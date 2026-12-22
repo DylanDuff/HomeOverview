@@ -16,6 +16,7 @@ export const SUMMARY_LIMITS = {
   priorities: 3,
   contextWords: 25,
   titleWords: 4,
+  urgent: 2,
 }
 
 const ANY_TAG_RE = /<\/?([a-z][a-z0-9-]*)\b[^>]*>/gi
@@ -69,6 +70,17 @@ export function checkSummary(summary: Summary): SummaryCheck {
     if (priority.when && !isValidWhen(priority.when)) errors.push(`${where}.when "${priority.when}" must be YYYY-MM-DD or YYYY-MM-DDTHH:mm.`)
     if (priority.context) checkStyle(priority.context, `${where}.context`, warnings)
   }
+
+  const urgent = summary.urgent ?? []
+  if (urgent.length > SUMMARY_LIMITS.urgent) errors.push(`${urgent.length} urgent emails. Use at most ${SUMMARY_LIMITS.urgent}, and only for what can't wait for the morning.`)
+  urgent.forEach((email, index) => {
+    const where = `urgent[${index}]`
+    if (!email.from?.trim()) errors.push(`${where}.from is empty.`)
+    else if (wordCount(email.from) > SUMMARY_LIMITS.titleWords) warnings.push(`${where}.from should be ${SUMMARY_LIMITS.titleWords} words or fewer.`)
+    if (!email.context?.trim()) errors.push(`${where}.context is empty.`)
+    else if (wordCount(email.context) > SUMMARY_LIMITS.contextWords) errors.push(`${where}.context is ${wordCount(email.context)} words. Keep it to ${SUMMARY_LIMITS.contextWords} or fewer.`)
+    if (email.context) checkStyle(email.context, `${where}.context`, warnings)
+  })
 
   return { errors, warnings }
 }

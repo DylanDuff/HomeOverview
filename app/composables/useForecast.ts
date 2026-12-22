@@ -63,6 +63,7 @@ export function useForecast() {
 
   return {
     current,
+    days,
     // Late at night today's forecast entries can all be in the past
     today: computed(() => days.value.find(day => day.isToday) ?? null),
     upcoming: computed(() => days.value.filter(day => !day.isToday)),

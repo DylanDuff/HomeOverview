@@ -8,6 +8,7 @@ import type { PublishedSummary } from '#shared/types/summary'
 import type { ThemeId } from '#shared/types/theme'
 import type { SavedThemeColours } from '#shared/utils/themeColours'
 import type { SidePages } from '#shared/utils/sidePages'
+import type { LayoutConfig } from '#shared/utils/layouts'
 
 // Home Assistant entities as the dashboard sees them. Shared by the REST
 // routes, the live stream (server/utils/haLive.ts) and the client stores.
@@ -139,6 +140,8 @@ export type HomeUpdate =
   | { kind: 'themeColours', colours: SavedThemeColours }
   // The background photo changed (settings, or topic rotation)
   | { kind: 'backdrop', photo: BackdropPhoto | null }
+  // The layout schedule changed (Settings > Layouts)
+  | { kind: 'layouts', config: LayoutConfig }
 
 // A Home Assistant calendar and whether the dashboard shows it
 // (GET/PUT /api/calendars)
