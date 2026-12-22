@@ -216,6 +216,7 @@
   outline-offset: -7px;
   padding: 1.25rem 1.5rem;
   background: none;
+  color: var(--ink-100);
 }
 :root[data-theme="ink"] :is(.urgent__icon, .urgent__label) {
   color: var(--ink-100);

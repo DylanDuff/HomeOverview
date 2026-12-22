@@ -129,8 +129,10 @@ const light = computed(() => (props.foot ? 'night' : daylight.value))
   }
 
   .paper-scene__orb {
-    top: 5.5rem;
-    left: 5.5rem;
+    top: 3.2rem;
+    left: 3.2rem;
+    width: 4.75rem;
+    height: 4.75rem;
   }
 
   .paper-scene__cloud {

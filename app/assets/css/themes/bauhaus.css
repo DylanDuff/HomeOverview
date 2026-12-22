@@ -255,6 +255,7 @@
   align-items: center;
   gap: 1.5rem;
   border-bottom: 0;
+  color: var(--ink-100);
 }
 :root[data-theme="bauhaus"] .dashboard__main > .urgent:not(:last-child) {
   border-bottom: var(--rule-line);

@@ -26,7 +26,7 @@ const urgent = computed(() => data.value?.urgent ?? [])
   border: 1px solid var(--tile-on-edge);
   border-radius: var(--radius-2xl);
   background: var(--tile-on);
-  color: var(--ink-100);
+  color: var(--tile-on-text);
 }
 
 .urgent__icon {

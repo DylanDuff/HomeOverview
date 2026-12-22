@@ -204,6 +204,7 @@
   padding: 0 0 0 3.75rem;
   border: 0;
   background: none;
+  color: var(--ink-100);
 }
 :root[data-theme="night"] .urgent__icon {
   color: var(--accent);
