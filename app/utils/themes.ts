@@ -26,7 +26,7 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   night: { label: 'Night', hint: 'Near-black with dim amber text, so the screen doesn\'t light up the room.' },
   bauhaus: {
     label: 'Bauhaus',
-    hint: 'Flat red, yellow and blue, heavy black rules and big geometric type. Reads from across the room.',
+    hint: 'A poster, edge to edge: red, yellow and blue blocks, heavy black rules, weather in shapes and a clock you can read from across the room.',
     font: '/fonts/jost.css',
   },
   gallery: { label: 'Gallery', hint: 'Your background photo, full screen, with the dashboard laid over it.' },

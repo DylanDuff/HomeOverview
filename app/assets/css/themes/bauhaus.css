@@ -1,9 +1,10 @@
-/* Bauhaus: flat red, yellow and blue on off-white, heavy black rules,
-   square corners with round buttons, and big geometric type (Jost, loaded
-   only while this theme is on: THEME_DETAILS.bauhaus.font). The tricolour
-   band along the top is a gradient on the page background: no extra
-   elements. Priority phrases get a yellow underline bar. See
-   docs/themes.md. */
+/* Bauhaus: a poster from edge to edge. Flat red, yellow and blue blocks on
+   off-white, split by heavy black rules, square corners, big geometric type
+   (Jost, loaded only while this theme is on). No page padding: every
+   section is a block that fills its row, and the side panel is flush with
+   the screen. The header is BauhausHeader, the weekday poster
+   BauhausPoster; the other layouts are the default sections set as blocks
+   below. See docs/themes.md#bauhaus. */
 :root[data-theme="bauhaus"] {
   --ink-rgb: 17, 17, 17;
   --inverse-rgb: 255, 255, 255;
@@ -23,9 +24,11 @@
   --radius-4xl: 0;
   --radius-pill: 0;
 
+  --poster-red: rgb(217, 42, 25);
+  --poster-yellow: rgb(245, 190, 11);
+  --poster-blue: rgb(31, 78, 158);
+
   --page-bg: rgb(239, 235, 227);
-  /* Red, yellow and blue band across the top edge */
-  --page-texture: linear-gradient(90deg, rgb(224, 48, 30) 0 46%, rgb(245, 190, 11) 46% 66%, rgb(31, 78, 158) 66% 100%);
   --surface: rgb(255, 255, 255);
   --surface-popover: rgb(255, 255, 255);
   --surface-edge: rgb(17, 17, 17);
@@ -44,7 +47,7 @@
   --bubble-mine: rgb(31, 78, 158);
   --bubble-mine-edge: rgb(17, 17, 17);
   --on-bubble-mine: rgb(255, 255, 255);
-  --tile-on: rgb(245, 190, 11);
+  --tile-on: var(--poster-yellow);
   --tile-on-edge: rgb(17, 17, 17);
   --tile-on-icon: rgb(17, 17, 17);
   --tile-on-text: rgb(17, 17, 17);
@@ -58,7 +61,7 @@
   --accent-rgb: 224, 48, 30;
   --on-accent: rgb(255, 255, 255);
   --control-accent: rgb(31, 78, 158);
-  --level-fill: rgb(245, 190, 11);
+  --level-fill: var(--poster-yellow);
   --on-level-fill: rgb(17, 17, 17);
   --level-track: rgba(17, 17, 17, 0.1);
   --danger-rgb: 224, 48, 30;
@@ -66,14 +69,503 @@
   --link: rgb(31, 78, 158);
   --calendar-1: rgb(224, 48, 30);
   --calendar-2: rgb(31, 78, 158);
-  --calendar-3: rgb(245, 190, 11);
+  --calendar-3: var(--poster-yellow);
   --calendar-4: rgb(17, 17, 17);
   --calendar-5: rgb(120, 120, 120);
 
-  --priority-mark: linear-gradient(transparent 62%, rgb(245, 190, 11) 62%);
+  --priority-mark: linear-gradient(transparent 62%, var(--poster-yellow) 62%);
 }
 
-:root[data-theme="bauhaus"] body {
-  background-size: 100% 10px;
-  background-repeat: no-repeat;
+/* Edge to edge: no gutters anywhere, and the settings button is the corner
+   block. A phone keeps the panel's own full-page spacing. */
+:root[data-theme="bauhaus"] .dashboard {
+  --page-padding: 0px;
+  --panel-gap: 0px;
+  --open-settings-size: 5.25rem;
+  --block: 1.6rem;
+  --rule-line: var(--rule-width) solid var(--rule);
+}
+:root[data-theme="bauhaus"] .dashboard__main {
+  gap: 0;
+  padding-bottom: 0;
+}
+:root[data-theme="bauhaus"] .dashboard__main > * {
+  flex-shrink: 0;
+}
+:root[data-theme="bauhaus"] .open-settings {
+  border: solid var(--rule);
+  border-width: var(--rule-width) var(--rule-width) 0 0;
+  background: var(--poster-yellow);
+  color: var(--ink-100);
+  opacity: 1;
+}
+
+/* The last block has a yellow column at its left for the settings button;
+   any other last block leaves room under it instead */
+:root[data-theme="bauhaus"] .dashboard__main > :last-child {
+  margin-bottom: var(--open-settings-size);
+}
+:root[data-theme="bauhaus"] .dashboard__main > :is(.news-section, .urgent):last-child {
+  flex-grow: 1;
+  width: auto;
+  min-height: 8.2rem;
+  margin: 0;
+  padding-left: calc(var(--open-settings-size) + 1.35rem);
+  background: linear-gradient(90deg, var(--poster-yellow) calc(var(--open-settings-size) - var(--rule-width)), var(--rule) 0 var(--open-settings-size), transparent 0);
+}
+
+/* News: a line each, marked with a square, a circle and a triangle in turn */
+:root[data-theme="bauhaus"] .news-section .divider-label {
+  display: none;
+}
+:root[data-theme="bauhaus"] .news-list {
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1.35rem 1rem 1.35rem 0;
+  mask-image: none;
+}
+:root[data-theme="bauhaus"] .news-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.9rem;
+  max-width: none;
+  padding: 0;
+}
+:root[data-theme="bauhaus"] .news-item::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--poster-red);
+}
+:root[data-theme="bauhaus"] .news-item:nth-child(3n + 2)::before {
+  border-radius: 50%;
+  background: var(--poster-yellow);
+}
+:root[data-theme="bauhaus"] .news-item:nth-child(3n)::before {
+  background: var(--poster-blue);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+:root[data-theme="bauhaus"] .news-item__title {
+  flex: 1;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .news-item__meta {
+  margin: 0;
+  font-size: var(--text-base);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--ink-80);
+}
+
+/* The other layouts' sections as blocks: square, flat, ruled off */
+:root[data-theme="bauhaus"] :is(.lead-card, .feature__hero, .urgent) {
+  padding: 1.35rem var(--block);
+  border: 0;
+  border-bottom: var(--rule-line);
+  background: none;
+}
+:root[data-theme="bauhaus"] :is(.lead-card__label, .feature__label, .urgent__label) {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .lead-card__label .iconify {
+  display: none;
+}
+:root[data-theme="bauhaus"] :is(.lead-row, .plans) {
+  flex-grow: 1;
+  gap: 0;
+}
+:root[data-theme="bauhaus"] :is(.lead-row, .plans) > .lead-card + .lead-card {
+  border-left: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .lead-card__label + .plans__free {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] :is(.tomorrow, .plans > .lead-card:nth-child(2)) {
+  background: var(--poster-yellow);
+}
+:root[data-theme="bauhaus"] .tomorrow__first {
+  flex-direction: column;
+  gap: 1.1rem;
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="bauhaus"] .tomorrow__time {
+  margin: 0.6rem 0 0 -0.04em;
+  font-size: min(11.2cqw, 8rem);
+  font-weight: 700;
+  line-height: 0.74;
+  letter-spacing: -0.06em;
+}
+:root[data-theme="bauhaus"] :is(.tomorrow__weather, .tomorrow__rest, .tonight__meta, .tv-button__playing, .plans__items, .feature__detail) {
+  font-size: 1.35rem;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .tomorrow__weather .iconify {
+  display: none;
+}
+@container (width < 42rem) {
+  :root[data-theme="bauhaus"] .tomorrow__time {
+    font-size: 22cqw;
+  }
+}
+:root[data-theme="bauhaus"] .tomorrow__rest {
+  gap: 0.6rem;
+  font-weight: 500;
+}
+:root[data-theme="bauhaus"] .tomorrow__later {
+  color: var(--ink-100);
+}
+/* The poster fills the block's top right corner, framed by its rules */
+:root[data-theme="bauhaus"] .tonight__pick {
+  flex-direction: row-reverse;
+  align-items: stretch;
+  justify-content: space-between;
+}
+:root[data-theme="bauhaus"] .tonight__poster {
+  width: 10.5rem;
+  margin: -3.7rem calc(-1 * var(--block)) 0 0;
+  border: solid var(--rule);
+  border-width: 0 0 var(--rule-width) var(--rule-width);
+}
+:root[data-theme="bauhaus"] .tonight__title {
+  margin-top: 1rem;
+  font-size: 3.4rem;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+:root[data-theme="bauhaus"] .lead-button {
+  min-height: 3.5rem;
+  font-size: 1.35rem;
+}
+:root[data-theme="bauhaus"] .urgent {
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 0;
+}
+:root[data-theme="bauhaus"] .dashboard__main > .urgent:not(:last-child) {
+  border-bottom: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .urgent__icon {
+  width: 4.6rem;
+  height: 4.3rem;
+  background: conic-gradient(var(--poster-red) 0 0);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
+  display: grid;
+  place-items: end center;
+}
+:root[data-theme="bauhaus"] .urgent__icon::after {
+  content: "!";
+  font-family: var(--font-body);
+  font-size: 2.7rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--inverse);
+}
+:root[data-theme="bauhaus"] .urgent__label {
+  color: var(--poster-red);
+}
+:root[data-theme="bauhaus"] .urgent__email {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+:root[data-theme="bauhaus"] .urgent__email strong {
+  font-weight: 700;
+}
+
+/* Weekend day: the hours as cells along the foot of the weather block */
+:root[data-theme="bauhaus"] .dashboard__main > .lead-card {
+  padding-bottom: 0;
+}
+:root[data-theme="bauhaus"] .weather__headline {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="bauhaus"] .weather__slots {
+  gap: 0;
+  margin: 0.4rem calc(-1 * var(--block)) 0;
+  border-top: var(--rule-line);
+  font-weight: 600;
+}
+:root[data-theme="bauhaus"] .weather__slot {
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .weather__slot + .weather__slot {
+  border-left: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .weather__slot--now {
+  background: var(--poster-yellow);
+}
+:root[data-theme="bauhaus"] .weather__temp {
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+:root[data-theme="bauhaus"] .plans > .lead-card:nth-child(3) {
+  --ink-100: var(--inverse);
+  background: var(--poster-blue);
+  color: var(--inverse);
+}
+:root[data-theme="bauhaus"] .plans__title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+:root[data-theme="bauhaus"] :is(.plans__when, .plans__where) {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--ink-100);
+}
+
+/* Weekend evening: the pick is the poster */
+:root[data-theme="bauhaus"] .feature {
+  flex-grow: 1;
+  gap: 0;
+}
+:root[data-theme="bauhaus"] .feature__hero {
+  --ink-100: var(--inverse);
+  flex-grow: 1;
+  align-items: stretch;
+  padding: 0 0 0 var(--block);
+  background: var(--poster-red);
+  color: var(--inverse);
+}
+:root[data-theme="bauhaus"] .feature__text {
+  justify-content: flex-end;
+  padding: 1.35rem 0 1.6rem;
+}
+:root[data-theme="bauhaus"] .feature__label {
+  margin-bottom: auto;
+}
+:root[data-theme="bauhaus"] .feature__title {
+  font-size: clamp(3.4rem, 12cqw, 9rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+}
+:root[data-theme="bauhaus"] .feature__hero .lead-button {
+  background: var(--rule);
+  color: var(--inverse);
+}
+:root[data-theme="bauhaus"] .feature__poster {
+  align-self: flex-end;
+  width: clamp(8rem, 22cqw, 15rem);
+  border: solid var(--rule);
+  border-width: var(--rule-width) 0 0 var(--rule-width);
+}
+:root[data-theme="bauhaus"] .feature .divider-label {
+  display: none;
+}
+:root[data-theme="bauhaus"] .feature__more {
+  gap: 0;
+  border-bottom: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .feature__item {
+  padding: 0.9rem var(--block);
+}
+:root[data-theme="bauhaus"] .feature__item + .feature__item {
+  border-left: var(--rule-line);
+}
+
+/* Night: the poster turned over, black with a yellow and blue moon */
+:root[data-theme="bauhaus"] .night {
+  --ink-100: var(--inverse);
+  --ink-90: var(--inverse);
+  --ink-70: rgba(var(--inverse-rgb), 0.75);
+  --glass: transparent;
+  --glass-edge: var(--inverse);
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 100%;
+  padding: 2rem var(--block) 2rem calc(var(--open-settings-size) + var(--block));
+  background: radial-gradient(circle at 100% 0, var(--poster-yellow) 0 min(11rem, 26cqw), var(--rule) calc(min(11rem, 26cqw) + 1px), var(--rule) calc(min(11rem, 26cqw) + var(--rule-width)), var(--poster-blue) calc(min(11rem, 26cqw) + var(--rule-width) + 1px), var(--poster-blue) min(19rem, 44cqw), var(--rule) calc(min(19rem, 44cqw) + 1px));
+  text-align: left;
+}
+:root[data-theme="bauhaus"] .dashboard__main > .night {
+  margin: 0;
+}
+:root[data-theme="bauhaus"] .night__greeting {
+  margin-bottom: auto;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  text-transform: lowercase;
+}
+:root[data-theme="bauhaus"] .night__time {
+  margin-left: -0.05em;
+  font-size: min(20cqw, 16rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+}
+:root[data-theme="bauhaus"] .night__date {
+  font-size: 1.35rem;
+}
+:root[data-theme="bauhaus"] .night__tomorrow {
+  margin: 0.5rem 0;
+}
+:root[data-theme="bauhaus"] .night .lead-button {
+  align-self: flex-start;
+}
+:root[data-theme="bauhaus"] .night .urgent {
+  padding: 1rem 0 0;
+}
+
+/* The side panel is the poster's last column */
+:root[data-theme="bauhaus"] .action-items-sidebar {
+  --panel-inset-top: 0px;
+  padding-bottom: 0;
+  border-width: 0 0 0 var(--rule-width);
+}
+:root[data-theme="bauhaus"] .action-items-sidebar::after {
+  display: none;
+}
+:root[data-theme="bauhaus"] .side-pager__page:not(:first-child) {
+  padding-top: 1.25rem;
+}
+:root[data-theme="bauhaus"] .control-grid {
+  grid-auto-rows: min-content;
+  gap: 0;
+  margin: 0 -1rem;
+}
+:root[data-theme="bauhaus"] .control-grid > * {
+  aspect-ratio: auto;
+  border: 0;
+  border-bottom: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .media-player {
+  height: 9.6rem;
+  padding: 1rem 1.1rem 0.75rem;
+}
+/* The TV that's on is the blue block */
+:root[data-theme="bauhaus"] .media-player--on {
+  --ink-10: transparent;
+  --ink-20: rgba(var(--inverse-rgb), 0.35);
+  --ink-50: var(--inverse);
+  --ink-80: var(--inverse);
+  --ink-90: var(--inverse);
+  --media-rgb: var(--inverse-rgb);
+  background: var(--poster-blue);
+  color: var(--inverse);
+}
+:root[data-theme="bauhaus"] .media-player__name {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+:root[data-theme="bauhaus"] .media-player__sub {
+  overflow: hidden;
+  font-size: var(--text-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Tiles: a disc filled from the middle by brightness over a name */
+:root[data-theme="bauhaus"] .light-control {
+  justify-content: flex-start;
+  gap: 0.75rem;
+  height: 11.85rem;
+  padding: 1.2rem 1rem 0;
+  background: none;
+}
+:root[data-theme="bauhaus"] .light-control:nth-child(even) {
+  border-right: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .light-control--light::before {
+  content: "";
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  border: var(--rule-width) solid var(--rule);
+  border-radius: 50%;
+}
+:root[data-theme="bauhaus"] .light-control--light.light-control--on::before {
+  --lit: calc(22% + var(--level) * 0.72);
+  background: radial-gradient(circle closest-side, var(--poster-yellow) var(--lit), var(--rule) calc(var(--lit) + 1px));
+}
+:root[data-theme="bauhaus"] .light-control--light .light-control__icon {
+  display: none;
+}
+:root[data-theme="bauhaus"] .light-control__icon {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  font-size: 3.5rem !important;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .light-control__text {
+  gap: 0;
+}
+:root[data-theme="bauhaus"] .light-control__name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-transform: lowercase;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .light-control__detail {
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: lowercase;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .light-control--light:not(.light-control--on) .light-control__text:not(:has(.light-control__detail))::after {
+  content: "off";
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+:root[data-theme="bauhaus"] .side-pager__dots {
+  gap: 0;
+  margin: 0 -1rem;
+  padding: 0;
+  border-top: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .side-pager__dot {
+  flex: 1;
+  border-radius: 0;
+  height: 4.6rem;
+  color: var(--ink-100);
+}
+:root[data-theme="bauhaus"] .side-pager__dot + .side-pager__dot {
+  border-left: var(--rule-line);
+}
+:root[data-theme="bauhaus"] .side-pager__dot--active {
+  background: var(--poster-red);
+  color: var(--inverse);
+}
+
+/* Phones: a small settings corner, and blocks that run full width over it */
+@media (width < 48rem) {
+  :root[data-theme="bauhaus"] .dashboard {
+    --open-settings-size: 3.5rem;
+    --block: 1rem;
+  }
+  :root[data-theme="bauhaus"] .dashboard__main > :is(.news-section, .urgent):last-child {
+    padding: 0 1rem calc(var(--open-settings-size) + 1rem);
+    background: none;
+  }
+  :root[data-theme="bauhaus"] .dashboard__main > .urgent:last-child {
+    padding-top: 1.35rem;
+  }
+  :root[data-theme="bauhaus"] .news-item__meta {
+    display: none;
+  }
+  :root[data-theme="bauhaus"] .night {
+    padding: 1.5rem 1rem calc(var(--open-settings-size) + 1.5rem);
+  }
 }
