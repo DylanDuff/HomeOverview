@@ -3,10 +3,13 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
 interface DateTimeSnapshot {
   // Epoch ms of the snapshot; use for "x minutes ago" so SSR and hydration agree
   now: number
   hour: number
+  weekday: string
   formattedTime: string
   formattedDate: string
 }
@@ -27,6 +30,7 @@ function snapshot(now: Date): DateTimeSnapshot {
   return {
     now: now.getTime(),
     hour: h + m / 60,
+    weekday: WEEKDAYS[now.getDay()]!,
     formattedTime: `${displayH}:${m.toString().padStart(2, '0')}${ampm}`,
     formattedDate: `${MONTHS[now.getMonth()]} ${day}${ordinalSuffix(day)}, ${now.getFullYear()}`,
   }
@@ -55,6 +59,7 @@ export function useDateTime() {
   return {
     now: computed(() => state.value.now),
     hour: computed(() => state.value.hour),
+    weekday: computed(() => state.value.weekday),
     formattedTime: computed(() => state.value.formattedTime),
     formattedDate: computed(() => state.value.formattedDate),
     // Re-read the clock now, e.g. after the kiosk screen wakes (timers don't

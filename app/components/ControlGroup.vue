@@ -42,6 +42,11 @@ function lightDetail(light: Light): string | undefined {
   return light.dimmable && effectiveState(light) ? `${brightnessOf(light)}%` : undefined
 }
 
+function lightLevel(light: Light): number | undefined {
+  if (!effectiveState(light)) return undefined
+  return light.dimmable ? brightnessOf(light) : 100
+}
+
 function lightAdjustable(light: Light): boolean {
   return light.state !== 'unavailable' && (light.dimmable || light.supportsColor || light.temperatureRange !== null)
 }
@@ -71,6 +76,7 @@ function pickSwatch(light: Light, swatch: LightSwatch) {
           :active="effectiveState(tile.light)"
           :action="() => toggle(tile.light)"
           :detail="lightDetail(tile.light)"
+          :level="lightLevel(tile.light)"
           :adjustable="lightAdjustable(tile.light)"
           @adjust="adjustingId = tile.id"
         />

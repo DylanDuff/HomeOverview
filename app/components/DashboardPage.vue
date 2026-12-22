@@ -77,8 +77,8 @@ watch(() => props.shown, (shown) => {
       :class="[`dashboard--${panelMode}`, { 'dashboard--narrow': panelMode === 'resize' && panelOpen, 'dashboard--animated': animated }]"
     >
       <div ref="overview" class="overview-pane dashboard__main gap-10">
-        <SummaryHeader />
-        <HudStatus v-if="theme === 'hud'" />
+        <HudHeader v-if="theme === 'hud'" />
+        <SummaryHeader v-else />
         <LatestUpdates />
         <News />
       </div>

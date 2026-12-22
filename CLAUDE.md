@@ -364,7 +364,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   Paper, Linen, Night, Bauhaus, Gallery, Christmas (falling snow, paused
   through `--ambient-motion` under `data-lite`), HUD (translucent
   layers with thin line work; Geist Mono + Pixel; `HudDecor` day tape,
-  `HudStatus` readouts, real data only).
+  `HudHeader` replaces `SummaryHeader`, real data only; own type scale and
+  row layouts, see `docs/themes.md#hud`).
 - A theme can expose its own colours: slots and presets in `THEME_COLOURS`
   (`shared/utils/themeColours.ts`), saved per theme, written onto `<html>`
   as tokens (HUD today). Defaults live there, not in the theme's CSS.

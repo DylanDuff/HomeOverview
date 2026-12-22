@@ -38,7 +38,7 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   },
   hud: {
     label: 'HUD',
-    hint: 'A film-style instrument screen: colours you choose, layered by transparency with thin line work and pixel type, a timeline of today along the top and a row of live readouts.',
+    hint: 'A film-style instrument screen: a large pixel clock over small all-capitals tables, thin line work, a timeline of today along the top, and colours you choose.',
     font: '/fonts/geist.css',
   },
 }

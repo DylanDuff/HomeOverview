@@ -11,6 +11,8 @@ const props = defineProps<{
   // Secondary line under the name, e.g. "45%"
   detail?: string
   adjustable?: boolean
+  // 0 to 100; HUD draws it as a bar along the foot (--level)
+  level?: number
 }>()
 
 const emit = defineEmits<{ adjust: [] }>()
@@ -24,7 +26,7 @@ const press = useLongPress({
 </script>
 
 <template>
-  <button class="control-item-simple light-control" :class="{ 'light-control--on': active }" v-on="press">
+  <button class="control-item-simple light-control" :class="{ 'light-control--on': active }" :style="level === undefined ? undefined : { '--level': `${level}%` }" v-on="press">
     <AppIcon :name="icon" :size="34" :bold="active" class="light-control__icon" />
     <span class="light-control__text">
       <span class="light-control__name">{{ name }}</span>
