@@ -1,0 +1,37 @@
+import type { Component } from 'vue'
+import { LazyChristmasCountdown, LazyChristmasDecor, LazyHudDecor, LazyHudHeader } from '#components'
+import type { LayoutKey } from '#shared/utils/layouts'
+import type { ThemeId } from '#shared/types/theme'
+
+// Every part gets the layout that's showing (weekday, weekdayEvening…), so
+// it can suit each one. Declare it: defineProps<ThemePartProps>()
+export interface ThemePartProps {
+  layout: LayoutKey
+}
+
+// The dashboard's parts a theme can supply itself. ThemePart renders them;
+// whatever a theme leaves out is the default, so only list what the default
+// doesn't suit. Docs: docs/themes.md#theme-parts.
+export interface ThemeParts {
+  // Decoration around every page, Settings included (app.vue). Default: none
+  decor?: Component
+  // In place of SummaryHeader, in every layout but night
+  header?: Component
+  // Beside the date in SummaryHeader. Default: none
+  headerBadge?: Component
+  // The whole main column, header included, for the layouts listed
+  main?: Partial<Record<LayoutKey, Component>>
+}
+
+export type ThemePartName = keyof ThemeParts
+
+// Lazy, so a theme's parts only load while it's on
+export const THEME_PARTS: Partial<Record<ThemeId, ThemeParts>> = {
+  christmas: { decor: LazyChristmasDecor, headerBadge: LazyChristmasCountdown },
+  hud: { decor: LazyHudDecor, header: LazyHudHeader },
+}
+
+export function themePart(theme: ThemeId, name: ThemePartName, layout: LayoutKey): Component | undefined {
+  const parts = THEME_PARTS[theme]
+  return name === 'main' ? parts?.main?.[layout] : parts?.[name]
+}

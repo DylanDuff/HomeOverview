@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { CalendarEvent } from '#shared/types/home'
+import type { ThemePartProps } from '~/utils/themeParts'
 
-// The HUD theme's header, in place of SummaryHeader (DashboardPage): one
+// The HUD theme's header, in place of SummaryHeader (utils/themeParts.ts): one
 // framed instrument. The clock is the only large type; everything else is
 // small label and value rows in cells that share their borders. Live facts
 // only. docs/themes.md#hud.
@@ -9,6 +10,8 @@ interface Reading {
   label: string
   value: string
 }
+
+const props = defineProps<ThemePartProps>()
 
 // An event this close turns its row into the solid bar
 const SOON_MS = 60 * 60 * 1000
@@ -37,8 +40,7 @@ const datePress = useLongPress({ onTap: () => {}, onLongPress: () => { picking.v
 
 // Every layout but the weekday one counts no email and leads with its own
 // section, so only the clock, weather and next event stay
-const { active: layout } = storeToRefs(useLayoutStore())
-const compact = computed(() => layout.value !== 'weekday')
+const compact = computed(() => props.layout !== 'weekday')
 
 const nextEvent = computed(() => (events.value ?? [])
   .filter(event => !event.allDay && eventStart(event) > now.value)

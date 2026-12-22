@@ -1,5 +1,7 @@
 <script setup lang="ts">
-// The Christmas theme's decorations, rendered by app.vue only while that
+import type { ThemePartProps } from '~/utils/themeParts'
+
+// The Christmas theme's decorations, their `decor` part (utils/themeParts.ts), only while that
 // theme is on: a garland of bulbs along the top edge and a snowdrift along
 // the bottom. Fixed behind the page (z-index -1, like the snow on body's
 // pseudo-elements) and never in the way of a tap. Every layer is a small
@@ -7,6 +9,7 @@
 // turn (opacity only, so the compositor does it without repainting). Their
 // play state is --ambient-motion: paused on the frame by default, in Fast
 // mode and under reduced motion, where the bulbs stay lit. docs/themes.md.
+defineProps<ThemePartProps>()
 
 // The drift only under the dashboard: Settings' cards scroll to the very
 // bottom, where cream text on snow would be hard to read

@@ -26,6 +26,7 @@ in the project's shared files.
 | --------------------------------------- | -------------------------------------- |
 | Theme ids, `ThemeId`, `isThemeId()`     | `shared/types/theme.ts`                |
 | Label, hint, extra font, icon swaps per theme | `app/utils/themes.ts` (`THEME_DETAILS`) |
+| Components a theme supplies itself (header, decoration, main column) | `app/utils/themeParts.ts` (`THEME_PARTS`), rendered by `ThemePart.vue` |
 | Backdrop per theme (`sky` / `photo` / `none`), `themeBackdrop()` | `shared/types/theme.ts` |
 | Default tokens                          | `app/assets/css/main.css` (`:root`)    |
 | Theme overrides                         | `app/assets/css/themes/<id>.css`       |
@@ -153,8 +154,8 @@ Pieces beyond tokens, all only while the theme is on:
 
 | Piece | Where |
 | ----- | ----- |
-| Garland with twinkling bulbs, snowdrift (dashboard only, so Settings' bottom stays readable) | `ChristmasDecor.vue`, rendered by `app.vue`; tiles `app/assets/textures/garland*.svg`, `snowdrift.svg` |
-| "9 sleeps till Christmas" (then New Year, then next Christmas) | `ChristmasCountdown.vue` in `SummaryHeader`, on `useDateTime().now` |
+| Garland with twinkling bulbs, snowdrift (dashboard only, so Settings' bottom stays readable) | `ChristmasDecor.vue` (part `decor`); tiles `app/assets/textures/garland*.svg`, `snowdrift.svg` |
+| "9 sleeps till Christmas" (then New Year, then next Christmas) | `ChristmasCountdown.vue` (part `headerBadge`), on `useDateTime().now` |
 | Lights on = gold baubles with a hanger cap, playing media = cranberry bauble | `--tile-on` / `--media-on` gradients, `.light-control--on::before` in `christmas.css` |
 | Holly on the side panel's corner | `.action-items-sidebar::before` in `christmas.css` (`textures/holly.svg`) |
 | Festive icons: star for lights, stars with the moon, a snowflake for snow | `THEME_DETAILS.christmas.icons`, applied by `AppIcon` |
@@ -213,8 +214,8 @@ so everything else is Geist Mono.
 
 | Piece | Where |
 | ----- | ----- |
-| Day tape: midnight to midnight, layers for the hours gone and today's timed events, a line at now | `HudDecor.vue`, rendered by `app.vue` |
-| Header, in place of `SummaryHeader`: clock (long press dims), date (long press picks a layout), weather now, next event, today's counts, lights, sun, wind | `HudHeader.vue`, in `DashboardPage` |
+| Day tape: midnight to midnight, layers for the hours gone and today's timed events, a line at now | `HudDecor.vue` (part `decor`) |
+| Header, in place of `SummaryHeader`: clock (long press dims), date (long press picks a layout), weather now, next event, today's counts, lights, sun, wind | `HudHeader.vue` (part `header`) |
 | Forecast table: each day's low to high as a bar on a shared scale | `HudForecast.vue` |
 
 Every value is real data; don't add filler numbers. Nothing animates, so
@@ -259,6 +260,32 @@ repeat them in the theme's CSS. A slot called `background` also sets
 To give another theme its own colours, add an entry to `THEME_COLOURS`
 with its slots and at least one preset, and build its CSS from those
 tokens. Settings, MCP, storage and live sync pick it up.
+
+## Theme parts
+
+Tokens recolour the default dashboard. Where the default doesn't suit a
+theme, the theme can supply parts of it as components, listed in
+`THEME_PARTS` (`app/utils/themeParts.ts`). Never branch on the theme id in a
+component; add a part instead.
+
+| Part | Replaces | Used by |
+| ---- | -------- | ------- |
+| `decor` | Nothing: decoration around every page, Settings included | Christmas, HUD |
+| `header` | `SummaryHeader`, in every layout but `night` | HUD |
+| `headerBadge` | Nothing: sits beside the date in `SummaryHeader` | Christmas |
+| `main` | The whole main column, header included, per layout | |
+
+- `<ThemePart name="…">` renders the current theme's part, or its slot (the
+  default) when there isn't one. A theme that lists nothing is the standard
+  dashboard, and `main` can cover some layouts and leave the rest.
+- Every part gets the layout that's showing as a `layout` prop
+  (`defineProps<ThemePartProps>()`, keys in `docs/layouts.md`). CSS can match
+  it too: `<html data-layout="weekdayEvening">` sits beside `data-theme`.
+- Parts are `Lazy` components, so they only load while their theme is on.
+- `header` and `main` replace the long presses in the default: keep
+  `useScreenDim` on the time and `LayoutPicker` somewhere.
+- To let themes replace something else, add its name to `ThemeParts` and wrap
+  the default in `<ThemePart>`.
 
 ## Adding a theme
 

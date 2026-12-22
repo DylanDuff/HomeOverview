@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import type { ThemePartProps } from '~/utils/themeParts'
+
 // "9 sleeps till Christmas" in the header while the Christmas theme is on
 // (SummaryHeader). Counts whole calendar days on the shared clock, so SSR
 // and hydration agree and it rolls over at midnight. After Christmas it
 // counts to New Year, then to next Christmas.
+defineProps<ThemePartProps>()
+
 const { now } = useDateTime()
 
 const DAY = 24 * 60 * 60 * 1000
