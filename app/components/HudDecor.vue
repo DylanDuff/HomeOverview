@@ -1,9 +1,13 @@
 <script setup lang="ts">
-// The HUD theme's day tape, rendered by app.vue only while that theme is
+import type { ThemePartProps } from '~/utils/themeParts'
+
+// The HUD theme's day tape, its `decor` part (utils/themeParts.ts), only while that theme is
 // on: midnight to midnight across the top edge in stacked translucent
 // layers: the strip, the hours gone, today's events, and a line at now.
 // Opaque and above the page's own scrolling, so content slides under it,
 // but below the side panel. Nothing animates. docs/themes.md.
+defineProps<ThemePartProps>()
+
 const HOURS_LABELLED = [3, 6, 9, 12, 15, 18, 21]
 
 const { now, hour } = useDateTime()

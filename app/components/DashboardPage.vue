@@ -44,7 +44,6 @@ watch(pageOrder, (keys) => {
 //   resize:  content smoothly narrows/widens in step with the slide. This
 //            animates layout (text re-wraps each frame); overlay only
 //            animates a transform
-const { theme } = storeToRefs(useThemeStore())
 const settings = useSettingsStore()
 const { panelMode, panelOpen } = storeToRefs(settings)
 
@@ -92,33 +91,36 @@ watch(() => props.shown, (shown) => {
       :class="[`dashboard--${panelMode}`, { 'dashboard--narrow': panelMode === 'resize' && panelOpen, 'dashboard--animated': animated }]"
     >
       <div ref="overview" class="overview-pane dashboard__main gap-10">
-        <LeadNightClock v-if="layout === 'night'" />
-        <template v-else>
-          <HudHeader v-if="theme === 'hud'" />
-          <SummaryHeader v-else />
-          <template v-if="layout === 'weekday'">
-            <LatestUpdates />
-            <News />
-          </template>
-          <template v-else-if="layout === 'weekdayEvening'">
-            <div class="lead-row">
-              <LeadTomorrow />
-              <LeadTonight />
-            </div>
-            <LeadUrgentEmails />
-          </template>
-          <template v-else-if="layout === 'weekendDay'">
-            <LeadWeather />
-            <LeadPlans />
-            <LeadUrgentEmails />
-            <News />
-          </template>
+        <!-- A theme can supply the header or, per layout, the whole column
+             (utils/themeParts.ts). These are the defaults. -->
+        <ThemePart name="main">
+          <LeadNightClock v-if="layout === 'night'" />
           <template v-else>
-            <LeadFeature v-if="hasFeature" />
-            <LatestUpdates v-else />
-            <LeadUrgentEmails />
+            <ThemePart v-slot="header" name="header"><SummaryHeader :layout="header.layout" /></ThemePart>
+            <template v-if="layout === 'weekday'">
+              <LatestUpdates />
+              <News />
+            </template>
+            <template v-else-if="layout === 'weekdayEvening'">
+              <div class="lead-row">
+                <LeadTomorrow />
+                <LeadTonight />
+              </div>
+              <LeadUrgentEmails />
+            </template>
+            <template v-else-if="layout === 'weekendDay'">
+              <LeadWeather />
+              <LeadPlans />
+              <LeadUrgentEmails />
+              <News />
+            </template>
+            <template v-else>
+              <LeadFeature v-if="hasFeature" />
+              <LatestUpdates v-else />
+              <LeadUrgentEmails />
+            </template>
           </template>
-        </template>
+        </ThemePart>
       </div>
       <!-- While the panel covers the page, a tap anywhere else closes it and
            does nothing else. Closes on click, not pointerdown, so the tap's

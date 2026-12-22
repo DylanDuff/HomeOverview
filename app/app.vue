@@ -25,13 +25,14 @@ await Promise.race([
 
 // Theme and side panel page order: read from local storage on the server,
 // so never worth racing. The theme attribute goes on <html> so theme blocks
-// override the :root tokens.
+// override the :root tokens, and the layout beside it so they can suit each.
 const themeStore = useThemeStore()
 await Promise.all([themeStore.ready(), useSidePagesStore().ready()])
 const { theme, details: themeDetails, backdrop, colourStyle } = storeToRefs(themeStore)
+const { active: layout } = storeToRefs(useLayoutStore())
 useHead({
   // style: a theme's own colours (shared/utils/themeColours.ts), over its CSS
-  htmlAttrs: { 'data-theme': theme, 'style': colourStyle },
+  htmlAttrs: { 'data-theme': theme, 'data-layout': layout, 'style': colourStyle },
   // A theme's own typeface, only while it's on
   link: computed(() => themeDetails.value.font ? [{ rel: 'stylesheet', href: themeDetails.value.font }] : []),
 })
@@ -225,8 +226,7 @@ onBeforeUnmount(() => {
     :moon-settings="moonSettings"
   />
   <PhotoBackdrop v-if="backdrop === 'photo'" />
-  <ChristmasDecor v-if="theme === 'christmas'" />
-  <HudDecor v-if="theme === 'hud'" />
+  <ThemePart name="decor" />
   <!-- The dashboard lives outside NuxtPage: once shown it stays rendered,
        hidden (DashboardPage `shown`) while another page is open, so the
        way back costs no rebuild or relayout. Settings (component name

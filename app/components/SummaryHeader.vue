@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { ThemePartProps } from '~/utils/themeParts'
+
+const props = defineProps<ThemePartProps>()
 const { hour, formattedTime, formattedDate } = useDateTime()
 
 // Long-press the time to dim the screen; a tap wakes it. Settings opens
@@ -10,11 +13,9 @@ const timePress = useLongPress({ onTap: () => {}, onLongPress: dim })
 const picking = ref(false)
 const greetingPress = useLongPress({ onTap: () => {}, onLongPress: () => { picking.value = true } })
 
-const { theme } = storeToRefs(useThemeStore())
 // Every layout but the weekday one counts no email and leads with its own
 // section, so the greeting shrinks to one line without the weather
-const { active: layout } = storeToRefs(useLayoutStore())
-const compact = computed(() => layout.value !== 'weekday')
+const compact = computed(() => props.layout !== 'weekday')
 const today = useDayEvents(0)
 const tomorrow = useDayEvents(1)
 
@@ -34,7 +35,7 @@ function plural(n: number, word: string) {
 
 // The compact layouts' line, about what's left of the day or what's next
 const compactLine = computed(() => {
-  switch (layout.value) {
+  switch (props.layout) {
     case 'weekdayEvening': {
       const left = today.remaining.value.length
       return left ? `${plural(left, 'event')} tonight.` : 'Nothing else on tonight.'
@@ -57,7 +58,7 @@ const compactLine = computed(() => {
   <div v-if="compact" class="flex flex-col gap-1">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <h1 class="text-lg @3xl:text-xl font-light" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
-      <ChristmasCountdown v-if="theme === 'christmas'" />
+      <ThemePart name="headerBadge" />
     </div>
     <h2 class="summary-greeting text-[1.75rem] leading-tight @3xl:text-[2.5rem] text-(--ink-100)" v-on="greetingPress">
       {{ greeting }}, Dylan. <span class="text-(--ink-70)">{{ compactLine }}</span>
@@ -68,7 +69,7 @@ const compactLine = computed(() => {
   <div class="flex flex-col gap-1 min-w-0">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-1 @3xl:mb-3">
       <h1 class="text-lg @3xl:text-2xl font-light" v-on="timePress">{{ formattedTime }} • {{ formattedDate }}</h1>
-      <ChristmasCountdown v-if="theme === 'christmas'" />
+      <ThemePart name="headerBadge" />
     </div>
     <h2 class="summary-greeting text-[1.75rem] leading-tight @3xl:text-5xl @3xl:leading-none text-(--ink-100) mb-1 @3xl:mb-2" v-on="greetingPress">{{ greeting }}, Dylan.</h2>
     <h3 v-if="calendarCount || emailCount" class="summary-greeting text-[1.75rem] leading-tight @3xl:text-5xl @3xl:leading-none text-(--ink-100)">
