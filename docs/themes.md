@@ -9,7 +9,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | --------- | ----- | ----------------------------------------------------------- |
 | `default` | Sky   | White ink over the live WebGL sky                           |
 | `ink`     | Ink   | A newspaper: Newsreader, charcoal on warm off-white, rules and column lines, no shadows or colour. [Details](#ink) |
-| `paper`   | Paper | Warm paper, rounded white cards, butter lights, cornflower media, coral today, highlighted priorities |
+| `paper`   | Paper | A desk under a cut-paper landscape that follows the daylight: tear-off calendar, index card, sticky notes, news clippings, Shantell Sans for handwriting. [Details](#paper) |
 | `linen`   | Linen | Oat and sand on a woven texture (`textures/linen.png`), sage accents, light greeting |
 | `night`   | Night | A luminous clock face with today's events on its rim, dim amber on near-black, Barlow. [Details](#night) |
 | `bauhaus` | Bauhaus | A poster from edge to edge: red, yellow and blue blocks, heavy black rules, Jost, weather as shapes. [Details](#bauhaus) |
@@ -288,6 +288,25 @@ beside the dial. A new lead section needs adding to that rule or it runs
 full width below. The arcs depend on the local time zone, so they only
 render once mounted.
 
+### Paper
+
+Things made of paper on a warm desk. Figtree stays the body font; anything
+"handwritten" (sticky notes) is Shantell Sans through `--font-note`.
+
+| Piece | Where |
+| ----- | ----- |
+| Landscape: hills, clouds and a sun or moon in flat layers, coloured by `useDaylight()` (`day`, `dusk`, `night`) | `paper/Scene.vue`, drawn by the header; `foot` stands it along the bottom in the night layout |
+| Time and greeting over the landscape | `paper/Header.vue` (part `header`) |
+| Weekday: tear-off calendar, summary on a ruled index card, next event on a sticky note, the week, then the news | `paper/Desk.vue` (part `main.weekday`) |
+| Night: the time, with the hills behind | `paper/NightClock.vue` (part `nightClock`) |
+| Taped notes, tilted posters, news clippings, lights as folded sticky notes | `paper.css` |
+
+The scene is absolutely positioned at `z-index: -1` in the main column, so
+`paper.css` makes the column a stacking context (`isolation`). Without it
+the scene falls behind the page's own background. Shadows inside the scene
+are the same shape drawn again a few pixels up, not blurs. The summary's
+line height and the card's rules share `--line`.
+
 ### Reader popover
 
 Article previews render in a sandboxed `srcdoc` iframe that can't see the
@@ -335,9 +354,9 @@ component; add a part instead.
 | Part | Replaces | Used by |
 | ---- | -------- | ------- |
 | `decor` | Nothing: decoration around every page, Settings included | Christmas, HUD |
-| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, Christmas, HUD, Ink, Night |
-| `nightClock` | The time in the `night` layout | Night |
-| `main` | The whole main column, header included, per layout | Bauhaus, Ink and Night (`weekday`), Christmas (`weekday`, `weekdayEvening`) |
+| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, Christmas, HUD, Ink, Night, Paper |
+| `nightClock` | The time in the `night` layout | Night, Paper |
+| `main` | The whole main column, header included, per layout | Bauhaus, Ink, Night and Paper (`weekday`), Christmas (`weekday`, `weekdayEvening`) |
 
 - `<ThemePart name="…">` renders the current theme's part, or its slot (the
   default) when there isn't one. A theme that lists nothing is the standard

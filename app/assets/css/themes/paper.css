@@ -1,8 +1,9 @@
-/* Paper: warm paper with rounded white cards and a little colour. Butter
-   for lights that are on, cornflower for media, coral for today, and a
-   soft highlighter on the summary's priority phrases. No sky
-   (themeBackdrop 'none'), one light shadow under cards. Ink is the
-   colourless, square sibling. See docs/themes.md. */
+/* Paper: things made of paper on a warm desk, under a cut-paper landscape
+   (PaperScene). White cards, butter sticky notes for lights that are on,
+   cornflower for media, coral for today, and Shantell Sans for anything
+   written by hand (loaded only while this theme is on). Weekdays are the
+   PaperDesk; the other layouts are the default sections as cards below.
+   See docs/themes.md#paper. */
 :root[data-theme="paper"] {
   --ink-rgb: 38, 40, 52;
   --inverse-rgb: 255, 255, 255;
@@ -23,6 +24,15 @@
   --shadow-overlay: 0 24px 60px rgba(60, 50, 30, 0.18);
   --shadow-panel: -16px 0 40px rgba(60, 50, 30, 0.12);
   --shadow-card: 0 1px 2px rgba(60, 50, 30, 0.06), 0 8px 24px rgba(60, 50, 30, 0.06);
+
+  /* A thing lying on the desk, above the cards */
+  --shadow-lifted: 0 1px 2px rgba(60, 50, 30, 0.16), 0 10px 22px rgba(60, 50, 30, 0.16);
+  --font-note: "Shantell Sans", "Figtree", cursive;
+  --sticky: rgb(255, 214, 102);
+  --sticky-fold: rgb(229, 180, 55);
+  --on-sticky: rgb(61, 42, 0);
+  --card-rule: rgb(215, 226, 244);
+  --sun: rgb(224, 145, 42);
 
   /* Side panel: a white card */
   --glass: rgb(255, 253, 249);
@@ -58,4 +68,236 @@
 
   --priority-mark: rgb(255, 241, 194);
   --priority-mark-pad: 0.2em;
+}
+
+/* The scene sits behind the column's content (z-index -1), and in front of
+   its own background */
+:root[data-theme="paper"] .dashboard__main {
+  position: relative;
+  isolation: isolate;
+  gap: 1.4rem;
+}
+:root[data-theme="paper"] .dashboard__main > * {
+  flex-shrink: 0;
+}
+:root[data-theme="paper"] .open-settings {
+  opacity: 1;
+  box-shadow: var(--shadow-card);
+}
+
+/* A sticky note, held by a strip of tape: the next event, urgent email,
+   the shopping list */
+:root[data-theme="paper"] :is(.paper-sticky, .urgent, .plans > .lead-card:nth-child(3)) {
+  position: relative;
+  border: 0;
+  border-radius: 2px 2px 46px 2px / 2px 2px 14px 2px;
+  background: var(--sticky);
+  box-shadow: var(--shadow-lifted);
+  font-family: var(--font-note);
+  font-weight: 500;
+  color: var(--on-sticky);
+}
+:root[data-theme="paper"] :is(.paper-sticky, .urgent, .plans > .lead-card:nth-child(3))::before {
+  content: "";
+  position: absolute;
+  top: -0.85rem;
+  left: calc(50% - 2.4rem);
+  width: 4.8rem;
+  height: 1.7rem;
+  background: rgba(255, 253, 249, 0.72);
+  box-shadow: 0 0 1px rgba(60, 50, 30, 0.3);
+  transform: rotate(-3deg);
+}
+:root[data-theme="paper"] :is(.urgent, .plans > .lead-card:nth-child(3)) :is(.lead-card__label, .urgent__label, .urgent__icon, .urgent__email) {
+  color: var(--on-sticky);
+}
+
+/* Labels as headings */
+:root[data-theme="paper"] :is(.lead-card__label, .feature__label, .urgent__label) {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-100);
+}
+:root[data-theme="paper"] .lead-card__label .iconify {
+  display: none;
+}
+:root[data-theme="paper"] :is(.lead-card, .feature__hero) {
+  padding: 1.35rem 1.6rem;
+  border: 0;
+  box-shadow: var(--shadow-lifted);
+}
+:root[data-theme="paper"] .tomorrow__first {
+  flex-direction: column;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+:root[data-theme="paper"] .tomorrow__time {
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+:root[data-theme="paper"] .tomorrow__rest {
+  border-top: 2px solid var(--accent);
+}
+:root[data-theme="paper"] .tomorrow__weather .iconify {
+  color: var(--sun);
+}
+/* Posters are photos stuck down with a tilt */
+:root[data-theme="paper"] :is(.tonight__poster, .feature__poster, .feature__thumb) {
+  border: 5px solid var(--surface);
+  border-radius: 3px;
+  box-shadow: var(--shadow-lifted);
+  transform: rotate(-3deg);
+}
+:root[data-theme="paper"] .feature__item:nth-child(even) .feature__thumb {
+  transform: rotate(3deg);
+}
+:root[data-theme="paper"] .feature__thumb {
+  border-width: 3px;
+}
+:root[data-theme="paper"] .tonight__poster {
+  width: 7rem;
+}
+:root[data-theme="paper"] .feature__poster {
+  width: 11rem;
+  margin: -2.75rem 1rem 0 0;
+  transform: rotate(4deg);
+}
+:root[data-theme="paper"] :is(.tonight__title, .feature__title) {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+:root[data-theme="paper"] .tonight__title {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+:root[data-theme="paper"] .feature__title {
+  font-size: clamp(2.8rem, 9cqw, 6rem);
+  line-height: 0.95;
+}
+:root[data-theme="paper"] .weather__headline {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="paper"] .weather__slot--now {
+  background: var(--priority-mark);
+}
+:root[data-theme="paper"] .urgent__email {
+  font-size: 1.2rem;
+}
+:root[data-theme="paper"] .dashboard__main > .urgent {
+  margin-top: 0.6rem;
+}
+
+/* News: clippings torn off along the bottom */
+:root[data-theme="paper"] .news-section .divider-label {
+  display: none;
+}
+:root[data-theme="paper"] .news-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 0.9rem 1.1rem;
+  margin: 0;
+  padding: 0 0 0 3.75rem;
+  overflow: visible;
+  mask-image: none;
+}
+:root[data-theme="paper"] .news-item {
+  max-width: none;
+  padding: 0.8rem 1.1rem 1.4rem;
+  background: var(--surface);
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 97% 100%, 93% 90%, 88% 99%, 82% 90%, 76% 100%, 69% 91%, 62% 99%, 55% 90%, 47% 100%, 40% 91%, 33% 99%, 26% 90%, 19% 100%, 12% 91%, 6% 99%, 0 90%);
+  transform: rotate(-0.6deg);
+}
+:root[data-theme="paper"] .news-item:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+:root[data-theme="paper"] .news-item__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+:root[data-theme="paper"] .news-item__meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  color: var(--ink-70);
+}
+
+/* Night: the page is the sky, the hills stand along the bottom */
+:root[data-theme="paper"][data-layout="night"] .dashboard__main {
+  background: rgb(44, 56, 92);
+}
+:root[data-theme="paper"] .night {
+  --ink-100: rgb(250, 243, 226);
+  --ink-90: rgba(250, 243, 226, 0.92);
+  --ink-70: rgba(250, 243, 226, 0.8);
+  --glass: rgba(250, 243, 226, 0.12);
+  --glass-edge: transparent;
+}
+:root[data-theme="paper"] .night__greeting {
+  font-weight: 600;
+}
+:root[data-theme="paper"][data-layout="night"] .open-settings {
+  background: rgba(250, 243, 226, 0.16);
+  color: rgb(250, 243, 226);
+}
+
+/* Lights: sticky notes, a corner folded over when on */
+:root[data-theme="paper"] .control-grid {
+  gap: 0.85rem 0.75rem;
+}
+:root[data-theme="paper"] .light-control {
+  position: relative;
+  border: 0;
+  height: 8rem;
+  aspect-ratio: auto;
+  border-radius: 6px 6px 18px 18px;
+  box-shadow: none;
+}
+:root[data-theme="paper"] .light-control--on {
+  border-radius: 6px 0 18px 18px;
+  /* The corner is cut out, so the panel shows behind the fold */
+  background: linear-gradient(225deg, transparent 1.2rem, var(--tile-on) 1.22rem);
+  box-shadow: none;
+  filter: drop-shadow(0 3px 4px rgba(60, 50, 30, 0.22));
+  transform: rotate(-1.2deg);
+}
+:root[data-theme="paper"] .light-control--on:nth-child(odd) {
+  transform: rotate(1.4deg);
+}
+:root[data-theme="paper"] .light-control--on::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 1.78rem;
+  height: 1.78rem;
+  background: linear-gradient(45deg, var(--sticky-fold) 50%, transparent 50.5%);
+}
+:root[data-theme="paper"] .light-control .light-control__name {
+  font-weight: 700;
+}
+:root[data-theme="paper"] .light-control:not(.light-control--on) :is(.light-control__name, .light-control__icon) {
+  color: var(--ink-70);
+}
+:root[data-theme="paper"] .media-player__name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+@media (width < 48rem) {
+  :root[data-theme="paper"] .feature__poster {
+    width: 7.5rem;
+    margin: 0 0.25rem 0 0;
+    align-self: center;
+  }
+  :root[data-theme="paper"] .news-list {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
 }
