@@ -33,9 +33,13 @@ the same thing every time.
   a day off): `night`. A time earlier than `dayStart` means after midnight.
 
 `stores/layout.ts` runs it on `useDateTime().now`, so SSR and hydration
-agree (the server and the frame must share a time zone, as for the
-greeting). It re-reads `/api/layouts` every 30 minutes and whenever the
-calendar changes, since days off come from calendars.
+agree. The server runs on household time (`server/plugins/timeZone.ts`:
+`TZ` if set, else Australia/Sydney). A browser in another zone would still
+work out a different layout, so the page keeps the one the server rendered
+(`rendered-layout` in the payload) until it has hydrated, then switches.
+Hydrating a different layout leaves parts of both on the page. The store
+re-reads `/api/layouts` every 30 minutes and whenever the calendar changes,
+since days off come from calendars.
 
 "Tomorrow" in the lead sections and the greeting counts from the layout
 day (`useLayoutDate`, `useDayEvents`, `useForecastDay`), so at 1am the

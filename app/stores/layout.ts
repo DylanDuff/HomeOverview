@@ -16,8 +16,14 @@ export const useLayoutStore = defineStore('layout', () => {
   const { data: config, refresh } = request
   if (import.meta.client) setInterval(() => refresh(), POLL_MS)
 
+  // What the server rendered, kept until the page has hydrated. A browser in
+  // another time zone works out a different layout from the same moment, and
+  // hydrating one layout over another's markup leaves both on the page.
+  const rendered = useState<LayoutKey | null>('rendered-layout', () => null)
+  if (import.meta.client) onNuxtReady(() => { rendered.value = null })
+
   const { now } = useDateTime()
-  const scheduled = computed<LayoutKey>(() => layoutAt(new Date(now.value), config.value ?? { schedule: DEFAULT_LAYOUT_SCHEDULE, daysOff: [] }))
+  const scheduled = computed<LayoutKey>(() => rendered.value ?? layoutAt(new Date(now.value), config.value ?? { schedule: DEFAULT_LAYOUT_SCHEDULE, daysOff: [] }))
 
   // `from` is the scheduled layout when it was picked
   const picked = ref<{ key: LayoutKey, from: LayoutKey } | null>(null)
@@ -31,7 +37,10 @@ export const useLayoutStore = defineStore('layout', () => {
 
   return {
     // Awaited once in app.vue so SSR renders the right layout
-    ready: () => request,
+    ready: async () => {
+      await request
+      if (import.meta.server) rendered.value = scheduled.value
+    },
     config,
     scheduled,
     active: computed(() => picked.value?.key ?? scheduled.value),
