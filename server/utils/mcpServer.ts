@@ -7,8 +7,6 @@ import type { Summary } from '#shared/types/summary'
 // Served at /mcp (server/routes/mcp.ts). Reads reuse the dashboard's own API
 // routes, so the agent sees exactly what the screen shows.
 
-const TIMEZONE = 'Australia/Sydney'
-
 interface WeatherEntry {
   dt: number
   pop: number
@@ -20,7 +18,7 @@ const text = mcpText
 const failure = mcpFailure
 
 function localDate(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleDateString('en-CA', { timeZone: TIMEZONE })
+  return new Date(unixSeconds * 1000).toLocaleDateString('en-CA', { timeZone: HOUSEHOLD_TIME_ZONE })
 }
 
 // OpenWeatherMap 3-hourly forecast → now + one line per day
@@ -121,9 +119,9 @@ export async function createMcpServer(): Promise<McpServer> {
     return text({
       now: {
         iso: now.toISOString(),
-        local: now.toLocaleString('en-AU', { timeZone: TIMEZONE, dateStyle: 'full', timeStyle: 'short' }),
-        today: now.toLocaleDateString('en-CA', { timeZone: TIMEZONE }),
-        timezone: TIMEZONE,
+        local: now.toLocaleString('en-AU', { timeZone: HOUSEHOLD_TIME_ZONE, dateStyle: 'full', timeStyle: 'short' }),
+        today: now.toLocaleDateString('en-CA', { timeZone: HOUSEHOLD_TIME_ZONE }),
+        timezone: HOUSEHOLD_TIME_ZONE,
       },
       weather: compactWeather(weather.list),
       calendar: events.map(({ title, start, end, allDay, location, calendarName }) => ({ title, start, end, allDay, location, calendar: calendarName })),
