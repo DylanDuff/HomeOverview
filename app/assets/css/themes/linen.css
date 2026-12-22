@@ -215,6 +215,7 @@
 :root[data-theme="linen"] .urgent {
   background: rgb(240, 222, 205);
   outline-color: var(--clay);
+  color: var(--ink-100);
 }
 :root[data-theme="linen"] .urgent__label {
   color: var(--ink-100);

@@ -209,6 +209,7 @@
   padding: 0 0 0 3.75rem;
   border: 0;
   background: none;
+  color: var(--ink-100);
 }
 :root[data-theme="christmas"] .urgent__label {
   font-family: var(--font-display);
@@ -294,6 +295,7 @@
 }
 
 :root[data-theme="christmas"] .night__time {
+  line-height: 1.2;
   font-family: var(--font-display);
   font-variant-numeric: lining-nums;
   font-weight: 500;
