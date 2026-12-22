@@ -14,7 +14,7 @@ screen, changed from Settings or from Home Assistant (MQTT).
 | `night`   | Night | A luminous clock face with today's events on its rim, dim amber on near-black, Barlow. [Details](#night) |
 | `bauhaus` | Bauhaus | A poster from edge to edge: red, yellow and blue blocks, heavy black rules, Jost, weather as shapes. [Details](#bauhaus) |
 | `gallery` | Gallery | The household background photo full screen (backdrop `photo`), white ink, tinted panel |
-| `christmas` | Christmas | Pine green, cream ink, Playfair Display italic greeting, twinkling garland, falling snow, snowdrift, bauble tiles, holly, countdown to Christmas Day, festive icons |
+| `christmas` | Christmas | An advent calendar and countdown, the summary as a letter, gift tags, lights as baubles, garland, falling snow, Playfair Display. [Details](#christmas) |
 | `hud` | HUD | Film instrument screen: one huge Geist Pixel clock over small all-capitals Geist Mono tables in shared-border cells, its own header, day tape along the top, colours chosen in Settings |
 
 The HTML prototypes these came from: `/mnt/project-files/themes/prototypes/new-themes.html`
@@ -154,11 +154,19 @@ Pieces beyond tokens, all only while the theme is on:
 
 | Piece | Where |
 | ----- | ----- |
-| Garland with twinkling bulbs, snowdrift (dashboard only, so Settings' bottom stays readable) | `ChristmasDecor.vue` (part `decor`); tiles `app/assets/textures/garland*.svg`, `snowdrift.svg` |
-| "9 sleeps till Christmas" (then New Year, then next Christmas) | `ChristmasCountdown.vue` (part `headerBadge`), on `useDateTime().now` |
-| Lights on = gold baubles with a hanger cap, playing media = cranberry bauble | `--tile-on` / `--media-on` gradients, `.light-control--on::before` in `christmas.css` |
+| Garland with twinkling bulbs, snowdrift (dashboard only, so Settings' bottom stays readable) | `christmas/Decor.vue` (part `decor`); tiles `app/assets/textures/garland*.svg`, `snowdrift.svg` |
+| "3 sleeps till Christmas" (then New Year, then next Christmas) | `christmas/Countdown.vue`, worded by `christmasCountdown()` (`app/utils/christmas.ts`) |
+| Weekday: the countdown beside an advent calendar, the summary as an airmail letter, news | `christmas/Morning.vue` (part `main.weekday`), `christmas/Calendar.vue`, `christmas/Door.vue` |
+| Weekday evening: gift tags, and the next four doors with what's on each day | `christmas/Evening.vue` (part `main.weekdayEvening`), `christmas/DoorsLeft.vue` |
+| Header in the other layouts | `christmas/Header.vue` (part `header`) |
+| Cream paper (letter, tags): dark ink steps set again on the element | first rule after the tokens in `christmas.css` |
+| Lights as baubles on strings, brighter with the light; off = clear glass; the TV a cranberry box | `.light-control` rules in `christmas.css` |
 | Holly on the side panel's corner | `.action-items-sidebar::before` in `christmas.css` (`textures/holly.svg`) |
 | Festive icons: star for lights, stars with the moon, a snowflake for snow | `THEME_DETAILS.christmas.icons`, applied by `AppIcon` |
+
+Doors follow the date (`adventDay()`): days gone are open, today's shows the
+next event, the rest are shut. Before December every door is shut, after
+Christmas they're all open, and the evening's row of doors is left out.
 
 The bulbs twinkle by fading two glow layers in turn (opacity only). Like
 the snow they take `--ambient-motion`, so on the frame, in Fast mode and
@@ -327,10 +335,9 @@ component; add a part instead.
 | Part | Replaces | Used by |
 | ---- | -------- | ------- |
 | `decor` | Nothing: decoration around every page, Settings included | Christmas, HUD |
-| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, HUD, Ink, Night |
-| `headerBadge` | Nothing: sits beside the date in `SummaryHeader` | Christmas |
+| `header` | `SummaryHeader`, in every layout but `night` | Bauhaus, Christmas, HUD, Ink, Night |
 | `nightClock` | The time in the `night` layout | Night |
-| `main` | The whole main column, header included, per layout | Bauhaus, Ink and Night (`weekday`) |
+| `main` | The whole main column, header included, per layout | Bauhaus, Ink and Night (`weekday`), Christmas (`weekday`, `weekdayEvening`) |
 
 - `<ThemePart name="…">` renders the current theme's part, or its slot (the
   default) when there isn't one. A theme that lists nothing is the standard

@@ -36,7 +36,7 @@ export const THEME_DETAILS: Record<ThemeId, ThemeDetails> = {
   gallery: { label: 'Gallery', hint: 'Your background photo, full screen, with the dashboard laid over it.' },
   christmas: {
     label: 'Christmas',
-    hint: 'Pine green with a twinkling garland, falling snow, bauble tiles and a countdown to Christmas Day. The lights and snow hold still on the wall frame and in Fast performance mode.',
+    hint: 'An advent calendar that opens a door a day, a countdown to Christmas Day, the lights as baubles, a twinkling garland and falling snow. The lights and snow hold still on the wall frame and in Fast performance mode.',
     font: '/fonts/playfair-display.css',
     icons: {
       'lightbulb': 'star-shine',
