@@ -76,6 +76,7 @@ the dashboard: 455 ms when it was rebuilt, about 120 ms kept alive with
 | `appearance` | `settings/Appearance.vue`     | Theme (household), side panel reveal and performance mode (this screen) |
 | `home-panel` | `settings/HomePanel.vue`      | Household (`/api/ha/panel`) |
 | `panel-pages` | `settings/PanelPages.vue`    | Household (`/api/side-pages`), see [side-panel.md](side-panel.md#pages) |
+| `layouts`    | `settings/Layouts.vue`        | Household (`/api/layouts`), see [layouts.md](layouts.md) |
 | `calendars`  | `settings/Calendars.vue`      | Household (`/api/calendars`) |
 | `email`      | `settings/Email.vue`          | Household (`/api/email/accounts`), see [email.md](email.md) |
 | `media`      | `settings/Media.vue`          | Household (`/api/seerr/config`, `/api/arr/:service/config`), see [arr.md](arr.md) |

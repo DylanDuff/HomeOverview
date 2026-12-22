@@ -16,6 +16,7 @@ export const SOLAR_ICONS = [
   'check-circle',
   'checklist-minimalistic',
   'clapperboard-play',
+  'clock-circle',
   'close',
   'close-circle',
   'cloud',

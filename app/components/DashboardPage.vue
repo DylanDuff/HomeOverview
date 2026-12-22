@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SidePage } from "~/components/SidePager.vue";
 import type { SidePageKey } from "#shared/utils/sidePages";
+import { LAYOUT_DETAILS } from "#shared/utils/layouts";
 
 // The dashboard (route /, pages/index.vue). app.vue renders it outside
 // NuxtPage and only hides it while Settings is open (`shown`), so coming
@@ -15,11 +16,25 @@ const props = defineProps<{ shown: boolean }>()
 const { visibleOrder: pageOrder } = storeToRefs(useSidePagesStore())
 const pages = computed<SidePage<SidePageKey>[]>(() => pageOrder.value.map(key => ({ key, ...SIDE_PAGE_DETAILS[key] })))
 
-// Opens on the first page. If the page in view is hidden (its integration
-// was removed), fall back to the first.
-const activePanel = ref<SidePageKey>(pageOrder.value[0]!)
+// The layout for this time of day (stores/layout.ts) decides what leads the
+// main column and which panel page opens. Docs: docs/layouts.md.
+const { active: layout } = storeToRefs(useLayoutStore())
+// Weekend evenings lead with something to watch, so fall back to the
+// catch-up paragraph until the library has something
+const hasFeature = computed(() => (useArrStore().data?.recent.length ?? 0) > 0)
+
+// The layout's page if the panel shows it, else the first page
+function layoutPage(): SidePageKey {
+  const wanted = LAYOUT_DETAILS[layout.value].panelPage
+  return wanted && pageOrder.value.includes(wanted) ? wanted : pageOrder.value[0]!
+}
+
+// Opens on the layout's page and moves to it when the layout changes. If
+// the page in view is hidden (its integration was removed), fall back.
+const activePanel = ref<SidePageKey>(layoutPage())
+watch(layout, () => { activePanel.value = layoutPage() })
 watch(pageOrder, (keys) => {
-  if (!keys.includes(activePanel.value)) activePanel.value = keys[0]!
+  if (!keys.includes(activePanel.value)) activePanel.value = layoutPage()
 })
 
 // Side panel starts tucked off the right edge with only a strip showing;
@@ -66,7 +81,7 @@ watch(() => props.shown, (shown) => {
   if (shown) return
   if (overview.value) overview.value.scrollTop = 0
   pager.value?.reset()
-  activePanel.value = pageOrder.value[0]!
+  activePanel.value = layoutPage()
 })
 </script>
 
@@ -77,10 +92,33 @@ watch(() => props.shown, (shown) => {
       :class="[`dashboard--${panelMode}`, { 'dashboard--narrow': panelMode === 'resize' && panelOpen, 'dashboard--animated': animated }]"
     >
       <div ref="overview" class="overview-pane dashboard__main gap-10">
-        <SummaryHeader />
-        <HudStatus v-if="theme === 'hud'" />
-        <LatestUpdates />
-        <News />
+        <LeadNightClock v-if="layout === 'night'" />
+        <template v-else>
+          <SummaryHeader />
+          <HudStatus v-if="theme === 'hud'" />
+          <template v-if="layout === 'weekday'">
+            <LatestUpdates />
+            <News />
+          </template>
+          <template v-else-if="layout === 'weekdayEvening'">
+            <div class="lead-row">
+              <LeadTomorrow />
+              <LeadTonight />
+            </div>
+            <LeadUrgentEmails />
+          </template>
+          <template v-else-if="layout === 'weekendDay'">
+            <LeadWeather />
+            <LeadPlans />
+            <LeadUrgentEmails />
+            <News />
+          </template>
+          <template v-else>
+            <LeadFeature v-if="hasFeature" />
+            <LatestUpdates v-else />
+            <LeadUrgentEmails />
+          </template>
+        </template>
       </div>
       <!-- While the panel covers the page, a tap anywhere else closes it and
            does nothing else. Closes on click, not pointerdown, so the tap's
@@ -192,6 +230,13 @@ main {
     --main-padding-right: calc(var(--panel-width) + var(--panel-gap) + var(--page-padding));
     --bleed-right: var(--panel-gap);
   }
+}
+
+/* Two lead cards side by side, stacked when the column is narrow */
+.lead-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.25rem;
 }
 
 /* Transparent tap catcher over the page, just under the panel */
