@@ -9,6 +9,8 @@
   --color-scheme: light;
   --font-display: "Cormorant Garamond", Georgia, serif;
   --display-weight: 500;
+  /* Embroidered weather needs more room than line icons */
+  --weather-icon-scale: 1.45;
 
   /* Threads, wood and the needle */
   --leaf: rgb(125, 143, 105);

@@ -49,8 +49,8 @@ maths for layers whose weight is 0.
   `SOLAR_ICONS` entry's rule is in a stylesheet the server's HTML links, so
   nothing is fetched or inserted when an icon first shows. Each theme links
   only its own icons (`docs/themes.md#theme-icons`): the main stylesheet
-  went from 468 KB with every theme's icons in it to 139 KB, plus 42 KB
-  (HUD), 104 KB (Paper) or 183 KB (Solar).
+  went from 468 KB with every theme's icons in it to 139 KB, plus from 42 KB
+  (HUD) to 195 KB (Linen).
 - **Sky** (`useSkyRenderer.ts`): timer-driven loop, shared fps slots, a
   still moon, canvas sized to the finest visible layer, zero-weight shader
   terms skipped. See CLAUDE.md, Scene Background.

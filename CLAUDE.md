@@ -408,7 +408,9 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   opacity only. Settings > Appearance shows it for photo themes. Details:
   `docs/backdrop.md`.
 - A theme can have its own icons: a collection in `THEME_ICON_SETS`
-  (`app/utils/themeIcons.ts`: Paper = Phosphor, HUD = Pixelarticons) and
+  (`app/utils/themeIcons.ts`: Ink, Paper and Christmas = Phosphor in three
+  weights, Linen = Solar stitched, Night = Tabler, Bauhaus = Material
+  Symbols, HUD = Pixelarticons; Sky and Gallery keep Solar) and
   drawings in `app/assets/icons/<theme>/` (its `weather/` folder only shows
   in weather displays: use `<WeatherIcon>` for conditions). CSS only, from
   `modules/solarIconCss.ts`, one sheet per theme, linked while it's on. Details: `docs/themes.md#theme-icons`.

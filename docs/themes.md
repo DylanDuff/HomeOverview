@@ -406,13 +406,29 @@ components stay as they are. From least to most:
   icon it replaces (after any swap).
 - **Use another collection** for all of them: an entry in `THEME_ICON_SETS`
   (`app/utils/themeIcons.ts`) mapping each Solar name to one in an Iconify
-  package (`@iconify-json/<collection>`, added as a dependency). `styles`
-  names its outline and filled variants. Drawings win over it, and between
-  them they must cover every `SOLAR_ICONS` name.
+  package (`@iconify-json/<collection>`, added as a dependency). Drawings win
+  over it, and between them they must cover every `SOLAR_ICONS` name.
+- **Draw the weather with a component**: `weatherIcon` in `THEME_PARTS`. It
+  gets `condition` and `pod`, and sizes itself in `em`.
+
+Options of a `THEME_ICON_SETS` entry besides `collection`:
+
+| Option | What it does |
+| ------ | ------------ |
+| `icons` | Solar name to collection name. Left out, the names are Solar's own |
+| `styles` | The suffixes of the outline (`rest`), filled (`on`) and, if different, `plain` versions |
+| `plain` | Icons that look the same when on: glyphs, and any without a usable filled version |
+| `stitched` | Dashes the outlines like a running stitch (Solar's 1.5 strokes) |
 
 | Theme | Icons |
 | ----- | ----- |
-| Paper | Phosphor, bold outlines, filled when on. Weather is cut paper, in `icons/paper/weather/` |
+| Sky, Gallery | Solar |
+| Ink | Phosphor light, filled when on. Weather is engraved, in `icons/ink/weather/` |
+| Paper | Phosphor bold, filled when on. Weather is cut paper, in `icons/paper/weather/` |
+| Linen | Solar in running stitch, solid when on. Weather is embroidered, in `icons/linen/weather/` |
+| Night | Tabler, filled when on where it has a filled version. Part cloud, by day and night, is drawn in `icons/night/` |
+| Bauhaus | Material Symbols Sharp, filled when on. Weather is `BauhausShape` (`weatherIcon`), whose yellow turns red on yellow blocks (`--shape-yellow`) |
+| Christmas | Phosphor duotone, filled when on, with plain outline glyphs |
 | HUD | Pixelarticons, to go with Geist Pixel. Rain, storm, snow and part cloud, and the filled on states, are drawn in `icons/hud/` on the same 24 grid (2 units a pixel) |
 
 **Weather only**: drawings in `app/assets/icons/<theme>/weather/` show only
@@ -430,8 +446,9 @@ Rules for drawings:
   for a different on state (lights, tabs).
 - Use a square `viewBox`. An SVG in CSS can't read theme tokens, so colours
   are written out in the file.
-- `AppIcon` sets the size inline. If a drawing needs more room than a line
-  icon, size it in the theme's CSS with `!important` (`paper.css`).
+- If weather drawings need more room than a line icon, set
+  `--weather-icon-scale` in the theme's CSS; it multiplies every
+  `<WeatherIcon>`'s size.
 
 `modules/solarIconCss.ts` turns all of it into CSS at build time: one
 stylesheet for Solar and one per theme with icons of its own, served from

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <mask id="b"><path fill="#fff" stroke="none" d="M-9-9h70v70h-70z"/><path fill="#000" stroke="#000" stroke-width="4" transform="translate(0 12.5) scale(.76)" d="M5.5 43c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/></mask>
+  <g mask="url(#b)">
+    <clipPath id="s"><path d="M22 17.5a7.5 7.5 0 1 0 15.0 0a7.5 7.5 0 1 0 -15.0 0z"/></clipPath>
+    <path clip-path="url(#s)" stroke-width="1.1" d="M30.6 12.4H37.0M31.7 14.8H37.0M32.8 17.2H37.0M33.9 19.6H37.0M35 22H37.0M36.1 24.4H37.0M37.2 26.8H37.0M38.3 29.2H37.0"/>
+    <path d="M22 17.5a7.5 7.5 0 1 0 15.0 0a7.5 7.5 0 1 0 -15.0 0z"/>
+    <path d="M39.6 17.5L46.5 17.5M38.8 21.4L42 22.7M36.6 24.6L41.5 29.5M33.4 26.8L34.7 30M29.5 27.6L29.5 34.5M25.6 26.8L24.3 30M22.4 24.6L17.5 29.5M20.2 21.4L17 22.7M19.4 17.5L12.5 17.5M20.2 13.6L17 12.3M22.4 10.4L17.5 5.5M25.6 8.2L24.3 5M29.5 7.4L29.5 0.5M33.4 8.2L34.7 5M36.6 10.4L41.5 5.5M38.8 13.6L42 12.3"/>
+  </g>
+  <g transform="translate(0 12.5) scale(.76)">
+    <clipPath id="c"><path d="M5.5 43c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/></clipPath>
+    <path clip-path="url(#c)" stroke-width="1.1" d="M24 31H48M19.5 33.6H48M15 36.2H48M10.5 38.8H48M6 41.4H48"/>
+    <path d="M5.5 43c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/>
+  </g>
+</svg>

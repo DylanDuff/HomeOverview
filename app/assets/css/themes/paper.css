@@ -65,6 +65,8 @@
   --calendar-4: rgb(76, 170, 120);
   --calendar-5: rgb(160, 110, 210);
 
+  /* Cut-paper drawings need more room than line icons */
+  --weather-icon-scale: 1.55;
   --priority-mark: rgb(255, 241, 194);
   --priority-mark-pad: 0.2em;
 }
@@ -140,14 +142,6 @@
 }
 :root[data-theme="paper"] .tomorrow__rest {
   border-top: 2px solid var(--accent);
-}
-/* The cut-paper weather icons (assets/icons/paper/weather) need more room than line
-   icons. AppIcon sets its size inline, hence !important */
-:root[data-theme="paper"] .tomorrow__weather .iconify {
-  font-size: 2.25rem !important;
-}
-:root[data-theme="paper"] .weather__slot > .iconify {
-  font-size: 2.75rem !important;
 }
 :root[data-theme="paper"] .weather__pop .iconify {
   font-size: 0.95rem !important;

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round">
+  <clipPath id="m"><path d="M33.1 2a14 14 0 1 0 13.3 18.9a12 12 0 0 1 -13.3 -18.9z"/></clipPath>
+  <g clip-path="url(#m)">
+    <path fill="rgb(196,147,95)" d="M33.1 2a14 14 0 1 0 13.3 18.9a12 12 0 0 1 -13.3 -18.9z"/>
+    <path stroke="rgb(217,164,65)" stroke-width="2.7" d="M19.5 1l-5 30M23.1 1l-5 30M26.7 1l-5 30M30.3 1l-5 30M33.9 1l-5 30M37.5 1l-5 30M41.1 1l-5 30M44.7 1l-5 30M48.3 1l-5 30M51.9 1l-5 30"/>
+  </g>
+  <g transform="translate(0 12.5) scale(.76)">
+    <clipPath id="c"><path d="M5.5 43c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/></clipPath>
+    <g clip-path="url(#c)">
+      <path fill="rgb(111,133,150)" d="M5.5 43c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/>
+      <path stroke="rgb(158,176,188)" stroke-width="2.7" d="M2.5 15l-5 29M6.1 15l-5 29M9.7 15l-5 29M13.3 15l-5 29M16.9 15l-5 29M20.5 15l-5 29M24.1 15l-5 29M27.7 15l-5 29M31.3 15l-5 29M34.9 15l-5 29M38.5 15l-5 29M42.1 15l-5 29M45.7 15l-5 29M49.3 15l-5 29M52.9 15l-5 29M56.5 15l-5 29"/>
+    </g>
+  </g>
+</svg>
