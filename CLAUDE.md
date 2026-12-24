@@ -407,10 +407,11 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `{ kind: 'backdrop' }` update; `PhotoBackdrop.vue` crossfades with
   opacity only. Settings > Appearance shows it for photo themes. Details:
   `docs/backdrop.md`.
-- A theme can draw its own icons: `app/assets/icons/<theme>/<icon>.svg`
-  replaces that Solar icon wherever `AppIcon` shows it (Paper's weather).
-  CSS only, from `modules/solarIconCss.ts`. Details:
-  `docs/themes.md#theme-icons`.
+- A theme can have its own icons: a collection in `THEME_ICON_SETS`
+  (`app/utils/themeIcons.ts`: Paper = Phosphor, HUD = Pixelarticons) and
+  drawings in `app/assets/icons/<theme>/` (its `weather/` folder only shows
+  in weather displays: use `<WeatherIcon>` for conditions). CSS only, from
+  `modules/solarIconCss.ts`. Details: `docs/themes.md#theme-icons`.
 - Household-wide, not per device: Nitro `config` mount via
   `server/utils/themeConfig.ts` (`getTheme`/`setTheme`, used by MQTT too),
   `GET/PUT /api/theme`, live `{ kind: 'theme' }` update, `useThemeStore()`
@@ -442,7 +443,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   Browse names at https://icon-sets.iconify.design/solar/.
   `modules/solarIconCss.ts` writes every entry's CSS into the page
   stylesheet; that CSS is what draws the icon, so an unlisted name draws
-  nothing. `@nuxt/icon` isn't a module any more (its runtime fetched and
+  nothing. It also needs a stand-in in every `THEME_ICON_SETS` entry.
+  `@nuxt/icon` isn't a module any more (its runtime fetched and
   styled icons on first render); the package stays installed only for
   `@iconify/utils`.
 

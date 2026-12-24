@@ -22,7 +22,7 @@ const { current, today, upcoming } = useForecast()
       <ul class="christmas-morning__days">
         <li v-for="day in upcoming.slice(0, 4)" :key="day.key" class="christmas-morning__day">
           {{ day.label }}
-          <AppIcon :name="conditionIcon(day.condition, day.pod)" :size="22" />
+          <WeatherIcon :condition="day.condition" :pod="day.pod" :size="22" />
           <strong>{{ day.high }}°</strong>
         </li>
       </ul>

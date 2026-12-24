@@ -10,7 +10,7 @@ const { upcoming } = useForecast()
       <tbody>
         <tr v-for="day in upcoming.slice(0, 5)" :key="day.key">
           <th scope="row">{{ day.label }}</th>
-          <td><AppIcon :name="conditionIcon(day.condition, day.pod)" :size="22" /></td>
+          <td><WeatherIcon :condition="day.condition" :pod="day.pod" :size="22" /></td>
           <td class="ink-forecast__rain">{{ day.pop >= 30 ? `${day.pop}% rain` : day.condition.main.toLowerCase() }}</td>
           <td>{{ day.high }}°</td>
           <td class="ink-forecast__low">{{ day.low }}°</td>

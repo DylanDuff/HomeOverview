@@ -26,7 +26,7 @@ in the project's shared files.
 | --------------------------------------- | -------------------------------------- |
 | Theme ids, `ThemeId`, `isThemeId()`     | `shared/types/theme.ts`                |
 | Label, hint, extra font, icon swaps per theme | `app/utils/themes.ts` (`THEME_DETAILS`) |
-| A theme's own icon drawings | `app/assets/icons/<id>/`, turned into CSS by `modules/solarIconCss.ts`. [Details](#theme-icons) |
+| A theme's own icons | `THEME_ICON_SETS` (`app/utils/themeIcons.ts`) and `app/assets/icons/<id>/`, turned into CSS by `modules/solarIconCss.ts`. [Details](#theme-icons) |
 | Components a theme supplies itself (header, decoration, main column) | `app/utils/themeParts.ts` (`THEME_PARTS`), rendered by `ThemePart.vue` |
 | Backdrop per theme (`sky` / `photo` / `none`), `themeBackdrop()` | `shared/types/theme.ts` |
 | Default tokens                          | `app/assets/css/main.css` (`:root`)    |
@@ -296,7 +296,7 @@ Things made of paper on a warm desk. Figtree stays the body font; anything
 | Time and greeting over the landscape | `paper/Header.vue` (part `header`) |
 | Weekday: tear-off calendar, summary on a ruled index card, next event on a sticky note, the week, then the news | `paper/Desk.vue` (part `main.weekday`) |
 | Night: the time, with the hills behind | `paper/NightClock.vue` (part `nightClock`) |
-| Cut-paper weather icons (their sun is yellow, not the landscape's coral) | `app/assets/icons/paper/` ([Theme icons](#theme-icons)), sized up in `paper.css` |
+| Cut-paper weather icons (their sun is yellow, not the landscape's coral) | `app/assets/icons/paper/weather/` ([Theme icons](#theme-icons)), sized up in `paper.css` |
 | Taped notes, tilted posters, news clippings, lights as folded sticky notes | `paper.css` |
 
 The scene is absolutely positioned at `z-index: -1` in the main column, so
@@ -396,35 +396,47 @@ component; add a part instead.
 
 ## Theme icons
 
-Every theme gets the Solar icons through `<AppIcon>`. A theme can change
-them two ways, and components stay as they are:
+Every icon on the page (header, side panel, lists, dialogs, Settings) is an
+`<AppIcon>` named after a Solar icon. A theme can change what's drawn, and
+components stay as they are. From least to most:
 
 - **Swap** one Solar icon for another: `icons` in its `THEME_DETAILS` entry
   (Christmas: a star for lights). Both names must be in `SOLAR_ICONS`.
-- **Draw its own**: `app/assets/icons/<theme>/<icon>.svg`, named after the
-  Solar icon it replaces (after any swap). Icons without a file stay Solar,
-  so a set can be as small as the weather (Paper).
+- **Draw some**: `app/assets/icons/<theme>/<icon>.svg`, named after the Solar
+  icon it replaces (after any swap).
+- **Use another collection** for all of them: an entry in `THEME_ICON_SETS`
+  (`app/utils/themeIcons.ts`) mapping each Solar name to one in an Iconify
+  package (`@iconify-json/<collection>`, added as a dependency). `styles`
+  names its outline and filled variants. Drawings win over it, and between
+  them they must cover every `SOLAR_ICONS` name.
+
+| Theme | Icons |
+| ----- | ----- |
+| Paper | Phosphor, bold outlines, filled when on. Weather is cut paper, in `icons/paper/weather/` |
+| HUD | Pixelarticons, to go with Geist Pixel. Rain, storm, snow and part cloud, and the filled on states, are drawn in `icons/hud/` on the same 24 grid (2 units a pixel) |
+
+**Weather only**: drawings in `app/assets/icons/<theme>/weather/` show only
+in weather displays, so Paper's coloured `wind` isn't on a fan's tile. Those
+are icons with `AppIcon`'s `weather` prop, which `<WeatherIcon :condition
+:pod>` sets; always use it for conditions. The names are the ones
+`conditionIcon()` (`useForecast.ts`) returns, plus `waterdrop`.
 
 Rules for drawings:
 
-- A drawing with colours is painted as it is, and the text colour no longer
-  affects it. One that uses `currentColor` anywhere is a mask in the text
-  colour, like Solar icons.
+- One that uses `currentColor` anywhere is a mask in the text colour, like
+  Solar icons. Otherwise it's painted with its own colours, and the text
+  colour no longer affects it.
 - `<icon>.svg` covers the default and `bold` styles. Add `<icon>-bold.svg`
-  for a different on state; a single-colour icon that shows on and off
-  (lights, tabs) needs it.
+  for a different on state (lights, tabs).
 - Use a square `viewBox`. An SVG in CSS can't read theme tokens, so colours
   are written out in the file.
 - `AppIcon` sets the size inline. If a drawing needs more room than a line
   icon, size it in the theme's CSS with `!important` (`paper.css`).
-- They apply everywhere the icon shows, Settings and device tiles included
-  (`wind` is also the fan), so keep the icon's meaning.
 
 `modules/solarIconCss.ts` writes them into the page's stylesheet as
 `:root[data-theme="<id>"]` rules, so nothing is fetched or run when the theme
-changes. The build fails on a folder that isn't a theme or a file that isn't
-in `SOLAR_ICONS`. The weather icons are the ones `conditionIcon()`
-(`useForecast.ts`) returns, plus `waterdrop`.
+changes. The build fails on a folder that isn't a theme, a file or mapping
+that names no icon, or a collection that leaves one out.
 
 ## Adding a theme
 
@@ -435,7 +447,7 @@ in `SOLAR_ICONS`. The weather icons are the ones `conditionIcon()`
 4. Create `app/assets/css/themes/<id>.css` with a
    `:root[data-theme="<id>"] { … }` block overriding the tokens it changes.
    `nuxt.config.ts` loads `themes/<id>.css` for every id in `THEMES`.
-5. Optional: its own icons in `app/assets/icons/<id>/` ([Theme icons](#theme-icons)).
+5. Optional: its own icons ([Theme icons](#theme-icons)).
 6. Check it in a production build (`pnpm build && pnpm start`): Settings,
    side panel (all four tabs, lights on and off), brightness slider and
    swatches, climate overlay, Settings > Home panel, link

@@ -8,8 +8,8 @@ export interface ThemeDetails {
   // loaded only while the theme is on
   font?: string
   // Icons this theme swaps for its own (AppIcon applies it), e.g. a star
-  // for lights in Christmas. Both names must be in SOLAR_ICONS. To draw
-  // icons of its own instead, add app/assets/icons/<theme>/<icon>.svg
+  // for lights in Christmas. Both names must be in SOLAR_ICONS. For
+  // a whole set of its own see THEME_ICON_SETS and app/assets/icons/
   // (docs/themes.md#theme-icons)
   icons?: Partial<Record<SolarIconName, SolarIconName>>
 }

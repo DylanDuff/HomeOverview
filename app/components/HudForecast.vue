@@ -18,7 +18,7 @@ const rows = computed(() => {
   <ul class="hud-forecast">
     <li v-for="day in rows" :key="day.key" class="hud-forecast__day">
       <span class="hud-forecast__label">{{ day.label }}</span>
-      <AppIcon :name="conditionIcon(day.condition, day.pod)" :size="18" />
+      <WeatherIcon :condition="day.condition" :pod="day.pod" :size="18" />
       <span class="hud-forecast__label">{{ day.low }}°</span>
       <span class="hud-forecast__scale"><span class="hud-forecast__bar" :style="day.bar" /></span>
       <span>{{ day.high }}°</span>

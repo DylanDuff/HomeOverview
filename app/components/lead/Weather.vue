@@ -31,10 +31,10 @@ const headline = computed(() => {
     <ol class="weather__slots">
       <li v-for="(entry, index) in slots" :key="entry.dt" class="weather__slot" :class="{ 'weather__slot--now': index === 0 }">
         <span class="weather__time">{{ index === 0 ? 'Now' : shortTime(new Date(entry.dt * 1000)) }}</span>
-        <AppIcon :name="conditionIcon(entry.weather[0]!, entry.sys.pod)" :size="28" />
+        <WeatherIcon :condition="entry.weather[0]!" :pod="entry.sys.pod" :size="28" />
         <span class="weather__temp">{{ Math.round(entry.main.temp) }}°</span>
         <span class="weather__pop" :class="{ 'weather__pop--none': entry.pop < 0.1 }">
-          <AppIcon name="waterdrop" :size="12" />{{ Math.round(entry.pop * 100) }}%
+          <AppIcon name="waterdrop" weather :size="12" />{{ Math.round(entry.pop * 100) }}%
         </span>
       </li>
     </ol>

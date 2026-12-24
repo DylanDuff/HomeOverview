@@ -26,7 +26,7 @@ const full = computed(() => props.layout === 'weekday')
     <ul v-if="full" class="linen-header__days">
       <li v-for="day in upcoming.slice(0, 5)" :key="day.key" class="linen-header__day">
         <span class="linen-header__label">{{ day.label }}</span>
-        <AppIcon :name="conditionIcon(day.condition, day.pod)" :size="26" />
+        <WeatherIcon :condition="day.condition" :pod="day.pod" :size="26" />
         <strong>{{ day.high }}°</strong>
         <span class="linen-header__low">{{ day.low }}°</span>
       </li>

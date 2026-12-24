@@ -9,8 +9,11 @@ const props = withDefaults(
     name: SolarIconName
     size?: number
     bold?: boolean
+    // Part of a weather display, where a theme may draw the icon differently
+    // from the rest of its set (Paper). WeatherIcon sets it
+    weather?: boolean
   }>(),
-  { size: 16, bold: false },
+  { size: 16, bold: false, weather: false },
 )
 
 // Every SOLAR_ICONS rule (both styles) is already in the page's CSS
@@ -21,8 +24,8 @@ const props = withDefaults(
 // and ~40 KB of client code. Docs: docs/performance.md.
 // A theme may swap some icons for its own (THEME_DETAILS icons, e.g. a
 // star for lights in Christmas). The theme is SSR'd, so this matches on
-// hydration. A theme's own drawings (app/assets/icons/<theme>/) need nothing
-// here: CSS puts them in place of the Solar ones. Docs: docs/themes.md#theme-icons.
+// hydration. A theme's own set (THEME_ICON_SETS, app/assets/icons/<theme>/)
+// needs nothing here: CSS puts it in place of the Solar one. Docs: docs/themes.md#theme-icons.
 const themeStore = useThemeStore()
 const iconClass = computed(() => {
   const name = themeStore.details.icons?.[props.name] ?? props.name
@@ -31,5 +34,5 @@ const iconClass = computed(() => {
 </script>
 
 <template>
-  <span :class="['iconify', iconClass]" aria-hidden="true" :style="{ fontSize: `${props.size}px` }" />
+  <span :class="['iconify', iconClass, { 'weather-icon': props.weather }]" aria-hidden="true" :style="{ fontSize: `${props.size}px` }" />
 </template>
