@@ -67,22 +67,26 @@ function collectionSvg(find: FindIcon, collection: string, name: string): string
 const solarRules = (find: FindIcon) => SOLAR_ICONS.flatMap(name => STYLES.map(style =>
   `:where(${iconSelector(name, style)}){--svg:${dataUrl(collectionSvg(find, SOLAR, `${name}-${style}`))}}`))
 
+// Solar's outlines are 1.5 wide on a 24 grid: thicker thread, and gaps the
+// round ends leave visible
+const stitch = (svg: string) => svg.replaceAll('stroke-width="1.5"', 'stroke-width="1.9" stroke-dasharray="2.2 2.9"')
+
 // A theme's whole collection (THEME_ICON_SETS). Every Solar icon needs a
 // stand-in, so a new one can't show up in the wrong style unnoticed
 function collectionRules(theme: string, set: ThemeIconSet, find: FindIcon): string[] {
   return SOLAR_ICONS.flatMap((name) => {
-    const icon = set.icons[name]
+    const icon = set.icons ? set.icons[name] : name
     if (!icon) {
       if (existsSync(`${DRAWINGS}${theme}/${name}.svg`)) return []
       throw new Error(`[solar-icon-css] THEME_ICON_SETS.${theme} has nothing for ${name}`)
     }
-    const { rest, on } = typeof icon === 'string'
-      ? { rest: `${icon}${set.styles?.rest ?? ''}`, on: `${icon}${set.styles?.on ?? ''}` }
-      : icon
-    const svg = (id: string) => collectionSvg(find, set.collection, id)
-    return rest === on
-      ? [themeRule(theme, name, STYLES, svg(rest))]
-      : [themeRule(theme, name, ['linear'], svg(rest)), themeRule(theme, name, ['bold'], svg(on))]
+    const svg = (style = '') => collectionSvg(find, set.collection, `${icon}${style}`)
+    if (!set.styles || set.plain?.includes(name)) {
+      return [themeRule(theme, name, STYLES, svg(set.styles?.plain ?? set.styles?.rest))]
+    }
+    const rest = svg(set.styles.rest)
+    const on = svg(set.styles.on)
+    return [themeRule(theme, name, ['linear'], set.stitched ? stitch(rest) : rest), themeRule(theme, name, ['bold'], on)]
   })
 }
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round">
+  <clipPath id="c"><path d="M5.5 29c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/></clipPath>
+  <g clip-path="url(#c)">
+    <path fill="rgb(84,104,120)" d="M5.5 29c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/>
+    <path stroke="rgb(111,133,150)" stroke-width="2.7" d="M2.5 1l-5 29M6.1 1l-5 29M9.7 1l-5 29M13.3 1l-5 29M16.9 1l-5 29M20.5 1l-5 29M24.1 1l-5 29M27.7 1l-5 29M31.3 1l-5 29M34.9 1l-5 29M38.5 1l-5 29M42.1 1l-5 29M45.7 1l-5 29M49.3 1l-5 29M52.9 1l-5 29M56.5 1l-5 29"/>
+  </g>
+  <path stroke="rgb(217,164,65)" d="M27 32l-6 6M21 38h7M28 38l-7 8"/>
+</svg>

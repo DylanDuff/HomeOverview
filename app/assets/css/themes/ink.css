@@ -5,6 +5,9 @@
    the other layouts are the default sections, set as columns below. See
    docs/themes.md#ink. */
 :root[data-theme="ink"] {
+  /* Engraved weather needs more room than line icons */
+  --weather-icon-scale: 1.45;
+
   --ink-rgb: 44, 41, 37;
 
   --font-body: "Newsreader", Georgia, serif;

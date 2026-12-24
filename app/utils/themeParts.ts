@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { LazyBauhausHeader, LazyBauhausPoster, LazyChristmasDecor, LazyChristmasEvening, LazyChristmasHeader, LazyChristmasMorning, LazyHudDecor, LazyHudHeader, LazyInkFrontPage, LazyInkHeader, LazyNightDesk, LazyLinenHeader, LazyLinenMorning, LazyNightDial, LazyNightHeader, LazyPaperDesk, LazyPaperHeader, LazyPaperNightClock } from '#components'
+import { LazyBauhausHeader, LazyBauhausPoster, LazyBauhausShape, LazyChristmasDecor, LazyChristmasEvening, LazyChristmasHeader, LazyChristmasMorning, LazyHudDecor, LazyHudHeader, LazyInkFrontPage, LazyInkHeader, LazyNightDesk, LazyLinenHeader, LazyLinenMorning, LazyNightDial, LazyNightHeader, LazyPaperDesk, LazyPaperHeader, LazyPaperNightClock } from '#components'
 import type { LayoutKey } from '#shared/utils/layouts'
 import type { ThemeId } from '#shared/types/theme'
 
@@ -19,6 +19,9 @@ export interface ThemeParts {
   header?: Component
   // In place of the time in the night layout (LeadNightClock)
   nightClock?: Component
+  // In place of the icon in WeatherIcon. Gets `condition` and `pod` instead
+  // of a layout, and is sized by font-size
+  weatherIcon?: Component
   // The whole main column, header included, for the layouts listed
   main?: Partial<Record<LayoutKey, Component>>
 }
@@ -32,7 +35,7 @@ export const THEME_PARTS: Partial<Record<ThemeId, ThemeParts>> = {
     header: LazyChristmasHeader,
     main: { weekday: LazyChristmasMorning, weekdayEvening: LazyChristmasEvening },
   },
-  bauhaus: { header: LazyBauhausHeader, main: { weekday: LazyBauhausPoster } },
+  bauhaus: { header: LazyBauhausHeader, main: { weekday: LazyBauhausPoster }, weatherIcon: LazyBauhausShape },
   ink: { header: LazyInkHeader, main: { weekday: LazyInkFrontPage } },
   linen: { header: LazyLinenHeader, main: { weekday: LazyLinenMorning } },
   night: { header: LazyNightHeader, main: { weekday: LazyNightDesk }, nightClock: LazyNightDial },

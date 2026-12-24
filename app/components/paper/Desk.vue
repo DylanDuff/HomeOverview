@@ -39,7 +39,7 @@ const day = computed(() => Number.parseInt(formattedDate.value.split(' ')[1] ?? 
   </div>
   <ul v-if="upcoming.length" class="paper-week">
     <li v-for="entry in upcoming.slice(0, 5)" :key="entry.key" class="paper-week__day">
-      <WeatherIcon :condition="entry.condition" :pod="entry.pod" :size="38" />
+      <WeatherIcon :condition="entry.condition" :pod="entry.pod" :size="25" />
       <strong class="paper-week__label">{{ entry.label }}</strong>
       <span>{{ entry.high }}° <span class="paper-week__low">{{ entry.low }}°</span></span>
     </li>

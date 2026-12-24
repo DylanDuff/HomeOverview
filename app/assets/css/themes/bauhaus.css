@@ -15,6 +15,7 @@
   --display-tracking: -0.02em;
   --rule: rgb(17, 17, 17);
   --rule-width: 3px;
+  --weather-icon-scale: 1.5;
 
   --radius-sm: 0;
   --radius-lg: 0;
@@ -193,6 +194,7 @@
   color: var(--ink-100);
 }
 :root[data-theme="bauhaus"] :is(.tomorrow, .plans > .lead-card:nth-child(2)) {
+  --shape-yellow: var(--poster-red);
   background: var(--poster-yellow);
 }
 :root[data-theme="bauhaus"] .tomorrow__first {
@@ -212,9 +214,6 @@
 :root[data-theme="bauhaus"] :is(.tomorrow__weather, .tomorrow__rest, .tonight__meta, .tv-button__playing, .plans__items, .feature__detail) {
   font-size: 1.35rem;
   color: var(--ink-100);
-}
-:root[data-theme="bauhaus"] .tomorrow__weather .iconify {
-  display: none;
 }
 @container (width < 42rem) {
   :root[data-theme="bauhaus"] .tomorrow__time {
@@ -312,6 +311,7 @@
   border-left: var(--rule-line);
 }
 :root[data-theme="bauhaus"] .weather__slot--now {
+  --shape-yellow: var(--poster-red);
   background: var(--poster-yellow);
 }
 :root[data-theme="bauhaus"] .weather__temp {

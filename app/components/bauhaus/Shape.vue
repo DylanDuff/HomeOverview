@@ -2,7 +2,8 @@
 import type { WeatherCondition } from '~/stores/weather'
 
 // The weather cut out of circles, half circles, bars and triangles.
-// Colours are bauhaus.css's --poster-* tokens.
+// Colours are bauhaus.css's --poster-* tokens; --shape-yellow stands in for
+// the yellow on a yellow block.
 const props = defineProps<{ condition: WeatherCondition, pod: 'd' | 'n' }>()
 
 const kind = computed(() => {
@@ -43,8 +44,15 @@ const kind = computed(() => {
 </template>
 
 <style scoped>
+/* As a WeatherIcon, among text */
+.weather-icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+
 .yellow {
-  fill: var(--poster-yellow);
+  fill: var(--shape-yellow, var(--poster-yellow));
 }
 
 .blue {
