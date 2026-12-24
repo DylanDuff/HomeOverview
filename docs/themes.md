@@ -296,7 +296,7 @@ Things made of paper on a warm desk. Figtree stays the body font; anything
 | Time and greeting over the landscape | `paper/Header.vue` (part `header`) |
 | Weekday: tear-off calendar, summary on a ruled index card, next event on a sticky note, the week, then the news | `paper/Desk.vue` (part `main.weekday`) |
 | Night: the time, with the hills behind | `paper/NightClock.vue` (part `nightClock`) |
-| Cut-paper weather icons, in the landscape's colours | `app/assets/icons/paper/` ([Theme icons](#theme-icons)), sized up in `paper.css` |
+| Cut-paper weather icons (their sun is yellow, not the landscape's coral) | `app/assets/icons/paper/` ([Theme icons](#theme-icons)), sized up in `paper.css` |
 | Taped notes, tilted posters, news clippings, lights as folded sticky notes | `paper.css` |
 
 The scene is absolutely positioned at `z-index: -1` in the main column, so

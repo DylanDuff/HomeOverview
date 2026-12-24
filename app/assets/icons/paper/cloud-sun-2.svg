@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <path fill="rgb(60,50,30)" fill-opacity=".22" d="M13.5 17.5a16 16 0 1 0 32 0a16 16 0 1 0 -32 0z" transform="translate(0 1.6)"/>
-  <path fill="rgb(255,206,92)" d="M13.5 17.5a16 16 0 1 0 32 0a16 16 0 1 0 -32 0z"/>
+  <path fill="rgb(255,220,112)" d="M13.5 17.5a16 16 0 1 0 32 0a16 16 0 1 0 -32 0z"/>
   <path fill="rgb(60,50,30)" fill-opacity=".22" d="M20.0 17.5a9.5 9.5 0 1 0 19.0 0a9.5 9.5 0 1 0 -19.0 0z" transform="translate(0 1.6)"/>
-  <path fill="rgb(239,106,76)" d="M20.0 17.5a9.5 9.5 0 1 0 19.0 0a9.5 9.5 0 1 0 -19.0 0z"/>
+  <path fill="rgb(251,186,30)" d="M20.0 17.5a9.5 9.5 0 1 0 19.0 0a9.5 9.5 0 1 0 -19.0 0z"/>
   <g transform="translate(0 10.5) scale(.8)">
     <path fill="rgb(60,50,30)" fill-opacity=".22" d="M5.5 43c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z" transform="translate(0 1.6)"/>
     <path fill="rgb(184,212,232)" d="M5.5 43c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/>
