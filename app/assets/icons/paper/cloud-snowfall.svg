@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <path fill="rgb(60,50,30)" fill-opacity=".22" d="M5.5 30c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z" transform="translate(0 1.6)"/>
+  <path fill="rgb(184,212,232)" d="M5.5 30c-6-9 1-18 10-15 2-13 21-14 24-1 8.5-2 10 10 4.5 16z"/>
+  <path fill="rgb(60,50,30)" fill-opacity=".22" d="M10 37a3 3 0 1 0 6 0a3 3 0 1 0-6 0zM22 42a3 3 0 1 0 6 0a3 3 0 1 0-6 0zM34 37a3 3 0 1 0 6 0a3 3 0 1 0-6 0z" transform="translate(0 1)"/>
+  <path fill="rgb(136,170,206)" d="M10 37a3 3 0 1 0 6 0a3 3 0 1 0-6 0zM22 42a3 3 0 1 0 6 0a3 3 0 1 0-6 0zM34 37a3 3 0 1 0 6 0a3 3 0 1 0-6 0z"/>
+</svg>

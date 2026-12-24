@@ -32,7 +32,6 @@
   --sticky-fold: rgb(229, 180, 55);
   --on-sticky: rgb(61, 42, 0);
   --card-rule: rgb(215, 226, 244);
-  --sun: rgb(224, 145, 42);
 
   /* Side panel: a white card */
   --glass: rgb(255, 253, 249);
@@ -142,8 +141,16 @@
 :root[data-theme="paper"] .tomorrow__rest {
   border-top: 2px solid var(--accent);
 }
+/* The cut-paper weather icons (assets/icons/paper) need more room than line
+   icons. AppIcon sets its size inline, hence !important */
 :root[data-theme="paper"] .tomorrow__weather .iconify {
-  color: var(--sun);
+  font-size: 2.25rem !important;
+}
+:root[data-theme="paper"] .weather__slot > .iconify {
+  font-size: 2.75rem !important;
+}
+:root[data-theme="paper"] .weather__pop .iconify {
+  font-size: 0.95rem !important;
 }
 /* Posters are photos stuck down with a tilt */
 :root[data-theme="paper"] :is(.tonight__poster, .feature__poster, .feature__thumb) {

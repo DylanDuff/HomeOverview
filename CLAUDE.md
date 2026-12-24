@@ -407,6 +407,10 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   `{ kind: 'backdrop' }` update; `PhotoBackdrop.vue` crossfades with
   opacity only. Settings > Appearance shows it for photo themes. Details:
   `docs/backdrop.md`.
+- A theme can draw its own icons: `app/assets/icons/<theme>/<icon>.svg`
+  replaces that Solar icon wherever `AppIcon` shows it (Paper's weather).
+  CSS only, from `modules/solarIconCss.ts`. Details:
+  `docs/themes.md#theme-icons`.
 - Household-wide, not per device: Nitro `config` mount via
   `server/utils/themeConfig.ts` (`getTheme`/`setTheme`, used by MQTT too),
   `GET/PUT /api/theme`, live `{ kind: 'theme' }` update, `useThemeStore()`

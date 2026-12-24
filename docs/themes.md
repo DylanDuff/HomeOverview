@@ -26,6 +26,7 @@ in the project's shared files.
 | --------------------------------------- | -------------------------------------- |
 | Theme ids, `ThemeId`, `isThemeId()`     | `shared/types/theme.ts`                |
 | Label, hint, extra font, icon swaps per theme | `app/utils/themes.ts` (`THEME_DETAILS`) |
+| A theme's own icon drawings | `app/assets/icons/<id>/`, turned into CSS by `modules/solarIconCss.ts`. [Details](#theme-icons) |
 | Components a theme supplies itself (header, decoration, main column) | `app/utils/themeParts.ts` (`THEME_PARTS`), rendered by `ThemePart.vue` |
 | Backdrop per theme (`sky` / `photo` / `none`), `themeBackdrop()` | `shared/types/theme.ts` |
 | Default tokens                          | `app/assets/css/main.css` (`:root`)    |
@@ -172,10 +173,6 @@ The bulbs twinkle by fading two glow layers in turn (opacity only). Like
 the snow they take `--ambient-motion`, so on the frame, in Fast mode and
 under reduced motion they stay lit and still.
 
-Icon swaps apply everywhere an icon shows (Settings included), so only map
-icons whose meaning survives the swap. Both names must be in
-`SOLAR_ICONS`.
-
 #### Snow
 
 Two pre-rendered tiles, `app/assets/textures/snow-far.png` (384px, small
@@ -299,6 +296,7 @@ Things made of paper on a warm desk. Figtree stays the body font; anything
 | Time and greeting over the landscape | `paper/Header.vue` (part `header`) |
 | Weekday: tear-off calendar, summary on a ruled index card, next event on a sticky note, the week, then the news | `paper/Desk.vue` (part `main.weekday`) |
 | Night: the time, with the hills behind | `paper/NightClock.vue` (part `nightClock`) |
+| Cut-paper weather icons, in the landscape's colours | `app/assets/icons/paper/` ([Theme icons](#theme-icons)), sized up in `paper.css` |
 | Taped notes, tilted posters, news clippings, lights as folded sticky notes | `paper.css` |
 
 The scene is absolutely positioned at `z-index: -1` in the main column, so
@@ -396,6 +394,38 @@ component; add a part instead.
 - To let themes replace something else, add its name to `ThemeParts` and wrap
   the default in `<ThemePart>`.
 
+## Theme icons
+
+Every theme gets the Solar icons through `<AppIcon>`. A theme can change
+them two ways, and components stay as they are:
+
+- **Swap** one Solar icon for another: `icons` in its `THEME_DETAILS` entry
+  (Christmas: a star for lights). Both names must be in `SOLAR_ICONS`.
+- **Draw its own**: `app/assets/icons/<theme>/<icon>.svg`, named after the
+  Solar icon it replaces (after any swap). Icons without a file stay Solar,
+  so a set can be as small as the weather (Paper).
+
+Rules for drawings:
+
+- A drawing with colours is painted as it is, and the text colour no longer
+  affects it. One that uses `currentColor` anywhere is a mask in the text
+  colour, like Solar icons.
+- `<icon>.svg` covers the default and `bold` styles. Add `<icon>-bold.svg`
+  for a different on state; a single-colour icon that shows on and off
+  (lights, tabs) needs it.
+- Use a square `viewBox`. An SVG in CSS can't read theme tokens, so colours
+  are written out in the file.
+- `AppIcon` sets the size inline. If a drawing needs more room than a line
+  icon, size it in the theme's CSS with `!important` (`paper.css`).
+- They apply everywhere the icon shows, Settings and device tiles included
+  (`wind` is also the fan), so keep the icon's meaning.
+
+`modules/solarIconCss.ts` writes them into the page's stylesheet as
+`:root[data-theme="<id>"]` rules, so nothing is fetched or run when the theme
+changes. The build fails on a folder that isn't a theme or a file that isn't
+in `SOLAR_ICONS`. The weather icons are the ones `conditionIcon()`
+(`useForecast.ts`) returns, plus `waterdrop`.
+
 ## Adding a theme
 
 1. Add the id to `THEMES` in `shared/types/theme.ts`.
@@ -405,7 +435,8 @@ component; add a part instead.
 4. Create `app/assets/css/themes/<id>.css` with a
    `:root[data-theme="<id>"] { … }` block overriding the tokens it changes.
    `nuxt.config.ts` loads `themes/<id>.css` for every id in `THEMES`.
-5. Check it in a production build (`pnpm build && pnpm start`): Settings,
+5. Optional: its own icons in `app/assets/icons/<id>/` ([Theme icons](#theme-icons)).
+6. Check it in a production build (`pnpm build && pnpm start`): Settings,
    side panel (all four tabs, lights on and off), brightness slider and
    swatches, climate overlay, Settings > Home panel, link
    popover.
