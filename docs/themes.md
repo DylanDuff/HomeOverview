@@ -433,10 +433,18 @@ Rules for drawings:
 - `AppIcon` sets the size inline. If a drawing needs more room than a line
   icon, size it in the theme's CSS with `!important` (`paper.css`).
 
-`modules/solarIconCss.ts` writes them into the page's stylesheet as
-`:root[data-theme="<id>"]` rules, so nothing is fetched or run when the theme
-changes. The build fails on a folder that isn't a theme, a file or mapping
-that names no icon, or a collection that leaves one out.
+`modules/solarIconCss.ts` turns all of it into CSS at build time: one
+stylesheet for Solar and one per theme with icons of its own, served from
+`/theme-icons/` with a hash in the name. `app.vue` links only the current
+theme's (`#build/theme-icon-sheets`), in the server's HTML, so the first
+paint has it and a page never loads another theme's. A collection replaces
+Solar's sheet; swaps and drawings alone sit on top of it. They aren't Vite
+assets because Nuxt preloads those on every page.
+
+Changing theme on an open page swaps the links; icons are blank for the
+moment the new sheet takes to load. The build fails on a folder that isn't a
+theme, a file or mapping that names no icon, or a collection that leaves one
+out.
 
 ## Adding a theme
 

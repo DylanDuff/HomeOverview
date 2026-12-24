@@ -1,12 +1,23 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { addTemplate, defineNuxtModule, resolveModule, updateTemplates } from 'nuxt/kit'
 import { SOLAR_ICONS } from '../app/utils/solarIcons'
 import { THEME_ICON_SETS, type ThemeIconSet } from '../app/utils/themeIcons'
 import { THEMES } from '../shared/types/theme'
 
-const TEMPLATE = 'solar-icons.css'
 const STYLES = ['linear', 'bold'] as const
+const SOLAR = 'solar'
+const URL_TEMPLATE = 'theme-icon-sheets.ts'
+const URL_BASE = '/theme-icons'
+const YEAR_SECONDS = 365 * 24 * 60 * 60
+
+// Each icon rule only sets --svg; this draws it, as a mask in the text
+// colour. Until a theme's sheet has loaded there's no --svg, and the
+// fallback leaves the icon's space empty.
+const mask = '0 0/100% 100% no-repeat'
+const BASE_CSS = `:where(.iconify){display:inline-block;width:1em;height:1em;background-color:currentColor;-webkit-mask:var(--svg,linear-gradient(transparent,transparent)) ${mask};mask:var(--svg,linear-gradient(transparent,transparent)) ${mask}}`
 
 // A theme's own drawings: app/assets/icons/<theme>/<icon>.svg, used for
 // both styles unless <icon>-bold.svg is there for the on state. The ones in
@@ -21,13 +32,13 @@ const iconSelector: IconSelector = (name, style) => `.${`i-solar:${name}-${style
 const dataUrl = (svg: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(svg.replace(/>\s+</g, '><').trim()).replace(/'/g, '%27')}")`
 
-// One SVG in place of a Solar icon while the theme is on. The Solar rules
-// mask the text colour with --svg, which also suits an SVG in currentColor;
-// one with its own colours is painted as it is.
+// One SVG in place of a Solar icon while the theme is on. An SVG in
+// currentColor is a mask like the rest; one with its own colours is painted
+// as it is.
 function themeRule(theme: string, name: string, styles: readonly typeof STYLES[number][], svg: string, scope = ''): string {
   const paint = svg.includes('currentColor')
     ? ''
-    : ';background:var(--svg) 0 0/100% 100% no-repeat;-webkit-mask-image:none;mask-image:none'
+    : `;background:var(--svg) ${mask};-webkit-mask-image:none;mask-image:none`
   return `:root[data-theme="${theme}"] ${scope}:is(${styles.map(style => iconSelector(name, style)).join(',')}){--svg:${dataUrl(svg)}${paint}}`
 }
 
@@ -45,11 +56,20 @@ function drawingRules(theme: string, folder = '', scope = ''): string[] {
   })
 }
 
-type IconData = { body: string, width?: number, height?: number }
+type FindIcon = (collection: string, name: string) => { body: string, width?: number, height?: number } | null
+
+function collectionSvg(find: FindIcon, collection: string, name: string): string {
+  const data = find(collection, name)
+  if (!data) throw new Error(`[solar-icon-css] ${name} is not in @iconify-json/${collection}`)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${data.width ?? 16} ${data.height ?? 16}">${data.body}</svg>`
+}
+
+const solarRules = (find: FindIcon) => SOLAR_ICONS.flatMap(name => STYLES.map(style =>
+  `:where(${iconSelector(name, style)}){--svg:${dataUrl(collectionSvg(find, SOLAR, `${name}-${style}`))}}`))
 
 // A theme's whole collection (THEME_ICON_SETS). Every Solar icon needs a
 // stand-in, so a new one can't show up in the wrong style unnoticed
-function collectionRules(theme: string, set: ThemeIconSet, find: (collection: string, name: string) => IconData | null): string[] {
+function collectionRules(theme: string, set: ThemeIconSet, find: FindIcon): string[] {
   return SOLAR_ICONS.flatMap((name) => {
     const icon = set.icons[name]
     if (!icon) {
@@ -59,46 +79,53 @@ function collectionRules(theme: string, set: ThemeIconSet, find: (collection: st
     const { rest, on } = typeof icon === 'string'
       ? { rest: `${icon}${set.styles?.rest ?? ''}`, on: `${icon}${set.styles?.on ?? ''}` }
       : icon
-    const svg = (id: string) => {
-      const data = find(set.collection, id)
-      if (!data) throw new Error(`[solar-icon-css] ${id} is not in ${set.collection} (THEME_ICON_SETS.${theme})`)
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${data.width ?? 16} ${data.height ?? 16}">${data.body}</svg>`
-    }
+    const svg = (id: string) => collectionSvg(find, set.collection, id)
     return rest === on
       ? [themeRule(theme, name, STYLES, svg(rest))]
       : [themeRule(theme, name, ['linear'], svg(rest)), themeRule(theme, name, ['bold'], svg(on))]
   })
 }
 
-function themeIconCss(find: Parameters<typeof collectionRules>[2]): string[] {
-  const folders = existsSync(DRAWINGS) ? readdirSync(DRAWINGS) : []
-  const unknown = folders.find(folder => !(THEMES as readonly string[]).includes(folder))
-  if (unknown) throw new Error(`[solar-icon-css] app/assets/icons/${unknown} is not a theme`)
-
-  // Drawings after the collection, so they win over it
-  return THEMES.flatMap((theme) => {
+// Stylesheet name -> its rules: Solar, and one per theme with icons of its
+// own, drawings after the collection so they win over it
+function iconSheets(find: FindIcon): Map<string, string[]> {
+  const sheets = new Map([[SOLAR, solarRules(find)]])
+  for (const theme of THEMES) {
     const set = THEME_ICON_SETS[theme]
-    return [
+    const rules = [
       ...set ? collectionRules(theme, set, find) : [],
       ...drawingRules(theme),
       ...drawingRules(theme, 'weather/', '.weather-icon'),
     ]
-  })
+    if (rules.length) sheets.set(theme, rules)
+  }
+  return sheets
 }
 
+// The sheets a theme needs: its own, and Solar's unless a collection covers
+// every icon
+const hasDrawings = (theme: string) => existsSync(`${DRAWINGS}${theme}`)
+const sheetsFor = (theme: typeof THEMES[number]) => [
+  ...THEME_ICON_SETS[theme] ? [] : [SOLAR],
+  ...THEME_ICON_SETS[theme] || hasDrawings(theme) ? [theme] : [],
+]
+
 // Writes the CSS for every icon AppIcon can draw (SOLAR_ICONS, -linear and
-// -bold) into one stylesheet that ships with the page. AppIcon renders a
-// <span class="iconify i-solar:<name>-<style>"> and this CSS draws it (a
-// mask of the icon's SVG), so no icon is fetched, styled or resolved at
-// runtime. Fails the build on a name the Solar set doesn't have. After them
-// come the themes' own icons (themeIconCss, docs/themes.md#theme-icons).
+// -bold): AppIcon renders <span class="iconify i-solar:<name>-<style>"> and
+// this CSS draws it, so no icon is fetched, styled or resolved at runtime.
+// Fails the build on a name the Solar set doesn't have.
+//
+// Solar's rules and each theme's own (docs/themes.md#theme-icons) are
+// separate stylesheets. #build/theme-icon-sheets has their URLs per theme,
+// and app.vue links only the current theme's, in the server's HTML, so the
+// first paint has them. They're public files with a hash in the name rather
+// than Vite assets, which Nuxt would preload on every page, all of them.
 //
 // This replaced @nuxt/icon (Dec 2026), whose CSS mode fetched each icon
 // the first time it rendered, inserted a <style> per icon (restyling the
-// page), and ran per-icon setup code. The rules come from the same
-// getIconCSS call and options it used (:where() selector, compressed), so
-// icons look the same. @iconify/utils is resolved through the @nuxt/icon
-// package, which stays installed for it. Docs: docs/performance.md.
+// page), and ran per-icon setup code. @iconify/utils is resolved through
+// the @nuxt/icon package, which stays installed for it. Docs:
+// docs/performance.md.
 export default defineNuxtModule({
   meta: { name: 'solar-icon-css' },
   setup(_options, nuxt) {
@@ -106,32 +133,52 @@ export default defineNuxtModule({
     const iconEntry = resolveModule('@nuxt/icon', here)
     const from = { url: new URL(`file://${iconEntry}`) }
 
+    const unknown = (existsSync(DRAWINGS) ? readdirSync(DRAWINGS) : []).find(folder => !(THEMES as readonly string[]).includes(folder))
+    if (unknown) throw new Error(`[solar-icon-css] app/assets/icons/${unknown} is not a theme`)
+
+    async function readSheets() {
+      const { getIconData } = await import(resolveModule('@iconify/utils/lib/icon-set/get-icon', from))
+      const collections = new Map<string, unknown>()
+      return iconSheets((collection, name) => {
+        if (!collections.has(collection)) {
+          collections.set(collection, JSON.parse(readFileSync(resolveModule(`@iconify-json/${collection}/icons.json`, here), 'utf8')))
+        }
+        return getIconData(collections.get(collection), name)
+      })
+    }
+    // Written once the build directory has been cleared, before the server
+    // copies its public files
+    const folder = join(nuxt.options.buildDir, 'theme-icons')
+    const urls = new Map<string, string>()
+    async function writeSheets() {
+      mkdirSync(folder, { recursive: true })
+      for (const [name, rules] of await readSheets()) {
+        const css = rules.join('\n')
+        const file = `${name}.${createHash('sha256').update(css).digest('hex').slice(0, 8)}.css`
+        writeFileSync(join(folder, file), css)
+        urls.set(name, `${URL_BASE}/${file}`)
+      }
+    }
+
     addTemplate({
-      filename: TEMPLATE,
+      filename: URL_TEMPLATE,
       write: true,
       async getContents() {
-        const { getIconCSS } = await import(resolveModule('@iconify/utils/lib/css/icon', from))
-        const { getIconData } = await import(resolveModule('@iconify/utils/lib/icon-set/get-icon', from))
-        const collections = new Map<string, unknown>()
-        const find = (collection: string, name: string) => {
-          if (!collections.has(collection)) {
-            collections.set(collection, JSON.parse(readFileSync(resolveModule(`@iconify-json/${collection}/icons.json`, here), 'utf8')))
-          }
-          return getIconData(collections.get(collection), name)
-        }
-        const solar = SOLAR_ICONS.flatMap(name => STYLES.map((style) => {
-          const data = find('solar', `${name}-${style}`)
-          if (!data) throw new Error(`[solar-icon-css] ${name}-${style} is not in the Solar set`)
-          return getIconCSS(data, { iconSelector: `:where(${iconSelector(name, style)})`, format: 'compressed' })
-        }))
-        return [...solar, ...themeIconCss(find)].join('\n')
+        await writeSheets()
+        const sheets = Object.fromEntries(THEMES.map(theme => [theme, sheetsFor(theme).map(name => urls.get(name))]))
+        return `export const THEME_ICON_SHEETS: Record<string, string[]> = ${JSON.stringify(sheets, null, 2)}\n`
       },
     })
+    nuxt.options.nitro.publicAssets ||= []
+    nuxt.options.nitro.publicAssets.push({ dir: folder, baseURL: URL_BASE, maxAge: YEAR_SECONDS })
+
+    addTemplate({ filename: 'icon-base.css', write: true, getContents: () => BASE_CSS })
+    // First, where @nuxt/icon's <style> tags used to go (top of <head>)
+    nuxt.options.css.unshift('#build/icon-base.css')
+
     // In dev, redraw when a theme's icons change
     nuxt.hook('builder:watch', async (_event, path) => {
-      if (/assets\/icons\/|themeIcons/.test(path)) await updateTemplates({ filter: template => template.filename === TEMPLATE })
+      if (/assets\/icons\/|themeIcons/.test(path)) await updateTemplates({ filter: template => template.filename === URL_TEMPLATE })
     })
-    // First, where @nuxt/icon's <style> tags used to go (top of <head>)
-    nuxt.options.css.unshift(`#build/${TEMPLATE}`)
   },
 })

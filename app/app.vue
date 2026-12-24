@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { THEME_ICON_SHEETS } from '#build/theme-icon-sheets'
 import { defaultAnchors, type GradientAnchor } from '~/composables/useTimeGradient'
 import { weatherPresets, presetForCondition, useWeatherPresets, type WeatherPresetKey } from '~/composables/useWeatherPresets'
 import { moonPhasePresets, moonPhaseForDate, useMoonPhase, type MoonPhaseKey } from '~/composables/useMoonPhase'
@@ -33,8 +34,11 @@ const { active: layout } = storeToRefs(useLayoutStore())
 useHead({
   // style: a theme's own colours (shared/utils/themeColours.ts), over its CSS
   htmlAttrs: { 'data-theme': theme, 'data-layout': layout, 'style': colourStyle },
-  // A theme's own typeface, only while it's on
-  link: computed(() => themeDetails.value.font ? [{ rel: 'stylesheet', href: themeDetails.value.font }] : []),
+  // A theme's own typeface and icons (modules/solarIconCss.ts), only while
+  // it's on
+  link: computed(() => [themeDetails.value.font, ...THEME_ICON_SHEETS[theme.value] ?? []]
+    .filter(href => href !== undefined)
+    .map(href => ({ rel: 'stylesheet' as const, href }))),
 })
 // Background photo for themes that show one; fetched with the theme so the
 // first paint has it
