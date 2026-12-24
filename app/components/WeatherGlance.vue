@@ -10,7 +10,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
 <template>
   <div v-if="current" class="glance">
     <div class="glance__now">
-      <AppIcon :name="conditionIcon(current.weather[0]!, current.sys.pod)" :size="48" class="glance__icon" />
+      <WeatherIcon :condition="current.weather[0]!" :pod="current.sys.pod" :size="48" class="glance__icon" />
       <span class="glance__temp">{{ Math.round(current.main.temp) }}°</span>
       <span class="glance__details">
         <span class="glance__desc">{{ current.weather[0]!.description }}</span>
@@ -18,7 +18,7 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
           <template v-if="today">H {{ today.high }}° L {{ today.low }}°</template>
           <template v-else>Feels {{ Math.round(current.main.feels_like) }}°</template>
           <span v-if="(today?.pop ?? 0) > 0" class="glance__pop">
-            <AppIcon name="waterdrop" :size="14" />{{ today!.pop }}%
+            <AppIcon name="waterdrop" weather :size="14" />{{ today!.pop }}%
           </span>
         </span>
       </span>
@@ -27,14 +27,14 @@ const nextDays = computed(() => upcoming.value.slice(0, UPCOMING_DAYS))
     <ul class="glance__days">
       <li v-for="day in nextDays" :key="day.key" class="glance__day">
         <span class="glance__day-label">{{ day.label }}</span>
-        <AppIcon :name="conditionIcon(day.condition, day.pod)" :size="26" class="glance__icon" />
+        <WeatherIcon :condition="day.condition" :pod="day.pod" :size="26" class="glance__icon" />
         <span class="glance__day-temps">
           <span class="glance__high">{{ day.high }}°</span>
           <span class="glance__low">{{ day.low }}°</span>
         </span>
         <!-- Always rendered (hidden at 0%) so the days line up -->
         <span class="glance__pop" :class="{ 'glance__pop--none': day.pop === 0 }">
-          <AppIcon name="waterdrop" :size="12" />{{ day.pop }}%
+          <AppIcon name="waterdrop" weather :size="12" />{{ day.pop }}%
         </span>
       </li>
     </ul>

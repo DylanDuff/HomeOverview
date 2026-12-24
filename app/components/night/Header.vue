@@ -16,7 +16,7 @@ const { current, upcoming } = useForecast()
       <li class="night-header__now">{{ Math.round(current.main.temp) }}° {{ current.weather[0]!.description }}</li>
       <li v-for="day in upcoming.slice(0, 5)" :key="day.key" class="night-header__day">
         <span class="night-header__label">{{ day.label }}</span>
-        <AppIcon :name="conditionIcon(day.condition, day.pod)" :size="22" />
+        <WeatherIcon :condition="day.condition" :pod="day.pod" :size="22" />
         {{ day.high }}°
       </li>
     </ul>

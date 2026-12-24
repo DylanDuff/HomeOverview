@@ -141,7 +141,7 @@
 :root[data-theme="paper"] .tomorrow__rest {
   border-top: 2px solid var(--accent);
 }
-/* The cut-paper weather icons (assets/icons/paper) need more room than line
+/* The cut-paper weather icons (assets/icons/paper/weather) need more room than line
    icons. AppIcon sets its size inline, hence !important */
 :root[data-theme="paper"] .tomorrow__weather .iconify {
   font-size: 2.25rem !important;

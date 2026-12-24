@@ -27,6 +27,8 @@
     ]
   },
   "dependencies": {
+    "@iconify-json/ph": "1.2.2",
+    "@iconify-json/pixelarticons": "1.2.10",
     "@iconify-json/solar": "1.2.13",
     "@modelcontextprotocol/sdk": "1.32.1",
     "@mozilla/readability": "0.6.0",

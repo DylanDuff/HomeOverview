@@ -43,7 +43,7 @@ const wreath = Array.from({ length: STITCHES }, (_, index) => {
       </g>
     </svg>
     <p class="linen-hoop__weather">
-      <AppIcon :name="conditionIcon(current.weather[0]!, current.sys.pod)" :size="36" class="linen-hoop__icon" />
+      <WeatherIcon :condition="current.weather[0]!" :pod="current.sys.pod" :size="36" class="linen-hoop__icon" />
       <strong class="linen-hoop__temp">{{ Math.round(current.main.temp) }}°</strong>
       <em class="linen-hoop__condition">{{ current.weather[0]!.description }}</em>
     </p>

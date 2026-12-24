@@ -35,7 +35,7 @@ const laterLabel = (event: (typeof later.value)[number]) => event.allDay ? event
     <p v-else class="tomorrow__first">Nothing booked</p>
 
     <p v-if="weather" class="tomorrow__weather">
-      <AppIcon :name="conditionIcon(weather.day.condition, 'd')" :size="24" />
+      <WeatherIcon :condition="weather.day.condition" pod="d" :size="24" />
       {{ weather.text }}
     </p>
 
