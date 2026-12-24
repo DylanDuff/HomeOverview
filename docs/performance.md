@@ -46,8 +46,11 @@ maths for layers whose weight is 0.
   Settings stay mounted while the other is shown, and both chunks preload
   on idle.
 - **Icon CSS ships with the page** (`modules/solarIconCss.ts`): every
-  `SOLAR_ICONS` entry's rule is in the stylesheet, so nothing is fetched
-  or inserted at runtime. Same `getIconCSS` call @nuxt/icon used.
+  `SOLAR_ICONS` entry's rule is in a stylesheet the server's HTML links, so
+  nothing is fetched or inserted when an icon first shows. Each theme links
+  only its own icons (`docs/themes.md#theme-icons`): the main stylesheet
+  went from 468 KB with every theme's icons in it to 139 KB, plus 42 KB
+  (HUD), 104 KB (Paper) or 183 KB (Solar).
 - **Sky** (`useSkyRenderer.ts`): timer-driven loop, shared fps slots, a
   still moon, canvas sized to the finest visible layer, zero-weight shader
   terms skipped. See CLAUDE.md, Scene Background.

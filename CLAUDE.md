@@ -411,7 +411,7 @@ The wall frame is a low-end device with a Chrome 106 WebView.
   (`app/utils/themeIcons.ts`: Paper = Phosphor, HUD = Pixelarticons) and
   drawings in `app/assets/icons/<theme>/` (its `weather/` folder only shows
   in weather displays: use `<WeatherIcon>` for conditions). CSS only, from
-  `modules/solarIconCss.ts`. Details: `docs/themes.md#theme-icons`.
+  `modules/solarIconCss.ts`, one sheet per theme, linked while it's on. Details: `docs/themes.md#theme-icons`.
 - Household-wide, not per device: Nitro `config` mount via
   `server/utils/themeConfig.ts` (`getTheme`/`setTheme`, used by MQTT too),
   `GET/PUT /api/theme`, live `{ kind: 'theme' }` update, `useThemeStore()`
@@ -441,8 +441,8 @@ The wall frame is a low-end device with a Chrome 106 WebView.
 - New icons must be added to `SOLAR_ICONS` in `utils/solarIcons.ts` (both
   `-linear` and `-bold` variants must exist; the build fails otherwise).
   Browse names at https://icon-sets.iconify.design/solar/.
-  `modules/solarIconCss.ts` writes every entry's CSS into the page
-  stylesheet; that CSS is what draws the icon, so an unlisted name draws
+  `modules/solarIconCss.ts` writes every entry's CSS into a stylesheet
+  `app.vue` links; that CSS is what draws the icon, so an unlisted name draws
   nothing. It also needs a stand-in in every `THEME_ICON_SETS` entry.
   `@nuxt/icon` isn't a module any more (its runtime fetched and
   styled icons on first render); the package stays installed only for
