@@ -39,7 +39,7 @@ const day = computed(() => Number.parseInt(formattedDate.value.split(' ')[1] ?? 
   </div>
   <ul v-if="upcoming.length" class="paper-week">
     <li v-for="entry in upcoming.slice(0, 5)" :key="entry.key" class="paper-week__day">
-      <AppIcon :name="conditionIcon(entry.condition, entry.pod)" :size="28" bold :class="entry.condition.id === 800 || entry.condition.id === 801 ? 'paper-week__sun' : 'paper-week__rain'" />
+      <AppIcon :name="conditionIcon(entry.condition, entry.pod)" :size="38" />
       <strong class="paper-week__label">{{ entry.label }}</strong>
       <span>{{ entry.high }}° <span class="paper-week__low">{{ entry.low }}°</span></span>
     </li>
@@ -182,14 +182,6 @@ const day = computed(() => Number.parseInt(formattedDate.value.split(' ')[1] ?? 
 .paper-week__low {
   font-weight: 500;
   color: var(--ink-70);
-}
-
-.paper-week__sun {
-  color: var(--sun);
-}
-
-.paper-week__rain {
-  color: var(--rain);
 }
 
 @container (width < 54rem) {

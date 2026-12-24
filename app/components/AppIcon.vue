@@ -21,7 +21,8 @@ const props = withDefaults(
 // and ~40 KB of client code. Docs: docs/performance.md.
 // A theme may swap some icons for its own (THEME_DETAILS icons, e.g. a
 // star for lights in Christmas). The theme is SSR'd, so this matches on
-// hydration.
+// hydration. A theme's own drawings (app/assets/icons/<theme>/) need nothing
+// here: CSS puts them in place of the Solar ones. Docs: docs/themes.md#theme-icons.
 const themeStore = useThemeStore()
 const iconClass = computed(() => {
   const name = themeStore.details.icons?.[props.name] ?? props.name
