@@ -12,7 +12,7 @@ reaches the browser.
 | `media_player` | TV card | | Only `MEDIA_PLAYER_ENTITY` (`media_player.tv`): the card is built around the Android TV Remote integration. |
 | `switch`, `input_boolean`, `fan` | toggle | | |
 | `cover` | toggle | | Detail line shows open/closed. |
-| `climate` | on/off | target temperature stepper and HVAC mode | Temperature taps are batched (700ms) so IR units get one command. |
+| `climate` | off, or on in cool or heat by the [outside temperature](#climate-tap) | target temperature stepper and HVAC mode | Temperature taps are batched (700ms) so IR units get one command. |
 | `scene` | activate | | |
 | `script` | run | | Never toggles: that would stop a running script. Shows "Running" while active. |
 
@@ -23,6 +23,24 @@ The domain list is `DEVICE_DOMAINS` (`shared/types/home.ts`), and which
 actions each accepts is `DEVICE_ACTIONS` (`shared/utils/devices.ts`). Both the
 server (validation) and the client (what a tap does, `tapAction`) read them.
 Tile icons and labels per domain live in `app/utils/deviceDisplay.ts`.
+
+## Climate tap
+
+Tapping a climate tile that's off starts it in cool when it's 20°C or more
+outside, otherwise in heat. A plain `climate.turn_on` leaves the mode to
+Home Assistant, which picked heat whatever the weather.
+
+- The choice is made on the server (`tapHvacMode`, `server/utils/climateTap.ts`)
+  when `POST /api/devices` gets `turn_on` for a climate device, so it uses the
+  temperature at the moment of the tap. Change `COOL_FROM` there to move the
+  switch-over point.
+- The temperature is `weather.forecast_home`, the same reading HA's "Aircon –
+  cool on hot weekday afternoons" automation uses (the aircon has no room
+  sensor). If HA has none, the dashboard's own forecast is used; with neither,
+  the tap fails and the device stays off.
+- The target temperature is left as it was last set.
+- A device without both `cool` and `heat` gets the plain `turn_on`.
+- Long press still offers every mode, whatever the weather.
 
 ## Names
 
@@ -74,7 +92,7 @@ skipped on the panel and flagged in Settings so it can be removed.
 | Route | Body |
 |---|---|
 | `GET /api/devices` | All entities in `DEVICE_DOMAINS` (`Device`). |
-| `POST /api/devices` | `{ entityId, action, value? }`. `action` must be in the domain's `DEVICE_ACTIONS`; `value` is the temperature for `set_temperature` or the mode for `set_hvac_mode`. |
+| `POST /api/devices` | `{ entityId, action, value? }`. `action` must be in the domain's `DEVICE_ACTIONS`; `value` is the temperature for `set_temperature` or the mode for `set_hvac_mode`. `turn_on` for `climate` [picks the mode](#climate-tap). |
 | `POST /api/lights` | `{ entityId, brightness?, colorTempKelvin?, hue?, white? }`. Nothing toggles; brightness 0 turns off; one colour field at a time. |
 
 Live updates: lights arrive as `{ kind: 'light' }`, everything in

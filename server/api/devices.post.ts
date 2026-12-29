@@ -3,6 +3,7 @@ import { DEVICE_ACTIONS, domainOf, isDeviceDomain } from '#shared/utils/devices'
 
 // Body: { entityId, action, value? }
 //   value: target temperature for set_temperature, hvac mode for set_hvac_mode
+// turn_on on a climate device picks cool or heat itself (tapHvacMode).
 // Each domain only accepts its own actions (DEVICE_ACTIONS).
 export default defineEventHandler(async (event) => {
   const { entityId, action, value } = await readBody<{ entityId: string, action: DeviceAction, value?: number | string }>(event)
@@ -21,6 +22,9 @@ export default defineEventHandler(async (event) => {
     body.hvac_mode = value
   }
 
-  await haFetch(`/api/services/${domain}/${action}`, { method: 'POST', body })
+  const tapMode = domain === 'climate' && action === 'turn_on' ? await tapHvacMode(entityId) : null
+  if (tapMode) body.hvac_mode = tapMode
+
+  await haFetch(`/api/services/${domain}/${tapMode ? 'set_hvac_mode' : action}`, { method: 'POST', body })
   return { ok: true }
 })
